@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertragslabor – Verträge abschließen</title>
+<style>
+  :root{--navy:#0D2B4E;--grau:#5F5E5A;--linie:#B4B2A9;--fuell:#E2E1DB;--weiss:#fff;--link:#1A5FA8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;color:#111;background:#F4F3EF}
+  header{background:var(--navy);color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:1.35em}
+  header p{margin:4px 0 0;font-size:.9em;opacity:.9}
+  main{max-width:860px;margin:0 auto;padding:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1 1 150px;padding:10px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;border-radius:6px}
+  .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+  .leiste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid var(--linie);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+  .leiste label{font-weight:700;color:var(--navy)}
+  select,button.neu{font:inherit;padding:6px 10px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+  button.neu{background:var(--navy);color:#fff;font-weight:700}
+  .punkte{margin-left:auto;color:var(--grau)}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:6px;padding:16px}
+  .auftrag{font-weight:700;color:var(--navy);margin:0 0 8px}
+  .fall{font-size:1.1em;line-height:1.4;background:var(--fuell);border-left:5px solid var(--navy);padding:12px 14px;margin:0 0 14px;border-radius:4px}
+  .optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+  .optionen button{font:inherit;padding:12px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;text-align:left}
+  .optionen button:disabled{cursor:default}
+  .optionen button.gewaehlt{background:var(--navy);color:#fff}
+  .optionen button.loesung{outline:3px dashed var(--navy);outline-offset:2px}
+  .rueck{margin-top:14px;padding:12px 14px;border-radius:6px;line-height:1.4}
+  .rueck.ok{border:3px solid var(--navy);background:#fff}
+  .rueck.falsch{border:3px dashed var(--grau);background:var(--fuell)}
+  .rueck b.kopf{display:block;font-size:1.1em;margin-bottom:4px}
+  .verweis{color:var(--link);text-decoration:underline;font-style:italic}
+  .chat{max-width:460px;margin:0 auto 12px;border:2px solid var(--navy);border-radius:14px;overflow:hidden;background:#fff}
+  .chat .kopfz{background:var(--navy);color:#fff;padding:8px 12px;font-weight:700}
+  .chat ol{list-style:none;margin:0;padding:10px}
+  .msg{display:block;width:85%;margin:6px 0;padding:8px 10px;border-radius:10px;font:inherit;text-align:left;cursor:pointer;border:2px solid transparent}
+  .msg .wer{display:block;font-size:.8em;color:var(--grau)}
+  .msg.links{background:var(--fuell)}
+  .msg.rechts{margin-left:15%;background:#fff;border-color:var(--navy)}
+  .msg .marke{display:inline-block;margin-top:4px;font-size:.8em;font-weight:700;background:var(--navy);color:#fff;padding:1px 6px;border-radius:4px}
+  .msg:focus-visible,.optionen button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+  .hinweis{font-size:.9em;color:var(--grau);margin:6px 0 10px}
+  .presse{border-left:4px solid var(--grau);padding:6px 10px;margin:0 0 12px;font-size:.92em;color:#333;background:#fff}
+  .aktionen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:.8em;color:var(--grau)}
+  @media (max-width:520px){body{font-size:16px}.msg{width:92%}.msg.rechts{margin-left:8%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vertragslabor</h1>
+  <p>Thema 1 „Verträge abschließen“ · Kapitel 1 und 2 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="leiste">
+    <label for="stufe">Stufe</label>
+    <select id="stufe">
+      <option value="1">1 · Einstieg</option>
+      <option value="2" selected>2 · Alltag</option>
+      <option value="3">3 · Prüfungsniveau</option>
+    </select>
+    <button class="neu" id="neu" type="button">Neue Aufgabe</button>
+    <span class="punkte" id="punkte" aria-live="polite">0 von 0 richtig</span>
+  </div>
+  <section class="karte" id="karte" aria-live="polite"></section>
+</main>
+<footer>
+  Keine Anmeldung, keine Datenspeicherung – beim Neuladen startet alles neu.
+  Gesetzesstand BGB: zuletzt geändert durch Art. 6 G v. 23.7.2026 (abgerufen 02.10.2026).
+  Heinrich-Meidinger-Schule Karlsruhe.
+</footer>
+
+<script>
+// GEN-START --------------------------------------------------------------
+// Aufgabengenerator. Reine Funktionen ohne DOM - so auch in Node pruefbar.
+var GEN = (function () {
+  var PERS = ["Moussa", "Alyssa", "Jan"];
+  var SACHEN = [
+    ["seine PS5", "die PS5", 180, 320], ["ein Fahrrad", "das Fahrrad", 60, 250],
+    ["eine Lederjacke", "die Jacke", 30, 90], ["einen Gaming-Stuhl", "den Stuhl", 40, 120],
+    ["ein altes Handy", "das Handy", 50, 150], ["eine Bohrmaschine", "die Bohrmaschine", 25, 70],
+    ["einen Couchtisch", "den Tisch", 15, 60]
+  ];
+  var GETRAENK = ["eine Cola", "ein Wasser", "einen Eistee"];
+  var UNBESTELLT = [["eine Powerbank", "die"], ["ein Ladekabel", "das"], ["einen Kalender", "den"]];
+
+  function r(n) { return Math.floor(Math.random() * n); }
+  function w(a) { return a[r(a.length)]; }
+  function zwei() { var a = w(PERS), b; do { b = w(PERS); } while (b === a); return [a, b]; }
+  function preis(lo, hi) { return (Math.round((lo + Math.random() * (hi - lo)) / 5) * 5); }
+  function euro(x) { return String(x).replace(".", ",") + " €"; }
+  function eur2(c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; }
+
+  // ---------------------------------------------------------- Format A
+  var WE_OPT = ["keine Willenserklärung", "ausdrücklich", "schlüssig"];
+  var WE = [
+    // [stufe, loesungsindex, text(p,q,s), erklaerung, verweis]
+    [1, 2, function (p) { return p + " legt am Kiosk wortlos " + eur2(150 + 10 * r(15)) + " für " + w(GETRAENK) + " auf den Tresen."; },
+     "Das Hinlegen des Geldes zeigt den Willen zu kaufen – ohne ein Wort. Das ist schlüssiges Handeln.", "1.1, Aufgabe 1"],
+    [1, 1, function (p, q) { var s = w(SACHEN); return p + " schreibt " + q + " per WhatsApp: „Ich nehme " + s[1] + " für " + euro(preis(s[2], s[3])) + ".“"; },
+     "Der Wille steht wörtlich im Chat. Auch eine Chatnachricht ist eine ausdrückliche Willenserklärung.", "1.1, Aufgabe 1"],
+    [1, 0, function (p) { return p + " grüßt morgens den Nachbarn."; },
+     "Mit einem Gruß will niemand eine rechtliche Folge erreichen. Deshalb keine Willenserklärung.", "1.1, Abb. 2"],
+    [1, 1, function (p) { return p + " sagt am Telefon zum Fitnessstudio: „Ich kündige meinen Vertrag.“"; },
+     "Der Wille wird mit Worten erklärt – mündlich, also ausdrücklich.", "1.1, Abb. 2"],
+    [2, 2, function (p) { var s = w(SACHEN); return p + " hebt bei einer Versteigerung die Hand, als " + s[1] + " für " + euro(preis(s[2], s[3])) + " aufgerufen wird."; },
+     "Das Handheben ist ein Gebot – der Wille zeigt sich im Verhalten: schlüssig.", "1.1, Aufgabe 1 e"],
+    [2, 0, function (p) { var u = w(UNBESTELLT); return p + " bekommt per Post " + u[0] + ", " + u[1] + " nie bestellt wurde. " + p + " meldet sich nicht beim Absender."; },
+     "Schweigen ist in der Regel keine Willenserklärung. Wer nichts bestellt hat, muss auch nicht zahlen.", "1.1, Aufgabe 1 d"],
+    [2, 2, function (p) { return p + " wirft " + eur2(200 + 50 * r(3)) + " in den Getränkeautomaten und drückt die Taste für " + w(GETRAENK) + "."; },
+     "Geld einwerfen und Taste drücken zeigt den Kaufwillen ohne Worte: schlüssig.", "1.1, Abb. 2"],
+    [2, 1, function (p) { return p + " bestellt im Onlineshop Sneaker und klickt auf „Zahlungspflichtig bestellen“."; },
+     "Der Klick auf den beschrifteten Button erklärt den Willen elektronisch – ausdrücklich.", "1.1, Abb. 2"],
+    [2, 0, function (p) { var s = w(SACHEN); return p + " fragt einen Verkäufer: „Was kostet " + s[1] + " eigentlich?“"; },
+     "Eine Frage ist noch keine Willenserklärung – " + "niemand will damit schon einen Vertrag schließen.", "1.1, Aufgabe 2"],
+    [3, 0, function (p, q) { return p + " lädt " + q + " zur Geburtstagsfeier ein."; },
+     "Eine Einladung ist eine Gefälligkeit. Niemand will sich rechtlich binden – keine Willenserklärung.", "1.1, Aufgabe 1"],
+    [3, 2, function (p) { return p + " nickt, als die Verkäuferin fragt: „Soll ich Ihnen die Jacke einpacken – für 49 €?“"; },
+     "Das Nicken zeigt eindeutig „ja“ – eine Willenserklärung durch Verhalten, also schlüssig.", "1.1, Abb. 2"],
+    [3, 0, function (p) { var s = w(SACHEN); return p + " sieht im Prospekt " + s[1] + " für " + euro(preis(s[2], s[3])) + " und legt den Prospekt wieder weg."; },
+     "Anschauen und Nachdenken erklärt noch nichts nach außen – keine Willenserklärung.", "1.1, Abb. 2"]
+  ];
+
+  // ---------------------------------------------------------- Format B
+  var FORM_OPT = ["formfrei", "Schriftform", "öffentliche Beglaubigung", "notarielle Beurkundung"];
+  var FORM = [
+    [1, 0, function (p) { return p + " kauft im Supermarkt " + w(GETRAENK) + "."; }, "Alltagsgeschäfte sind formfrei.", "keine Formvorschrift"],
+    [1, 1, function (p) { return p + " kündigt die Mietwohnung beim Vermieter."; }, "Die Kündigung einer Mietwohnung braucht die Schriftform – eigenhändig unterschrieben. Per WhatsApp ist sie nichtig.", "§ 568 Abs. 1 BGB"],
+    [1, 3, function (p) { return p + " kauft mit der Familie ein Grundstück für ein Haus."; }, "Verträge über Grundstücke müssen notariell beurkundet werden.", "§ 311b Abs. 1 BGB"],
+    [1, 1, function (p) { return p + " kündigt den Arbeitsvertrag beim Betrieb."; }, "Die Kündigung eines Arbeitsvertrags braucht die Schriftform – eigenhändig unterschrieben. Per E-Mail oder WhatsApp ist sie nichtig.", "§ 623 BGB"],
+    [2, 1, function (p, q) { return "Der Vater von " + p + " übernimmt eine Bürgschaft für den Kredit von " + p + "."; }, "Die Bürgschaftserklärung braucht die Schriftform – elektronisch ist ausdrücklich ausgeschlossen.", "§ 766 BGB"],
+    [2, 2, function (p) { return "Ein Onkel von " + p + " stirbt und hinterlässt nur Schulden. " + p + " will das Erbe ausschlagen."; }, "Die Ausschlagung braucht die öffentliche Beglaubigung (oder eine Niederschrift beim Nachlassgericht).", "§ 1945 Abs. 1 BGB"],
+    [2, 3, function (p) { return "Die Oma von " + p + " verspricht am Telefon: „Zum Führerschein schenke ich dir 3.000 €.“"; }, "Ein Schenkungsversprechen braucht die notarielle Beurkundung – am Telefon ist es nichtig.", "§ 518 Abs. 1 BGB"],
+    [2, 0, function (p, q) { var s = w(SACHEN); return p + " verkauft " + s[1] + " per Chat an " + q + " für " + euro(preis(s[2], s[3])) + "."; }, "Ein Kaufvertrag unter Privatleuten ist formfrei – auch per Chat.", "keine Formvorschrift"],
+    [3, 1, function (p) { return p + " kündigt den Arbeitsvertrag beim Nebenjob."; }, "Die Kündigung eines Arbeitsverhältnisses braucht die Schriftform – elektronisch ist ausgeschlossen (kennst du aus KB I).", "§ 623 BGB"],
+    [3, 0, function (p) { return "Die Oma von " + p + " drückt " + p + " zum Geburtstag sofort 50 € in die Hand."; }, "Die Schenkung wird sofort erfüllt. Ein Notar ist nur für das Versprechen einer späteren Schenkung nötig.", "§ 518 gilt nur für das Versprechen"],
+    [3, 0, function (p, q) { return p + " leiht " + q + " 200 € bis zum nächsten Monat – mündlich abgesprochen."; }, "Ein Darlehen unter Freunden ist formfrei. Die Schriftform gilt nur für Kredite von Banken und anderen Unternehmen an Verbraucher.", "§ 492 BGB gilt hier nicht"],
+    [3, 3, function (p) { return p + " kauft eine kleine Eigentumswohnung."; }, "Auch eine Eigentumswohnung ist Grundeigentum – notarielle Beurkundung.", "§ 311b Abs. 1 BGB"]
+  ];
+
+  // ---------------------------------------------------------- Format C
+  var ART_OPT = ["einseitig, empfangsbedürftig", "einseitig, nicht empfangsbedürftig", "zweiseitig (Vertrag)"];
+  var ART = [
+    [1, 0, function (p) { return p + " kündigt den Handyvertrag."; }, "Eine Willenserklärung genügt. Sie wirkt aber erst, wenn sie beim Anbieter ankommt."],
+    [1, 1, function (p) { return p + " schreibt ein Testament."; }, "Das Testament braucht keinen Empfänger – es wirkt ohne dass es jemandem zugeht."],
+    [1, 2, function (p, q) { var s = w(SACHEN); return p + " verkauft " + s[1] + " an " + q + "."; }, "Ein Kaufvertrag braucht zwei übereinstimmende Willenserklärungen: Antrag und Annahme."],
+    [1, 2, function (p) { return p + " mietet eine Wohnung."; }, "Mieter und Vermieter müssen sich einigen – zwei Willenserklärungen."],
+    [2, 0, function (p) { return p + " kündigt das Fitnessstudio-Abo."; }, "Kündigung: einseitig, wirkt aber erst mit Zugang beim Studio."],
+    [2, 0, function (p) { return p + " kündigt die Mietwohnung."; }, "Kündigung: einseitig, empfangsbedürftig – der Vermieter muss sie erhalten."],
+    [2, 2, function (p) { return p + " schließt einen Handyvertrag ab."; }, "Abschluss eines Vertrags: zwei Willenserklärungen."],
+    [2, 2, function (p) { return p + " lässt das Fahrrad in der Werkstatt reparieren."; }, "Auch der Reparaturauftrag ist ein Vertrag: Kunde und Werkstatt einigen sich."],
+    [3, 2, function (p) { return "Die Oma von " + p + " schenkt " + p + " ein Handy, und " + p + " nimmt es an."; }, "Eine Schenkung ist ein Vertrag: Beide müssen sich einig sein – auch wenn nur die Oma etwas leistet."],
+    [3, 1, function (p) { return p + " hängt einen Zettel auf: „Hund entlaufen – 50 € Finderlohn!“"; }, "Die Belohnung wird öffentlich versprochen. Sie gilt, ohne dass sie jemandem zugehen muss (Auslobung)."],
+    [3, 0, function (p) { return p + " kündigt den Streaming-Account."; }, "Kündigung: einseitig, empfangsbedürftig."]
+  ];
+
+  // ---------------------------------------------------------- Format D Chat
+  var ANNAHME_JA = ["Deal! 👍", "Passt, nehm ich.", "👍 Abgemacht!", "Ja, gerne. Ich hol's morgen ab.", "Okay, einverstanden."];
+  var ANNAHME_NEIN = ["😬 Hmm …", "Ich überleg's mir noch.", "Ups 😬", "Mal sehen.", "Klingt gut, ich melde mich."];
+  function chat(stufe) {
+    var pq = zwei(), v = pq[0], k = pq[1];      // Verkaeufer, Kaeufer
+    var s = w(SACHEN), p = preis(s[2], s[3]);
+    var msgs = [], antrag, annahme = null, vertrag;
+    var kaeuferStartet = stufe >= 2 && Math.random() < 0.4;
+    msgs.push([k, "Hi! Verkaufst du eigentlich noch " + s[1] + "?"]);
+    if (kaeuferStartet) {
+      msgs.push([v, "Ja, der Zustand ist gut."]);
+      msgs.push([k, "Ich kaufe " + (s[1].indexOf("die ") === 0 ? "sie" : s[1].indexOf("den ") === 0 ? "ihn" : "es") + " dir für " + euro(p) + " ab."]);
+      antrag = 2;
+    } else {
+      msgs.push([v, "Ja. Für " + euro(p) + " gehört " + (s[1].indexOf("die ") === 0 ? "sie" : s[1].indexOf("den ") === 0 ? "er" : "es") + " dir."]);
+      antrag = 1;
+      if (stufe >= 2) msgs.push([k, "Wie alt ist das Teil?"]), msgs.push([v, "Etwa zwei Jahre."]);
+    }
+    var nein = stufe >= 2 && Math.random() < 0.4;
+    var antwortVon = kaeuferStartet ? v : k;
+    if (nein) {
+      msgs.push([antwortVon, w(ANNAHME_NEIN)]);
+      vertrag = false;
+    } else {
+      var txt = w(ANNAHME_JA);
+      if (kaeuferStartet) txt = w(["Klar, abgemacht!", "👍 Passt.", "Okay, einverstanden."]);
+      msgs.push([antwortVon, txt]);
+      annahme = msgs.length - 1;
+      vertrag = true;
+    }
+    if (stufe === 3) msgs.push([v, "Übrigens bietet mir jemand mehr. Wir haben ja nichts unterschrieben."]);
+    return { verk: v, kaeufer: k, msgs: msgs, antrag: antrag, annahme: annahme, vertrag: vertrag,
+             sache: s[1], preis: p };
+  }
+
+
+  // ---------------------------------------------------------- Kapitel 2
+  // Format "gf": Darf er das? (Geschaeftsfaehigkeit, §§ 104-110 BGB)
+  var GF_OPT = ["gilt (wirksam)", "gilt noch nicht (schwebend unwirksam)", "gilt nicht (nichtig / unwirksam)"];
+  var KIND = [["Can", 1], ["Noah", 1], ["Ben", 1], ["Luka", 1], ["Elif", 0], ["Mia", 0], ["Lea", 0], ["Sara", 0]];
+  var DINGE = [["einen Fußball", 15, 35], ["ein Videospiel", 30, 70], ["Kopfhörer", 20, 60], ["eine Jacke", 40, 90], ["ein Skateboard", 40, 90]];
+  var ABOS = [["einen Handyvertrag", 15, 30], ["ein Streaming-Abo", 8, 15], ["einen Vertrag im Fitnessstudio", 20, 35]];
+  // [stufe, Altersbereich ("mj" 7-17, "ab7", "bis17"), text(name, er, sein), ergebnis 7-17, erklaerung 7-17]
+  var GF = [
+    [1, "bis17", function (n, er, sein) { var d = w(DINGE); return n + " kauft " + d[0] + " für " + euro(preis(d[1], d[2])) + " und zahlt sofort bar von " + sein + "em Taschengeld."; }, 0,
+     "Taschengeldparagraf: sofort und ganz bezahlt, mit Geld zur freien Verfügung."],
+    [1, "ab7", function (n, er, sein) { var a = w(ABOS); return n + " schließt ohne Wissen der Eltern " + a[0] + " ab: 24 Monate, " + euro(preis(a[1], a[2])) + " im Monat."; }, 1,
+     "Monatliche Zahlungen sind nicht „sofort und ganz“ bezahlt. Der Vertrag wartet auf die Genehmigung der Eltern."],
+    [1, "bis17", function (n, er, sein) { var d = w(DINGE); return n + " kauft " + d[0] + " für " + euro(preis(d[1], d[2])) + ". Die Eltern haben es vorher erlaubt."; }, 0,
+     "Die Eltern haben vorher eingewilligt – der Vertrag gilt."],
+    [2, "mj", function (n, er, sein) { return n + " bekommt von " + sein + "er Tante ein Fahrrad geschenkt und nimmt es an."; }, 0,
+     "Ein Geschenk ohne Pflichten bringt nur einen rechtlichen Vorteil. Dafür braucht es keine Zustimmung."],
+    [2, "mj", function (n, er, sein) { var d = w(DINGE); return n + " kauft " + d[0] + " für " + euro(preis(d[1], d[2]) * 3) + " in drei Raten und zahlt die erste Rate."; }, 1,
+     "Erst mit der letzten Rate wäre ganz bezahlt. Bis dahin entscheiden die Eltern."],
+    [2, "mj", function (n, er, sein) { return n + " bekommt von den Eltern 60 € für Schulbücher. " + cap(er) + " kauft davon ein Videospiel."; }, 1,
+     "Das Geld war nur für Schulbücher gedacht, nicht zur freien Verfügung. Die Eltern entscheiden."],
+    [3, "mj", function (n, er, sein) { return n + " schließt ohne Wissen der Eltern einen Vertrag im Fitnessstudio ab. Danach sagen die Eltern: „Einverstanden.“"; }, 0,
+     "Die Eltern haben nachträglich genehmigt – jetzt gilt der Vertrag."],
+    [3, "mj", function (n, er, sein) { return n + " schließt ohne Wissen der Eltern einen Handyvertrag ab. Die Eltern sagen: „Nein, das wollen wir nicht.“"; }, 2,
+     "Die Eltern haben die Genehmigung verweigert. Der Vertrag ist endgültig unwirksam."],
+    [3, "mj", function (n, er, sein) { return n + " schließt ohne Wissen der Eltern einen Vertrag im Fitnessstudio ab. Das Studio bittet die Eltern schriftlich um Genehmigung. Sie antworten drei Wochen lang nicht."; }, 2,
+     "Nach zwei Wochen Schweigen gilt die Genehmigung als verweigert. Der Vertrag gilt nicht."]
+  ];
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function alter(stufe, art) {
+    var pool = stufe === 1 ? [4, 5, 10, 11, 12, 13, 14, 15, 16, 20, 22, 25]
+                           : [3, 4, 5, 6, 7, 8, 10, 12, 14, 15, 16, 17, 18, 19, 21, 24];
+    pool = pool.filter(function (a) {
+      if (art === "mj") return a >= 7 && a <= 17;
+      if (art === "ab7") return a >= 7;
+      if (art === "bis17") return a <= 17;
+      return true;
+    });
+    return w(pool);
+  }
+  function gf(stufe) {
+    var t = aus(GF, stufe), k = w(KIND), a = alter(stufe, t[1]);
+    var er = k[1] ? "er" : "sie", sein = k[1] ? "sein" : "ihr";
+    var text = t[2](k[0] + " (" + a + ")", er, sein, a), l, e, v;
+    if (a < 7) { l = 2; e = "Mit " + a + " Jahren ist " + k[0] + " geschäftsunfähig. Die Erklärung ist nichtig – auch mit Taschengeld."; v = "1.3, Aufgabe 9 und 1.4, Abb. 7"; }
+    else if (a >= 18) { l = 0; e = "Mit " + a + " Jahren ist " + k[0] + " voll geschäftsfähig und braucht niemanden."; v = "1.3, Aufgabe 9"; }
+    else { l = t[3]; e = "Mit " + a + " Jahren ist " + k[0] + " beschränkt geschäftsfähig. " + t[4]; v = "1.4, Aufgabe 12 und Abb. 7"; }
+    return { format: "gf", text: text, optionen: GF_OPT, loesung: l, erkl: e, verweis: v, alter: a };
+  }
+
+  // Format "na": Nichtig oder anfechtbar? (§§ 105, 118, 119, 123, 125 BGB)
+  var NA_OPT = ["nichtig", "anfechtbar", "gilt – kein Grund"];
+  var NA = [
+    [1, 0, function (p, q) { return p + " schreibt im Spaß in die Gruppe: „Ich verkaufe mein Auto für 1 €! 😂“ " + q + " antwortet: „Gekauft!“"; }, "Erkennbar nicht ernst gemeint (Scherz) – nichtig."],
+    [1, 1, function (p, q) { var x = 10 * (3 + r(20)); return p + " verkauft " + q + " ein altes Handy und vertippt sich in der Nachricht: " + euro(x) + " statt " + euro(10 * x) + "."; }, "Irrtum beim Erklären – anfechtbar. " + "Anfechten muss man sofort, wenn man den Fehler bemerkt."],
+    [1, 1, function (p, q) { return q + " verkauft " + p + " einen gebrauchten Roller und sagt: „Unfallfrei.“ " + q + " weiß, dass er einen Unfall hatte."; }, "Arglistige Täuschung – anfechtbar, ein Jahr ab Entdeckung."],
+    [1, 0, function (p) { return p + " kündigt die Mietwohnung per E-Mail."; }, "Die vorgeschriebene Schriftform fehlt – nichtig."],
+    [2, 1, function (p, q) { return "Ein Bekannter droht " + p + ": „Verkauf mir dein Handy für 20 € – sonst stelle ich dein peinliches Video online.“ " + p + " verkauft."; }, "Widerrechtliche Drohung – anfechtbar."],
+    [2, 0, function (p) { return p + " verkauft auf einer Party ein Fahrrad – so betrunken, dass " + p + " nicht mehr weiß, was passiert."; }, "Vorübergehende Störung der Geistestätigkeit – nichtig."],
+    [2, 2, function (p) { return p + " kauft eine Winterjacke. Danach wird es warm. " + p + " will die Jacke nicht mehr."; }, "Nur anders überlegt (Motivirrtum) – kein Grund. Der Vertrag gilt."],
+    [2, 0, function (p) { return "Die Nichte von " + p + " ist 5 Jahre alt. Sie kauft am Kiosk Sammelkarten für 3 €."; }, "Mit 5 Jahren geschäftsunfähig – nichtig, auch mit Taschengeld."],
+    [3, 2, function (p, q) { return p + " kauft zwei Konzerttickets. " + q + " sagt kurz vorher ab. " + p + " will die Tickets zurückgeben."; }, "Ein Motiv, das wegfällt, ist kein Anfechtungsgrund. Der Vertrag gilt."],
+    [3, 1, function (p) { return p + " bestellt am Telefon und verspricht sich: „15 Pizzen“ statt „5 Pizzen“."; }, "Versprochen = Irrtum beim Erklären – anfechtbar, sofort nach Bemerken."],
+    [3, 1, function (p, q) { return q + " verkauft " + p + " ein E-Bike. " + q + " verschweigt bewusst, dass der Akku kaputt ist."; }, "Bewusstes Verschweigen eines wichtigen Mangels ist arglistige Täuschung – anfechtbar."],
+    [3, 0, function (p, q) { return p + " und " + q + " einigen sich per Handschlag über den Kauf eines Grundstücks."; }, "Grundstücksverträge müssen notariell beurkundet werden – ohne Notar nichtig."],
+    [3, 2, function (p) { return p + " kauft ein Handy. Am nächsten Tag sieht " + p + " es woanders 50 € billiger."; }, "Ein besserer Preis woanders ist kein Anfechtungsgrund. Der Vertrag gilt."]
+  ];
+  function na(stufe) {
+    var pq = zwei(), t = aus(NA, stufe);
+    return { format: "na", text: t[2](pq[0], pq[1]), optionen: NA_OPT, loesung: t[1], erkl: t[3], verweis: "1.5, Aufgabe 13 und Abb. 8" };
+  }
+
+
+  // ---------------------------------------------------------- Kapitel 2 (Skript 2)
+  var MON = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+  var WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  function datum(d) { return WT[d.getDay()] + " " + ("0" + d.getDate()).slice(-2) + "." + MON[d.getMonth()] + "." + d.getFullYear(); }
+  function plus(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); if (x.getDay() === 0) x.setDate(x.getDate() + 1); return x; }
+  function start() { var d = new Date(2026 + r(2), r(12), 1 + r(27)); return d.getDay() === 0 ? new Date(d.getTime() + 864e5) : d; }
+  var WAREN = [["ein E-Bike", "das E-Bike", 1200, 2800, "ein E-Bike"], ["einen Gaming-PC", "den Gaming-PC", 900, 2000, "ein Gaming-PC"], ["einen Fernseher", "den Fernseher", 400, 1200, "ein Fernseher"], ["ein Sofa", "das Sofa", 500, 1500, "ein Sofa"], ["einen E-Scooter", "den E-Scooter", 300, 900, "ein E-Scooter"]];
+  function werktag(d) { return d.getDay() === 0 ? plus(d, 1) : d; }
+  function eigner(p, rolle) { return p === "Alyssa" ? rolle + "in" : rolle; }
+  var ZS_OPT = ["Anpreisung", "Antrag", "Annahme", "keine Willenserklärung"];
+  // Format "zs": Zeitstrahl (Pruefungsformat Sommer 2025, WK 1.2; Sommer 2023, WK 2.3)
+  function zs(stufe) {
+    var p = w(PERS), ware = w(WAREN), pr = preis(ware[2], ware[3]), d0 = start(), ev = [], vertrag;
+    var art = stufe === 1 ? 0 : (stufe === 2 ? r(2) : r(4));
+    if (art === 0 || art === 1) {
+      ev.push([d0, "Im Prospekt eines Händlers sieht " + p + " " + ware[0] + " für " + euro(pr) + ".", 0, "Werbung lädt nur ein, selbst ein Angebot zu machen."]);
+      var dl = plus(d0, 3 + r(10));
+      if (art === 1) {
+        var dt = plus(d0, 1 + r(2));
+        ev.push([dt, "Am Telefon sagt der Verkäufer: „Für Sie " + euro(pr - 50) + ".“ " + p + " will noch überlegen.", 1, "Ein festes Angebot an eine bestimmte Person: Antrag. Weil " + p + " nicht sofort annimmt, erlischt er."]);
+        if (dl <= dt) dl = plus(dt, 2);
+      }
+      ev.push([dl, p + " sagt im Laden: „Ich nehme " + ware[1] + " für " + euro(pr) + ".“", 1, "Jetzt macht " + p + " den Antrag."]);
+      ev.push([dl, "Die Verkäuferin antwortet: „Gern.“", 2, "Das „Ja“ zu genau diesem Antrag: Annahme. Der Vertrag entsteht."]);
+      vertrag = dl;
+    } else if (art === 2) {
+      ev.push([d0, "Im Online-Shop sieht " + p + " " + ware[0] + " für " + euro(pr) + ".", 0, "Der Online-Shop ist eine Anpreisung."]);
+      var db = plus(d0, r(3));
+      ev.push([db, p + " klickt auf „Zahlungspflichtig bestellen“.", 1, "Die Bestellung ist der Antrag."]);
+      ev.push([db, "Sofort kommt eine E-Mail: „Wir haben Ihre Bestellung erhalten.“", 3, "Nur eine Eingangsbestätigung – noch keine Annahme."]);
+      var da = plus(db, 1 + r(2));
+      ev.push([da, "E-Mail: „Wir bestätigen Ihre Bestellung. Ihr Paket geht heute raus.“", 2, "Die Bestellbestätigung ist die Annahme. Der Vertrag entsteht."]);
+      vertrag = da;
+    } else {
+      ev.push([d0, "Im Schaufenster steht " + ware[4] + " mit Preisschild: " + euro(pr) + ".", 0, "Ein Preisschild ist eine Anpreisung."]);
+      var dt2 = plus(d0, 2 + r(5));
+      ev.push([dt2, "Am Telefon sagt der Verkäufer zu " + p + ": „Sie bekommen " + ware[1] + " für " + euro(pr - 100) + ".“", 1, "Festes Angebot an " + p + ": Antrag des Händlers."]);
+      ev.push([dt2, p + " sagt sofort: „Abgemacht!“", 2, "Sofort angenommen – der Vertrag entsteht am Telefon."]);
+      vertrag = dt2;
+    }
+    var frageDatum = stufe > 1 && r(3) === 0;
+    var text = ev.map(function (e, i) { return (i + 1) + ") " + datum(e[0]) + ": " + e[1]; }).join("\n");
+    if (frageDatum) {
+      var opts = [], seen = {};
+      ev.forEach(function (e) { var k = datum(e[0]); if (!seen[k]) { seen[k] = 1; opts.push(k); } });
+      if (opts.length < 2) opts.push(datum(plus(vertrag, 1)));
+      var l = opts.indexOf(datum(vertrag));
+      return { format: "zs", text: text + "\n\nAn welchem Tag entsteht der Kaufvertrag?", optionen: opts, loesung: l,
+               erkl: "Der Vertrag entsteht mit der Annahme – nicht mit Lieferung oder Zahlung.", verweis: "2.1, Aufgabe 1 und 2.2, Aufgabe 4" };
+    }
+    var k = r(ev.length);
+    return { format: "zs", text: text + "\n\nWas ist Ereignis " + (k + 1) + " rechtlich?", optionen: ZS_OPT, loesung: ev[k][2], erkl: ev[k][3],
+             verweis: art === 2 ? "2.2, Aufgabe 3 und 4" : "2.1, Aufgabe 1 und 2" };
+  }
+
+  // Format "be": Besitz oder Eigentum?
+  var BE_FAELLE = [
+    [1, function (p, q) { return q + " leiht " + p + " ein Fahrrad. Wer ist Eigentümer?"; }, function (p, q) { return [p, q, "beide"]; }, 1, "Leihen macht nur zum Besitzer. Eigentümer bleibt, wem das Rad gehört."],
+    [1, function (p) { return p + " mietet eine Wohnung bei Frau Petrović. Wer ist Besitzer?"; }, function (p) { return [p, "Frau Petrović", "beide"]; }, 0, "Der Mieter hat die tatsächliche Gewalt: Besitzer. Die Vermieterin bleibt Eigentümerin."],
+    [1, function (p) { return "Ein Dieb stiehlt das Handy von " + p + ". Wer ist jetzt Eigentümer?"; }, function (p) { return ["der Dieb", p, "niemand"]; }, 1, "Ein Dieb wird Besitzer, aber nie Eigentümer."],
+    [2, function (p) { return p + " kauft im Laden Kopfhörer, zahlt bar und nimmt sie mit. Wer ist Eigentümer?"; }, function (p) { return [p, "der Laden", "noch niemand"]; }, 0, "Einigung und Übergabe: Das Eigentum ist übergegangen."],
+    [2, function (p) { return p + " findet im Park einen Schlüsselbund. Wer ist Besitzer?"; }, function (p) { return [p, "wer ihn verloren hat", "die Stadt"]; }, 0, "Der Finder hat die tatsächliche Gewalt: Besitzer – nicht Eigentümer."],
+    [2, function (p) { return p + " hat einen Kaufvertrag über ein Sofa unterschrieben. Es wird nächste Woche geliefert. Wem gehört es heute?"; }, function (p) { return [p, "dem Möbelhaus", "beiden"]; }, 1, "Der Vertrag allein überträgt kein Eigentum. Dazu gehört die Übergabe."]
+  ];
+  function be(stufe) {
+    if (stufe === 1 || (stufe === 2 && r(2) === 0)) {
+      var pq = zwei(), t = aus(BE_FAELLE, stufe);
+      return { format: "be", text: t[1](pq[0], pq[1]), optionen: t[2](pq[0], pq[1]), loesung: t[3], erkl: t[4], verweis: "2.4, Aufgabe 8 und 9" };
+    }
+    // Eigentumsvorbehalt mit Datumsangaben (Pruefung Winter 2025/26, WK 1.4)
+    var p = w(PERS), ware = w(WAREN), pr = preis(ware[2], ware[3]), dk = start();
+    var du = plus(dk, 3 + r(10)), dz = plus(du, 7 + r(25));
+    var frage = r(2) === 0 ? "Besitzer" : "Eigentümer", wort = eigner(p, frage);
+    var text = datum(dk) + ": " + p + " kauft " + ware[0] + " für " + euro(pr) + ". Laut AGB gilt ein Eigentumsvorbehalt. " + p + " zahlt " + euro(Math.round(pr * 0.2 / 10) * 10) + " an.\n" +
+               datum(du) + ": Lieferung und Übergabe.\n" + datum(dz) + ": " + p + " zahlt den Rest.\n\nWann wird " + p + " " + wort + "?";
+    var opts = [datum(dk), datum(du), datum(dz)];
+    return { format: "be", text: text, optionen: opts, loesung: frage === "Besitzer" ? 1 : 2,
+             erkl: frage === "Besitzer" ? "Besitzer wird man mit der Übergabe – der tatsächlichen Gewalt." : "Wegen des Eigentumsvorbehalts geht das Eigentum erst mit der vollständigen Zahlung über.",
+             verweis: "2.5, Aufgabe 10" };
+  }
+
+  function aus(liste, stufe) {
+    var pool = liste.filter(function (t) { return t[0] <= stufe; });
+    return w(pool);
+  }
+  function aufgabe(format, stufe) {
+    var pq = zwei();
+    if (format === "we") { var t = aus(WE, stufe); return { format: format, text: t[2](pq[0], pq[1]), optionen: WE_OPT, loesung: t[1], erkl: t[3], verweis: t[4] }; }
+    if (format === "form") { var f = aus(FORM, stufe); return { format: format, text: f[2](pq[0], pq[1]), optionen: FORM_OPT, loesung: f[1], erkl: f[3], para: f[4], verweis: "1.2, Aufgabe 5 und Anlage 1" }; }
+    if (format === "art") { var a = aus(ART, stufe); return { format: format, text: a[2](pq[0], pq[1]), optionen: ART_OPT, loesung: a[1], erkl: a[3], verweis: "1.1, Aufgabe 3" }; }
+    if (format === "gf") return gf(stufe);
+    if (format === "na") return na(stufe);
+    if (format === "zs") return zs(stufe);
+    if (format === "be") return be(stufe);
+    var c = chat(stufe); c.format = "chat"; c.verweis = "1.1, Aufgabe 2"; return c;
+  }
+  return { aufgabe: aufgabe, WE: WE, FORM: FORM, ART: ART, GF: GF, NA: NA, BE_FAELLE: BE_FAELLE, WE_OPT: WE_OPT, FORM_OPT: FORM_OPT, ART_OPT: ART_OPT, GF_OPT: GF_OPT, NA_OPT: NA_OPT };
+})();
+if (typeof module !== "undefined") module.exports = GEN;
+// GEN-END ----------------------------------------------------------------
+
+(function () {
+  if (typeof document === "undefined") return;
+  var FORMATE = [
+    ["we", "Willenserklärung?"], ["art", "Ein- oder zweiseitig?"],
+    ["chat", "Chat-Detektiv"], ["form", "Welche Form?"],
+    ["gf", "Darf er das?"], ["na", "Nichtig oder anfechtbar?"],
+    ["zs", "Zeitstrahl"], ["be", "Besitz oder Eigentum?"]
+  ];
+  var AUFTRAG = {
+    we: "Liegt eine Willenserklärung vor? Wenn ja: Wie wurde sie abgegeben?",
+    art: "Um welche Art von Rechtsgeschäft handelt es sich?",
+    form: "Welche Form schreibt das Gesetz vor?",
+    gf: "Gilt der Vertrag? Prüfe mit dem Prüfpfad.",
+    na: "Gilt der Vertrag – oder ist er nichtig oder anfechtbar?",
+    zs: "Lies die Ereignisse. Beantworte die Frage darunter.",
+    be: "Besitz oder Eigentum? Wähle die richtige Antwort."
+  };
+  var aktiv = "we", richtig = 0, gesamt = 0, akt = null, gewertet = false, wahl = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function tabs() {
+    var t = $("tabs"); t.innerHTML = "";
+    FORMATE.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = f[1];
+      b.setAttribute("aria-selected", f[0] === aktiv ? "true" : "false");
+      b.onclick = function () { aktiv = f[0]; tabs(); neu(); };
+      t.appendChild(b);
+    });
+  }
+  function stufe() { return parseInt($("stufe").value, 10); }
+  function zaehle(ok) { gesamt++; if (ok) richtig++; $("punkte").textContent = richtig + " von " + gesamt + " richtig"; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+  function rueck(ok, html) {
+    var d = document.createElement("div");
+    d.className = "rueck " + (ok ? "ok" : "falsch");
+    d.innerHTML = "<b class='kopf'>" + (ok ? "✓ Richtig." : "✗ Noch nicht.") + "</b>" + html;
+    $("karte").appendChild(d);
+  }
+
+  function neu() {
+    akt = GEN.aufgabe(aktiv, stufe()); gewertet = false; wahl = [];
+    var k = $("karte"); k.innerHTML = "";
+    if (akt.format === "chat") return chatZeigen();
+    k.innerHTML = "<p class='auftrag'>" + AUFTRAG[akt.format] + "</p><p class='fall'>" + esc(akt.text).replace(/\n/g, "<br>") + "</p>";
+    var o = document.createElement("div"); o.className = "optionen";
+    akt.optionen.forEach(function (txt, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = function () { werte(i, o); };
+      o.appendChild(b);
+    });
+    k.appendChild(o);
+  }
+  function werte(i, o) {
+    if (gewertet) return; gewertet = true;
+    var ok = i === akt.loesung; zaehle(ok);
+    Array.prototype.forEach.call(o.children, function (b, j) {
+      b.disabled = true;
+      if (j === i) b.classList.add("gewaehlt");
+      if (j === akt.loesung) b.classList.add("loesung");
+    });
+    var html = (ok ? "" : "Richtig ist: <b>" + esc(akt.optionen[akt.loesung]) + "</b>. ") + esc(akt.erkl);
+    if (akt.para) html += " <i>(" + esc(akt.para).replace(/§ /g, "§\u00a0").replace(/ Abs\. /g, "\u00a0Abs.\u00a0") + ")</i>";
+    html += "<br><span class='verweis'>→ Skript Kapitel " + akt.verweis + "</span>";
+    rueck(ok, html);
+  }
+
+  function chatZeigen() {
+    var k = $("karte");
+    k.innerHTML =
+      "<p class='presse'>Echter Fall: „Emoji-Urteil: 😬 bedeutet keine Zustimmung zum Lieferverzug“ – ADAC News, 17.01.2025 (OLG München, Urteil vom 11.11.2024).</p>" +
+      "<p class='auftrag'>Tippe zuerst auf den Antrag, dann auf die Annahme. Ist kein Vertrag entstanden, tippe nach dem Antrag auf „Kein Vertrag“.</p>" +
+      "<p class='hinweis'>Chat zwischen " + akt.verk + " (verkauft) und " + akt.kaeufer + " (will kaufen)</p>";
+    var box = document.createElement("div"); box.className = "chat";
+    box.innerHTML = "<div class='kopfz'>Chat</div>";
+    var ol = document.createElement("ol");
+    akt.msgs.forEach(function (m, i) {
+      var li = document.createElement("li");
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "msg " + (m[0] === akt.kaeufer ? "rechts" : "links");
+      b.innerHTML = "<span class='wer'>" + (i + 1) + " · " + m[0] + "</span>" + esc(m[1]);
+      b.onclick = function () { chatWahl(i, b); };
+      li.appendChild(b); ol.appendChild(li);
+    });
+    box.appendChild(ol); k.appendChild(box);
+    var a = document.createElement("div"); a.className = "aktionen";
+    var kv = document.createElement("button"); kv.type = "button"; kv.className = "neu"; kv.textContent = "Kein Vertrag";
+    kv.onclick = function () { chatWahl(-1, null); };
+    var zr = document.createElement("button"); zr.type = "button"; zr.className = "neu"; zr.textContent = "Auswahl zurücksetzen";
+    zr.style.background = "#fff"; zr.style.color = "var(--navy)";
+    zr.onclick = function () { if (!gewertet) { wahl = []; chatZeigen(); } };
+    a.appendChild(kv); a.appendChild(zr); k.appendChild(a);
+  }
+  function chatWahl(i, b) {
+    if (gewertet) return;
+    if (wahl.length === 0 && i < 0) return;            // erst den Antrag waehlen
+    wahl.push(i);
+    if (b) { var m = document.createElement("span"); m.className = "marke"; m.textContent = wahl.length === 1 ? "Antrag" : "Annahme"; b.appendChild(document.createElement("br")); b.appendChild(m); }
+    if (wahl.length < 2) return;
+    gewertet = true;
+    var okAntrag = wahl[0] === akt.antrag;
+    var okAnnahme = akt.vertrag ? wahl[1] === akt.annahme : wahl[1] === -1;
+    var ok = okAntrag && okAnnahme; zaehle(ok);
+    var t = "Antrag ist Nachricht " + (akt.antrag + 1) + ": ein festes Angebot – bestimmte Sache, bestimmter Preis. ";
+    if (akt.vertrag) t += "Annahme ist Nachricht " + (akt.annahme + 1) + ": ein klares Ja. Damit ist der Vertrag entstanden – ohne Unterschrift.";
+    else t += "Die letzte Antwort ist kein Ja („" + esc(akt.msgs[akt.msgs.length - (stufe() === 3 ? 2 : 1)][1]) + "“). Wie beim Grimasse-Emoji im echten Fall: keine Zustimmung, also kein Vertrag.";
+    if (stufe() === 3 && akt.vertrag) t += " Die letzte Nachricht ändert daran nichts: Vertrag ist Vertrag.";
+    if (!okAntrag && akt.antrag === 2) t += " Achtung: Hier macht der Käufer den Antrag – das geht genauso.";
+    t += "<br><span class='verweis'>→ Skript Kapitel " + akt.verweis + "</span>";
+    rueck(ok, t);
+  }
+
+  $("neu").onclick = neu;
+  $("stufe").onchange = neu;
+  tabs(); neu();
+})();
+</script>
+</body>
+</html>

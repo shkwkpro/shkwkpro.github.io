@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kreditlabor – Verantwortungsvoll handeln</title>
+<style>
+  :root{--navy:#0D2B4E;--grau:#5F5E5A;--linie:#B4B2A9;--fuell:#E2E1DB;--weiss:#fff;--link:#1A5FA8;--petrol:#0B7375;--petrolhell:#E3F4F4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;color:#111;background:#F4F3EF}
+  header{background:var(--navy);color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:1.35em}
+  header p{margin:4px 0 0;font-size:.9em;opacity:.9}
+  main{max-width:860px;margin:0 auto;padding:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1 1 170px;padding:10px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;border-radius:6px}
+  .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+  .leiste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid var(--linie);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+  .leiste label{font-weight:700;color:var(--navy)}
+  select,button.neu{font:inherit;padding:6px 10px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+  button.neu{background:var(--navy);color:#fff;font-weight:700}
+  .punkte{margin-left:auto;color:var(--grau)}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:6px;padding:16px}
+  .auftrag{font-weight:700;color:var(--navy);margin:0 0 8px}
+  .fall{font-size:1.1em;line-height:1.4;background:var(--fuell);border-left:5px solid var(--navy);padding:12px 14px;margin:0 0 14px;border-radius:4px}
+  .angebote{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
+  .angebot{border:2px solid var(--navy);border-radius:6px;overflow:hidden}
+  .angebot h3{margin:0;padding:8px 10px;background:var(--petrolhell);color:var(--navy);font-size:1em}
+  .angebot table{width:100%;border-collapse:collapse}
+  .angebot td{padding:5px 10px;border-top:1px solid var(--linie)}
+  .angebot td:last-child{text-align:right;white-space:nowrap}
+  .angebot tr.f td{font-weight:700}
+  .werbung{font-size:.95em;line-height:1.45;border:1px solid var(--linie);background:#FAFAF7;padding:10px 12px;margin:0 0 14px;color:#333}
+  .optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .optionen button{font:inherit;padding:12px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;text-align:left}
+  .optionen button:disabled{cursor:default}
+  .optionen button.gewaehlt{background:var(--navy);color:#fff}
+  .optionen button.loesung{outline:3px dashed var(--navy);outline-offset:2px}
+  .rueck{margin-top:14px;padding:12px 14px;border-radius:6px;line-height:1.4}
+  .rueck.ok{border:3px solid var(--navy);background:#fff}
+  .rueck.falsch{border:3px dashed var(--grau);background:var(--fuell)}
+  .rueck b.kopf{display:block;font-size:1.1em;margin-bottom:4px}
+  .verweis{color:var(--link);text-decoration:underline;font-style:italic}
+  .optionen button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+  .pr{display:inline-block;font-size:.7em;font-weight:700;border:1.5px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:middle}
+  footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:.8em;color:var(--grau)}
+  @media (max-width:520px){body{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kreditlabor</h1>
+  <p>Thema 5 „Verantwortungsvoll handeln“ · Kapitel 6 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="leiste">
+    <label for="stufe">Stufe</label>
+    <select id="stufe">
+      <option value="1">1 · Einstieg</option>
+      <option value="2" selected>2 · Alltag</option>
+      <option value="3">3 · Prüfungsniveau</option>
+    </select>
+    <button class="neu" id="neu" type="button">Neue Aufgabe</button>
+    <span class="punkte" id="punkte" aria-live="polite">0 von 0 richtig</span>
+  </div>
+  <section class="karte" id="karte" aria-live="polite"></section>
+</main>
+<footer>
+  Keine Anmeldung, keine Datenspeicherung – beim Neuladen startet alles neu.
+  Alle vier Teile üben Aufgaben der Abschlussprüfung (Sommer 2022, WK 1.4–1.6; Winter 2024/25, WK 2.4–2.5).
+  Rechtsstand: Verbraucherkredite brauchen seit 20.11.2026 die Textform (§ 492 BGB n. F.). Banken und Zahlen sind erfunden.
+  Heinrich-Meidinger-Schule Karlsruhe.
+</footer>
+
+<script>
+// GEN-START --------------------------------------------------------------
+// Aufgabengenerator Kreditlabor. Reine Funktionen ohne DOM - in Node pruefbar.
+// Nur Formate mit Fundstelle in der Abschlusspruefung (Mo 21.10.2026):
+//   vergleich  S 2022 WK 1.4      vertrag  W 2024/25 WK 2.4.1/2.4.2
+//   sicher     S 2022 WK 1.5, W 2024/25 WK 2.5     schutz  S 2022 WK 1.6
+var GEN = (function () {
+  var PERS = ["Jan", "Alyssa", "Moussa"];
+  function r(n) { return Math.floor(Math.random() * n); }
+  function w(a) { return a[r(a.length)]; }
+  function mische(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = r(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function aus(liste, stufe) { return w(liste.filter(function (t) { return t[0] <= stufe; })); }
+
+  // ---------------------------------------------------------- Zahlen
+  function zahl(x, st) {                       // deutsch, Tausenderpunkt
+    var s = x.toFixed(st), t = s.split("."), g = t[0], o = "";
+    while (g.length > 3) { o = "." + g.slice(-3) + o; g = g.slice(0, -3); }
+    return g + o + (t[1] ? "," + t[1] : "");
+  }
+  function eur(x) { return zahl(x, 2) + " €"; }
+  function pz(x) { return zahl(x, 2) + " %"; }
+  function rund(x) { return Math.round(x * 100) / 100; }
+  // Sollzins aus eff. Jahreszins (monatliche Verzinsung, ohne Nebenkosten)
+  function soll(eff) { return 12 * (Math.pow(1 + eff / 100, 1 / 12) - 1) * 100; }
+  function rate(k, sollp, n) { var i = sollp / 1200; return rund(k * i / (1 - Math.pow(1 + i, -n))); }
+  function angebot(k, eff, n) {
+    var s = Math.round(soll(eff) * 100) / 100, rt = rate(k, s, n), g = rund(rt * n);
+    return { kredit: k, eff: eff, soll: s, n: n, rate: rt, gesamt: g, zinsen: rund(g - k) };
+  }
+  function zweiAngebote() {
+    for (;;) {
+      var k = 3000 + 500 * r(19);                                      // 3.000 - 12.000
+      var nA = w([48, 60, 72]), nB = w([24, 36, 48].filter(function (x) { return x < nA; }));
+      var eA = Math.round((3.9 + r(50) / 10) * 100) / 100, eB = Math.round((3.9 + r(50) / 10) * 100) / 100;
+      if (Math.abs(eA - eB) < 0.4) continue;
+      var A = angebot(k, eA, nA), B = angebot(k, eB, nB);
+      if (Math.abs(A.zinsen - B.zinsen) < 20) continue;                // klare Unterschiede
+      return { k: k, A: A, B: B };
+    }
+  }
+
+  // ---------------------------------------------------------- Format "vergleich" (6.2, Pruefung S 2022 1.4)
+  function vergleich(stufe) {
+    var p = w(PERS), z = zweiAngebote(), A = z.A, B = z.B;
+    var art = stufe === 1 ? r(2) : (stufe === 2 ? r(3) : 2 + r(2));
+    var kopf = p + " braucht " + eur(z.k) + " für ein gebrauchtes Auto und hat zwei Angebote.";
+    var text, opts, l, erkl, verweis = "6.2, Aufgabe 3 und 4";
+    if (art === 0) {
+      text = kopf + "\n\nMit welcher Angabe vergleichst du die Kosten der beiden Kredite am besten?";
+      opts = mische(["effektiver Jahreszins", "Sollzins", "monatliche Rate", "Laufzeit"]);
+      l = opts.indexOf("effektiver Jahreszins"); erkl = "Der effektive Jahreszins enthält alle Kosten des Kredits in einer Zahl. Rate und Laufzeit hängen voneinander ab, der Sollzins zeigt nur den Zins.";
+    } else if (art === 1) {
+      var w1 = A.eff < B.eff ? "A" : "B";
+      text = kopf + "\n\nWelches Angebot hat den niedrigeren effektiven Jahreszins?";
+      opts = ["Angebot A", "Angebot B"]; l = opts.indexOf("Angebot " + w1);
+      erkl = "Angebot A: " + pz(A.eff) + ", Angebot B: " + pz(B.eff) + ". Niedriger ist " + w1 + ".";
+    } else if (art === 2) {
+      var X = w(["A", "B"]), o = z[X];
+      text = kopf + "\n\nWie viel Zinsen zahlt " + p + " bei Angebot " + X + " insgesamt?";
+      var falsch = [eur(o.gesamt), eur(rund(o.kredit * o.eff / 100)), eur(rund(o.rate * 12))];
+      opts = mische([eur(o.zinsen)].concat(falsch)); l = opts.indexOf(eur(o.zinsen));
+      erkl = "Zinsen = Gesamtbetrag − Kreditbetrag = " + eur(o.gesamt) + " − " + eur(o.kredit) + " = " + eur(o.zinsen) + ".";
+    } else {
+      // begruendete Entscheidung: frei verfuegbarer Betrag nach allen Ausgaben
+      // A hat immer die laengere Laufzeit. "Nur A passt" nur, wenn B klar hoeher ist.
+      var passtBeide = B.rate < A.rate + 15 || r(2) === 0, frei;
+      if (passtBeide) frei = Math.ceil(Math.max(A.rate, B.rate) + 20 + r(80));
+      else frei = Math.ceil(A.rate + 5 + r(Math.floor(B.rate - A.rate - 10)));
+      text = kopf + "\nNach allen Ausgaben bleiben " + p + " jeden Monat " + eur(frei) + ".\n\nWelche Entscheidung ist richtig begründet?";
+      var billig = A.zinsen < B.zinsen ? "A" : "B", teuer = billig === "A" ? "B" : "A";
+      var richtig, f1, f2, f3;
+      if (!passtBeide) {
+        richtig = "Angebot A – nur seine Rate passt in den Haushaltsplan.";
+        f1 = "Angebot B – es ist schneller abbezahlt, die Rate ist egal.";
+        f2 = "Angebot B – man vergleicht Kredite mit dem Sollzins.";
+        f3 = "Angebot A – eine längere Laufzeit ist immer günstiger.";
+        erkl = "Die Rate von B (" + eur(B.rate) + ") ist höher als " + eur(frei) + ". Ein Kredit, dessen Rate nicht passt, führt in die Überschuldung – egal, wie günstig er ist.";
+      } else {
+        richtig = "Angebot " + billig + " – beide Raten passen, " + billig + " kostet weniger Zinsen.";
+        f1 = "Angebot " + teuer + " – es kostet mehr Zinsen, also ist es besser.";
+        f2 = "Angebot " + teuer + " – man vergleicht Kredite mit dem Sollzins.";
+        f3 = "Angebot A – eine längere Laufzeit ist immer günstiger.";
+        if (billig === "A") f3 = "Angebot B – eine kürzere Laufzeit ist immer günstiger.";
+        erkl = "Beide Raten (" + eur(A.rate) + " und " + eur(B.rate) + ") passen. Dann entscheidet, was der Kredit insgesamt kostet: A " + eur(A.zinsen) + ", B " + eur(B.zinsen) + " Zinsen.";
+      }
+      opts = mische([richtig, f1, f2, f3]); l = opts.indexOf(richtig);
+    }
+    return { format: "vergleich", text: text, angebote: { A: A, B: B }, optionen: opts, loesung: l, erkl: erkl, verweis: verweis };
+  }
+
+  // ---------------------------------------------------------- Format "vertrag" (6.3, Pruefung W 2024/25 2.4.1/2.4.2)
+  var PFLICHT = ["der effektive Jahreszins", "der Nettodarlehensbetrag", "der Sollzinssatz", "die Laufzeit des Vertrags",
+                 "die Höhe und Zahl der Raten", "der Gesamtbetrag", "Name und Anschrift des Kreditgebers", "das Widerrufsrecht"];
+  var KEINE = ["die Farbe des Autos", "der Name des Autoverkäufers", "der Kontostand des Kunden", "der Grund für den Kredit",
+               "der Arbeitgeber des Kunden", "das Hobby des Kunden"];
+  var FORM = [
+    [1, "Welche Form braucht ein Ratenkreditvertrag mit einer Bank?", ["Textform, z. B. PDF oder E-Mail", "keine Form, mündlich reicht", "notarielle Beurkundung", "Unterschrift von zwei Zeugen"], 0,
+     "Seit 20.11.2026 brauchen Verbraucherkredite die Textform (§ 492 BGB). Vorher galt die Schriftform – alte Prüfungslösungen nennen sie noch."],
+    [2, "Jans Vater bürgt für den Kredit. Welche Form braucht seine Bürgschaftserklärung?", ["schriftlich mit Unterschrift", "Textform, E-Mail reicht", "keine Form, mündlich reicht", "notarielle Beurkundung"], 0,
+     "Die Bürgschaftserklärung muss schriftlich erteilt werden, elektronisch ist ausgeschlossen (§ 766 BGB)."],
+    [3, "Wie lange kann der Kunde einen Verbraucherkredit ohne Grund widerrufen?", ["14 Tage", "7 Tage", "30 Tage", "gar nicht – unterschrieben ist unterschrieben"], 0,
+     "Bei Verbraucherkrediten gibt es ein Widerrufsrecht von 14 Tagen (§§ 495, 355 BGB)."]
+  ];
+  function vertrag(stufe) {
+    var art = stufe === 1 ? r(2) : (stufe === 2 ? r(3) : r(4)), text, opts, l, erkl;
+    if (art === 0) {                                                   // Pflichtangabe heraussuchen
+      var ja = w(PFLICHT), nein = mische(KEINE).slice(0, 3);
+      text = "Welche Angabe muss im Kreditvertrag stehen?";
+      opts = mische([ja].concat(nein)); l = opts.indexOf(ja);
+      erkl = "Pflichtangaben sind z. B. effektiver Jahreszins, Nettodarlehensbetrag, Sollzins, Laufzeit, Raten, Gesamtbetrag, Kreditgeber und Widerrufsrecht. Wofür der Kunde das Geld ausgibt, gehört nicht dazu.";
+    } else if (art === 1) {                                            // Form / Widerruf
+      var f = aus(FORM, stufe);
+      text = f[1]; opts = mische(f[2]); l = opts.indexOf(f[2][f[3]]); erkl = f[4];
+    } else {                                                           // echtes Beispiel lesen
+      var k = 1000 * (2 + r(19)), n = w([24, 36, 48, 60, 72, 84]), eff = Math.round((3.9 + r(70) / 10) * 100) / 100;
+      var o = angebot(k, eff, n);
+      var wb = "Repräsentatives Beispiel: Nettodarlehensbetrag: " + eur(k) + ", effektiver Jahreszins: " + pz(o.eff) +
+               ", Sollzinssatz: " + pz(o.soll) + " (fest für die gesamte Laufzeit), monatliche Rate: " + eur(o.rate) +
+               ", Laufzeit: " + n + " Monate, Gesamtbetrag: " + eur(o.gesamt) + ". Kreditgeber ist die Musterbank AG, Hauptstraße 1, 76133 Karlsruhe.";
+      if (art === 2) {
+        var frage = w([["den effektiven Jahreszins", pz(o.eff), [pz(o.soll), pz(rund(o.eff + 1)), pz(rund(o.soll - 0.5))]],
+                       ["den Gesamtbetrag", eur(o.gesamt), [eur(k), eur(o.zinsen), eur(rund(o.rate * 12))]],
+                       ["die monatliche Rate", eur(o.rate), [eur(rund(k / n)), eur(rund(o.gesamt / 12)), eur(o.zinsen)]]]);
+        text = "Lies die Werbung einer Bank. Suche " + frage[0] + " heraus.";
+        opts = mische([frage[1]].concat(frage[2])); l = opts.indexOf(frage[1]);
+        erkl = "Im Beispiel steht " + frage[0] + ": " + frage[1] + ".";
+      } else {
+        text = "Lies die Werbung einer Bank. Wie viel Zinsen zahlt man insgesamt?";
+        opts = mische([eur(o.zinsen), eur(o.gesamt), eur(rund(k * o.eff / 100)), eur(rund(o.rate * 12))]); l = opts.indexOf(eur(o.zinsen));
+        erkl = "Zinsen = Gesamtbetrag − Nettodarlehensbetrag = " + eur(o.gesamt) + " − " + eur(k) + " = " + eur(o.zinsen) + ".";
+      }
+      return { format: "vertrag", text: text, werbung: wb, optionen: opts, loesung: l, erkl: erkl, verweis: "6.3, Aufgabe 5 und Abb. 4" };
+    }
+    return { format: "vertrag", text: text, optionen: opts, loesung: l, erkl: erkl, verweis: "6.3, Aufgabe 5 und 6" };
+  }
+
+  // ---------------------------------------------------------- Format "sicher" (6.4, Pruefung S 2022 1.5, W 2024/25 2.5)
+  var S_OPT = ["Sicherungsübereignung", "Bürgschaft", "Lohnabtretung"];
+  var SICHER = [
+    [1, function (p) { return "Die Bank behält den Fahrzeugbrief von " + p + "s Auto. " + p + " fährt das Auto weiter."; }, 0, "Die Bank wird Eigentümerin des Autos, " + "die Person bleibt Besitzerin und darf fahren."],
+    [1, function (p) { return p + "s Mutter unterschreibt: „Zahlt " + p + " nicht, zahle ich.“"; }, 1, "Ein Bürge verspricht der Bank, für die Schulden einzustehen."],
+    [1, function (p) { return "Zahlt " + p + " nicht, überweist der Ausbildungsbetrieb einen Teil des Lohns direkt an die Bank."; }, 2, "Bei der Lohnabtretung bekommt die Bank einen Teil des Lohns vom Arbeitgeber."],
+    [2, function (p) { return p + " kauft ein Motorrad auf Kredit. Die Bank wird Eigentümerin, " + p + " darf es fahren."; }, 0, "Das ist eine Sicherungsübereignung: Eigentum bei der Bank, Besitz beim Kunden."],
+    [2, function (p) { return "Ein Freund von " + p + " verpflichtet sich schriftlich gegenüber der Bank, für " + p + "s Kredit einzustehen."; }, 1, "Wer für die Schulden eines anderen einsteht, ist Bürge (§ 765 BGB)."],
+    [2, function (p) { return p + " tritt der Bank den pfändbaren Teil des Lohns ab – für den Fall, dass die Raten ausbleiben."; }, 2, "Die Bank holt sich das Geld dann direkt beim Arbeitgeber."]
+  ];
+  var SFRAGE = [
+    [1, "Warum verlangt die Bank für einen Kredit Sicherheiten?",
+     ["Sie will sich absichern, falls der Kunde nicht zahlen kann – z. B. bei Krankheit oder Arbeitslosigkeit.", "Sie will mehr Zinsen verdienen.", "Das Gesetz verbietet Kredite ohne Sicherheit.", "Damit der Kunde das Auto nicht fahren darf."], 0,
+     "Wie im Lösungsvorschlag der Prüfung: Der Kreditgeber will sich für einen Zahlungsausfall absichern."],
+    [2, "Bei einer Sicherungsübereignung des Autos: Wer ist Eigentümer, wer Besitzer?",
+     ["Bank Eigentümerin, Kunde Besitzer", "Kunde Eigentümer, Bank Besitzerin", "Bank Eigentümerin und Besitzerin", "Kunde Eigentümer und Besitzer"], 0,
+     "Die Bank bekommt das Eigentum, der Kunde behält das Auto und fährt es (Besitz)."],
+    [3, "Was bedeutet es, wenn Jans Vater für den Kredit bürgt?",
+     ["Er muss zahlen, wenn Jan nicht zahlt.", "Er bestätigt nur, dass Jan zuverlässig ist.", "Er bekommt das Auto, wenn Jan nicht zahlt.", "Er zahlt die Hälfte jeder Rate."], 0,
+     "Der Bürge steht für die Schuld ein (§ 765 BGB). Ein „Leumundszeugnis“ ist das nicht."]
+  ];
+  function sicher(stufe) {
+    var p = w(PERS);
+    if (stufe >= 2 && r(2) === 0) {
+      var f = aus(SFRAGE, stufe), o = mische(f[2]);
+      return { format: "sicher", text: f[1], optionen: o, loesung: o.indexOf(f[2][f[3]]), erkl: f[4], verweis: "6.4, Aufgabe 7 und 8" };
+    }
+    var t = aus(SICHER, stufe);
+    return { format: "sicher", text: t[1](p) + "\n\nWelche Kreditsicherheit ist das?", optionen: S_OPT, loesung: t[2], erkl: t[3], verweis: "6.4, Aufgabe 7 und 8" };
+  }
+
+  // ---------------------------------------------------------- Format "schutz" (6.5, Pruefung S 2022 1.6)
+  var SCH_OPT = ["schützt vor Überschuldung", "erhöht das Risiko"];
+  var SCHUTZ = [
+    [1, "einen Haushaltsplan führen", 0, "Wer Einnahmen und Ausgaben kennt, merkt früh, wenn das Geld knapp wird."],
+    [1, "Konsumgüter wie Handy oder Konsole auf Raten kaufen", 1, "Raten für Dinge, die man sofort braucht oder gern hätte, binden das Einkommen über Monate."],
+    [1, "Kontoauszüge regelmäßig prüfen", 0, "So fallen Abbuchungen und Abos auf, bevor sie zum Problem werden."],
+    [1, "einen neuen Kredit aufnehmen, um alte Raten zu bezahlen", 1, "Damit wachsen die Schulden – das ist der Beginn einer Schuldenspirale."],
+    [2, "vor jedem Kredit prüfen, ob die Rate in den Haushaltsplan passt", 0, "Eine Rate darf nur so hoch sein wie das Geld, das nach allen Ausgaben übrig bleibt."],
+    [2, "den Dispo jeden Monat ausnutzen", 1, "Der Dispo ist teuer und wird schnell zur Dauerschuld."],
+    [2, "bei Zahlungsproblemen früh zur Schuldnerberatung gehen", 0, "Je früher die Beratung, desto mehr Wege gibt es noch."],
+    [2, "Ausgaben vor dem Kauf auf Sinnhaftigkeit prüfen", 0, "Braucht man es wirklich? Das steht so im Lösungsvorschlag der Prüfung."],
+    [3, "den Arbeitsplatz leichtfertig aufs Spiel setzen", 1, "Arbeitslosigkeit ist einer der häufigsten Auslöser von Überschuldung."],
+    [3, "für mehrere Online-Käufe „später bezahlen“ wählen", 1, "Viele kleine offene Rechnungen verliert man schnell aus dem Blick."],
+    [3, "Mahnungen ungeöffnet liegen lassen", 1, "Dann kommen Mahnkosten, Zinsen und Inkasso dazu."]
+  ];
+  function schutz(stufe) {
+    var t = aus(SCHUTZ, stufe), p = w(PERS);
+    return { format: "schutz", text: p + " will " + t[1] + ".\n\nSchützt das vor Überschuldung?", optionen: SCH_OPT, loesung: t[2], erkl: t[3], verweis: "6.5, Aufgabe 10" };
+  }
+
+  function aufgabe(format, stufe) {
+    var a;
+    do {
+      if (format === "vergleich") a = vergleich(stufe);
+      else if (format === "vertrag") a = vertrag(stufe);
+      else if (format === "sicher") a = sicher(stufe);
+      else a = schutz(stufe);
+    } while (new Set(a.optionen).size !== a.optionen.length);
+    return a;
+  }
+  return { aufgabe: aufgabe, angebot: angebot, zweiAngebote: zweiAngebote, eur: eur, pz: pz, soll: soll, rate: rate, zahl: zahl };
+})();
+if (typeof module !== "undefined") module.exports = GEN;
+// GEN-END ----------------------------------------------------------------
+
+(function () {
+  if (typeof document === "undefined") return;
+  var FORMATE = [["vergleich", "Kredite vergleichen"], ["vertrag", "Kreditvertrag"], ["sicher", "Sicherheiten"], ["schutz", "Schutz vor Überschuldung"]];
+  var AUFTRAG = {
+    vergleich: "Vergleiche die beiden Angebote.",
+    vertrag: "Was gilt für den Kreditvertrag?",
+    sicher: "Prüfe die Kreditsicherheit.",
+    schutz: "Entscheide: schützt das oder erhöht es das Risiko?"
+  };
+  var aktiv = "vergleich", richtig = 0, gesamt = 0, akt = null, gewertet = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function tabs() {
+    var t = $("tabs"); t.innerHTML = "";
+    FORMATE.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab");
+      b.innerHTML = f[1] + " <span class='pr'>PRÜFUNG</span>";
+      b.setAttribute("aria-selected", f[0] === aktiv ? "true" : "false");
+      b.onclick = function () { aktiv = f[0]; tabs(); neu(); };
+      t.appendChild(b);
+    });
+  }
+  function stufe() { return parseInt($("stufe").value, 10); }
+  function zaehle(ok) { gesamt++; if (ok) richtig++; $("punkte").textContent = richtig + " von " + gesamt + " richtig"; }
+  function karte(name, o) {
+    var z = [["Kreditbetrag", GEN.eur(o.kredit)], ["Sollzins (fest)", GEN.pz(o.soll)], ["effektiver Jahreszins", GEN.pz(o.eff), 1],
+             ["Laufzeit", o.n + " Monate"], ["monatliche Rate", GEN.eur(o.rate)], ["Gesamtbetrag", GEN.eur(o.gesamt), 1]];
+    return "<div class='angebot'><h3>" + name + "</h3><table>" + z.map(function (r) {
+      return "<tr" + (r[2] ? " class='f'" : "") + "><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") + "</table></div>";
+  }
+  function neu() {
+    akt = GEN.aufgabe(aktiv, stufe()); gewertet = false;
+    var k = $("karte"), h = "<p class='auftrag'>" + AUFTRAG[akt.format] + "</p>";
+    var teile = esc(akt.text).split("\n\n");
+    h += "<p class='fall'>" + teile[0].replace(/\n/g, "<br>") + "</p>";
+    if (akt.angebote) h += "<div class='angebote'>" + karte("Angebot A: Autohaus", akt.angebote.A) + karte("Angebot B: Hausbank", akt.angebote.B) + "</div>";
+    if (akt.werbung) h += "<div class='werbung'>" + esc(akt.werbung) + "</div>";
+    if (teile[1]) h += "<p class='auftrag'>" + teile[1].replace(/\n/g, "<br>") + "</p>";
+    k.innerHTML = h;
+    var o = document.createElement("div"); o.className = "optionen";
+    akt.optionen.forEach(function (txt, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = function () { werte(i, o); };
+      o.appendChild(b);
+    });
+    k.appendChild(o);
+  }
+  function werte(i, o) {
+    if (gewertet) return; gewertet = true;
+    var ok = i === akt.loesung; zaehle(ok);
+    Array.prototype.forEach.call(o.children, function (b, j) {
+      b.disabled = true;
+      if (j === i) b.classList.add("gewaehlt");
+      if (j === akt.loesung) b.classList.add("loesung");
+    });
+    var d = document.createElement("div");
+    d.className = "rueck " + (ok ? "ok" : "falsch");
+    d.innerHTML = "<b class='kopf'>" + (ok ? "✓ Richtig." : "✗ Noch nicht.") + "</b>" +
+      (ok ? "" : "Richtig ist: <b>" + esc(akt.optionen[akt.loesung]) + "</b>. ") + esc(akt.erkl) +
+      "<br><span class='verweis'>→ Skript Kapitel " + akt.verweis + "</span>";
+    $("karte").appendChild(d);
+  }
+  $("neu").onclick = neu;
+  $("stufe").onchange = neu;
+  tabs(); neu();
+})();
+</script>
+</body>
+</html>

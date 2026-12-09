@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klassenspiel – Verträge abschließen</title>
+<style>
+  :root{--navy:#0D2B4E;--grau:#5F5E5A;--linie:#B4B2A9;--fuell:#E2E1DB;--link:#1A5FA8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;background:#F4F3EF;color:#111;font-size:2.4vh;display:flex;flex-direction:column}
+  header{background:var(--navy);color:#fff;padding:1vh 2vw;display:flex;align-items:center;gap:2vw}
+  header h1{margin:0;font-size:3vh;flex:1}
+  header button{font:inherit;font-size:2vh;padding:.6vh 1vw;border:2px solid #fff;background:transparent;color:#fff;border-radius:6px;cursor:pointer}
+  main{flex:1;display:flex;flex-direction:column;padding:1.2vh 1.5vw;gap:1.2vh;min-height:0}
+  #feld{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto repeat(4,1fr);gap:.8vh .6vw;min-height:0}
+  .kat{background:var(--navy);color:#fff;font-weight:700;text-align:center;padding:1vh .4vw;border-radius:6px;font-size:2.1vh;display:flex;align-items:center;justify-content:center}
+  .zelle{font:inherit;font-size:4vh;font-weight:700;color:var(--navy);background:#fff;border:3px solid var(--navy);border-radius:8px;cursor:pointer}
+  .zelle:disabled{background:var(--fuell);color:var(--grau);border:3px dashed var(--linie);cursor:default;text-decoration:line-through}
+  #teams{display:flex;gap:1vw;flex-wrap:wrap}
+  .team{flex:1;min-width:140px;background:#fff;border:2px solid var(--navy);border-radius:8px;padding:.6vh .8vw;display:flex;align-items:center;gap:.6vw}
+  .team input{font:inherit;font-weight:700;color:var(--navy);border:none;width:100%;min-width:0;background:transparent}
+  .team .korr{font:inherit;font-size:1.6vh;border:1px solid var(--linie);background:#fff;color:var(--grau);border-radius:4px;cursor:pointer;padding:.2vh .4vw}
+  .team .pkt{font-size:3.4vh;font-weight:700;min-width:5ch;text-align:right}
+  #frage{position:fixed;inset:0;background:rgba(13,43,78,.92);display:none;align-items:center;justify-content:center;padding:3vh 3vw}
+  #frage.offen{display:flex}
+  .karte{background:#fff;border-radius:10px;max-width:1100px;width:100%;max-height:94vh;overflow:auto;padding:3vh 3vw}
+  .karte .kopf{color:var(--grau);font-size:2.2vh;margin-bottom:1vh}
+  .karte .text{font-size:3.6vh;line-height:1.3;font-weight:700;color:var(--navy);margin-bottom:2vh}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:1vh 1vw;margin-bottom:2vh}
+  .opts div{border:3px solid var(--navy);border-radius:8px;padding:1.2vh 1vw;font-size:2.8vh}
+  .opts div.richtig{border-style:double;border-width:7px;font-weight:700}
+  .opts div.richtig::before{content:"✓ "}
+  .loes{display:none;background:var(--fuell);border-left:6px solid var(--navy);padding:1.2vh 1vw;font-size:2.6vh;margin-bottom:2vh}
+  .loes.zeigen{display:block}
+  .aktion{display:flex;flex-wrap:wrap;gap:1vh .8vw;align-items:center}
+  .aktion button{font:inherit;font-size:2.4vh;padding:1vh 1.2vw;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+  .aktion button.haupt{background:var(--navy);color:#fff;font-weight:700}
+  .hinweis{font-size:1.8vh;color:var(--grau)}
+  footer{font-size:1.5vh;color:var(--grau);padding:0 1.5vw 1vh}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Klassenspiel · Thema 1 „Verträge abschließen“</h1>
+  <button id="teamPlus" type="button">+ Team</button>
+  <button id="resetFeld" type="button">Spielfeld neu</button>
+  <button id="resetPkt" type="button">Punkte auf 0</button>
+</header>
+<main>
+  <div id="feld"></div>
+  <div id="teams"></div>
+</main>
+<footer>Lehrkraft vergibt die Punkte. Falsch beantwortet? Frage an ein anderes Team weitergeben. Keine Datenspeicherung. Heinrich-Meidinger-Schule Karlsruhe · Rechtsstand BGB 02.10.2026.</footer>
+<div id="frage" role="dialog" aria-modal="true"><div class="karte" id="karte"></div></div>
+
+<script>
+// FRAGEN-START -----------------------------------------------------------
+// [Kategorie, Punkte, Frage, Optionen (leer = offene Frage), richtige Option, Loesung/Erwartung]
+var KAT = ["Willens­erklärung", "Form", "Geschäfts­fähigkeit", "Nichtig oder anfechtbar", "Kauf­vertrag", "Besitz & Eigentum"];
+var FRAGEN = [
+ [0,100,"Jan legt am Kiosk wortlos Geld für eine Cola auf den Tresen. Wie gibt er seine Willenserklärung ab?",["ausdrücklich","schlüssig","gar nicht","schriftlich"],1,"Schlüssig – durch sein Verhalten."],
+ [0,200,"Wodurch entsteht ein Vertrag?",[],-1,"Durch zwei übereinstimmende Willenserklärungen: Antrag und Annahme."],
+ [0,300,"Ist eine Kündigung ein einseitiges oder ein zweiseitiges Rechtsgeschäft? Begründe.",[],-1,"Einseitig – eine Willenserklärung genügt. (Sie wirkt, wenn sie beim anderen ankommt.)"],
+ [0,400,"Alyssa bekommt eine Powerbank, die sie nie bestellt hat. Sie meldet sich nicht. Muss sie zahlen?",["Ja, nach 14 Tagen","Nein – Schweigen ist keine Zustimmung","Ja, wenn sie sie auspackt","Nur die Versandkosten"],1,"Nein. Schweigen ist keine Willenserklärung; bei unbestellter Ware entsteht kein Anspruch gegen Verbraucher."],
+ [1,100,"Welche Form braucht der Kauf einer Cola am Kiosk?",["formfrei","Schriftform","öffentliche Beglaubigung","notarielle Beurkundung"],0,"Formfrei – Alltagsgeschäfte brauchen keine Form."],
+ [1,200,"Welche Form schreibt das Gesetz für einen Ratenkreditvertrag mit der Bank vor?",["formfrei","Schriftform","öffentliche Beglaubigung","notarielle Beurkundung"],1,"Schriftform."],
+ [1,300,"Moussa kündigt seine Mietwohnung per WhatsApp. Was gilt?",[],-1,"Die Kündigung ist nichtig: Das Gesetz verlangt die Schriftform (eigenhändige Unterschrift). Die Wohnung ist nicht gekündigt."],
+ [1,400,"Nenne zwei Gründe, warum das Gesetz für manche Geschäfte eine Form vorschreibt.",[],-1,"Schutz vor übereilten Entscheidungen (Warnung) und Beweis, was vereinbart wurde. Auch richtig: Beratung durch den Notar."],
+ [2,100,"Ab welchem Alter ist man voll geschäftsfähig?",["ab 7","ab 16","ab 18","ab 21"],2,"Ab 18 – mit der Volljährigkeit."],
+ [2,200,"Lina ist 6. Sie kauft am Kiosk Sammelkarten von ihrem Taschengeld. Gilt der Kauf?",["Ja, Taschengeld","Nein – sie ist geschäftsunfähig","Er ist schwebend unwirksam","Ja, weil es billig ist"],1,"Nein. Unter 7 ist man geschäftsunfähig; der Taschengeldparagraf gilt erst ab 7."],
+ [2,300,"Timo (15) schließt ohne seine Eltern einen Fitnessvertrag ab: 24 Monate. Wie heißt der Zustand des Vertrags – und wer entscheidet?",[],-1,"Schwebend unwirksam. Die Eltern entscheiden: genehmigen oder ablehnen."],
+ [2,400,"Ein 16-Jähriger soll seinen Ausbildungsvertrag auch von den Eltern unterschreiben lassen. Braucht er das? Begründe.",[],-1,"Ja. Er ist beschränkt geschäftsfähig. Der Vertrag bringt nicht nur Vorteile, sondern auch Pflichten – deshalb braucht er die Einwilligung der Eltern."],
+ [3,100,"Moussa schreibt im Spaß in die Gruppe: „Auto für 1 €! 😂“ Jan: „Gekauft!“ Was gilt?",["nichtig","anfechtbar","Vertrag gilt","schwebend unwirksam"],0,"Nichtig – erkennbar nicht ernst gemeint."],
+ [3,200,"Alyssa vertippt sich beim Verkauf: 25 € statt 250 €. Was kann sie tun?",["nichts","sofort anfechten","14 Tage widerrufen","der Vertrag ist von selbst nichtig"],1,"Wegen Irrtums anfechten – ohne Zögern, sobald sie es merkt."],
+ [3,300,"Was ist der Unterschied zwischen nichtig und anfechtbar?",[],-1,"Nichtig: gilt von Anfang an nicht. Anfechtbar: gilt zuerst – wird ungültig, wenn jemand rechtzeitig anficht."],
+ [3,400,"Alyssa kauft ein Kleid für eine Hochzeit. Die Hochzeit fällt aus. Kann sie den Kauf anfechten? Begründe.",[],-1,"Nein. Ihr Grund (Motiv) ist weggefallen – das ist kein Anfechtungsgrund. Der Vertrag gilt."],
+ [4,100,"Ist ein Prospekt mit Preis ein Antrag?",["Ja, immer","Nein – eine Anpreisung","Nur mit Unterschrift","Nur online"],1,"Nein. Werbung lädt nur ein, selbst ein Angebot zu machen."],
+ [4,200,"Online kommt sofort die E-Mail „Wir haben Ihre Bestellung erhalten“. Ist das die Annahme?",["Ja","Nein – nur eine Eingangsbestätigung","Ja, wenn bezahlt ist","Das ist der Antrag"],1,"Nein. Die Annahme ist erst die Bestellbestätigung bzw. der Versand."],
+ [4,300,"Nenne die Pflichten von Verkäufer und Käufer aus dem Kaufvertrag.",[],-1,"Verkäufer: Sache übergeben, Eigentum verschaffen – frei von Mängeln. Käufer: Kaufpreis zahlen, Sache abnehmen."],
+ [4,400,"Am Telefon: „Für Sie 1.850 €.“ Jan will überlegen. Zwei Tage später will er annehmen. Gilt das Angebot noch?",["Ja, 14 Tage","Nein – am Telefon nur sofort","Ja, bis zum Wochenende","Ja, wenn er schriftlich annimmt"],1,"Nein. Ein Antrag am Telefon kann nur sofort angenommen werden. Jans spätere Zusage ist ein neuer Antrag."],
+ [5,100,"Moussa mietet eine Wohnung. Was ist er?",["Besitzer","Eigentümer","beides","nichts davon"],0,"Besitzer – er hat die tatsächliche Gewalt. Eigentümerin bleibt die Vermieterin."],
+ [5,200,"Ein Dieb stiehlt ein Handy. Was ist der Dieb?",["Eigentümer","Besitzer, aber nicht Eigentümer","beides","nichts"],1,"Besitzer – nie Eigentümer."],
+ [5,300,"Wie geht das Eigentum an einer beweglichen Sache über?",[],-1,"Durch Einigung und Übergabe."],
+ [5,400,"Jan kauft ein E-Bike mit Eigentumsvorbehalt. Übergabe am 24.10., letzte Rate am 15.03. Wann wird er Besitzer, wann Eigentümer – und was hat der Händler davon?",[],-1,"Besitzer am 24.10. (Übergabe), Eigentümer am 15.03. (vollständige Zahlung). Vorteil: Sicherheit – zahlt Jan nicht, kann der Händler nach dem Rücktritt das Rad zurückverlangen."]
+];
+// FRAGEN-END -------------------------------------------------------------
+if (typeof module !== "undefined") module.exports = { KAT: KAT, FRAGEN: FRAGEN };
+
+(function () {
+  if (typeof document === "undefined") return;
+  var $ = function (id) { return document.getElementById(id); };
+  var benutzt = {}, teams = [{ n: "Team 1", p: 0 }, { n: "Team 2", p: 0 }, { n: "Team 3", p: 0 }];
+  var akt = null, bestaetigen = {};
+
+  function feld() {
+    var f = $("feld"); f.innerHTML = "";
+    KAT.forEach(function (k) { var d = document.createElement("div"); d.className = "kat"; d.innerHTML = k; f.appendChild(d); });
+    [100, 200, 300, 400].forEach(function (pkt) {
+      KAT.forEach(function (_, ki) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "zelle"; b.textContent = pkt;
+        var id = ki + "-" + pkt; b.disabled = !!benutzt[id];
+        b.setAttribute("aria-label", KAT[ki].replace(/­/g, "") + ", " + pkt + " Punkte");
+        b.onclick = function () { oeffnen(ki, pkt); };
+        f.appendChild(b);
+      });
+    });
+  }
+  function teamsZeigen() {
+    var t = $("teams"); t.innerHTML = "";
+    teams.forEach(function (tm, i) {
+      var d = document.createElement("div"); d.className = "team";
+      var inp = document.createElement("input"); inp.value = tm.n; inp.setAttribute("aria-label", "Teamname");
+      inp.oninput = function () { tm.n = inp.value; };
+      var p = document.createElement("span"); p.className = "pkt"; p.textContent = tm.p;
+      var m = document.createElement("button"); m.type = "button"; m.textContent = "−100";
+      m.title = "Korrektur: 100 Punkte abziehen"; m.className = "korr";
+      m.onclick = function () { tm.p -= 100; teamsZeigen(); };
+      d.appendChild(inp); d.appendChild(p); d.appendChild(m); t.appendChild(d);
+    });
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function oeffnen(ki, pkt) {
+    akt = FRAGEN.filter(function (q) { return q[0] === ki && q[1] === pkt; })[0];
+    var k = $("karte");
+    var h = "<div class='kopf'>" + KAT[ki].replace(/­/g, "") + " · " + pkt + " Punkte" + (akt[3].length ? " · Einfachwahl" : " · offene Frage") + "</div>";
+    h += "<div class='text'>" + esc(akt[2]) + "</div>";
+    if (akt[3].length) {
+      h += "<div class='opts'>" + akt[3].map(function (o, i) { return "<div data-i='" + i + "'>" + String.fromCharCode(65 + i) + ") " + esc(o) + "</div>"; }).join("") + "</div>";
+    }
+    h += "<div class='loes' id='loes'><b>Lösung:</b> " + esc(akt[5]) + "</div><div class='aktion' id='aktion'>";
+    h += "<button type='button' class='haupt' id='zeigen'>Lösung zeigen</button>";
+    teams.forEach(function (tm, i) { h += "<button type='button' data-team='" + i + "'>+" + pkt + " " + esc(tm.n) + "</button>"; });
+    h += "<button type='button' id='schliessen'>Schließen (Feld bleibt gesperrt)</button><span class='hinweis'>Falsch? Einfach an ein anderes Team weitergeben.</span></div>";
+    k.innerHTML = h;
+    $("frage").classList.add("offen");
+    benutzt[ki + "-" + pkt] = true;
+    $("zeigen").onclick = function () {
+      $("loes").classList.add("zeigen");
+      if (akt[4] >= 0) k.querySelector("[data-i='" + akt[4] + "']").classList.add("richtig");
+    };
+    Array.prototype.forEach.call(k.querySelectorAll("[data-team]"), function (b) {
+      b.onclick = function () { teams[+b.getAttribute("data-team")].p += pkt; teamsZeigen(); schliessen(); };
+    });
+    $("schliessen").onclick = schliessen;
+  }
+  function schliessen() { $("frage").classList.remove("offen"); feld(); }
+  function zweistufig(id, text, tat) {
+    var b = $(id), orig = b.textContent;
+    b.onclick = function () {
+      if (bestaetigen[id]) { bestaetigen[id] = false; b.textContent = orig; tat(); return; }
+      bestaetigen[id] = true; b.textContent = text;
+      setTimeout(function () { bestaetigen[id] = false; b.textContent = orig; }, 3000);
+    };
+  }
+  zweistufig("resetFeld", "Sicher? Nochmal klicken", function () { benutzt = {}; feld(); });
+  zweistufig("resetPkt", "Sicher? Nochmal klicken", function () { teams.forEach(function (t) { t.p = 0; }); teamsZeigen(); });
+  $("teamPlus").onclick = function () { if (teams.length < 6) { teams.push({ n: "Team " + (teams.length + 1), p: 0 }); teamsZeigen(); } };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("frage").classList.contains("offen")) schliessen(); });
+  feld(); teamsZeigen();
+})();
+</script>
+</body>
+</html>

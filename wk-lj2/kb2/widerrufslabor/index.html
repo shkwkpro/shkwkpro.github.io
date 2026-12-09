@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widerrufs- und AGB-Labor – Verbraucherbewusst handeln</title>
+<style>
+  :root{--navy:#0D2B4E;--grau:#5F5E5A;--linie:#B4B2A9;--fuell:#E2E1DB;--weiss:#fff;--link:#1A5FA8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;color:#111;background:#F4F3EF}
+  header{background:var(--navy);color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:1.35em}
+  header p{margin:4px 0 0;font-size:.9em;opacity:.9}
+  main{max-width:860px;margin:0 auto;padding:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1 1 150px;padding:10px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;border-radius:6px}
+  .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+  .leiste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid var(--linie);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+  .leiste label{font-weight:700;color:var(--navy)}
+  select,button.neu{font:inherit;padding:6px 10px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+  button.neu{background:var(--navy);color:#fff;font-weight:700}
+  .punkte{margin-left:auto;color:var(--grau)}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:6px;padding:16px}
+  .auftrag{font-weight:700;color:var(--navy);margin:0 0 8px}
+  .fall{font-size:1.1em;line-height:1.4;background:var(--fuell);border-left:5px solid var(--navy);padding:12px 14px;margin:0 0 14px;border-radius:4px}
+  .agb{font-size:1em;line-height:1.35;border:1px solid var(--grau);padding:8px 12px;margin:-4px 0 14px;background:#fff}
+  .agb b{display:block;font-size:.85em;color:var(--grau);margin-bottom:2px}
+  .optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+  .optionen button{font:inherit;padding:12px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;text-align:left}
+  .optionen button:disabled{cursor:default}
+  .optionen button.gewaehlt{background:var(--navy);color:#fff}
+  .optionen button.loesung{outline:3px dashed var(--navy);outline-offset:2px}
+  .rueck{margin-top:14px;padding:12px 14px;border-radius:6px;line-height:1.4}
+  .rueck.ok{border:3px solid var(--navy);background:#fff}
+  .rueck.falsch{border:3px dashed var(--grau);background:var(--fuell)}
+  .rueck b.kopf{display:block;font-size:1.1em;margin-bottom:4px}
+  .verweis{color:var(--link);text-decoration:underline;font-style:italic}
+  .tw{overflow-x:auto;margin:0 0 14px}
+  table.test{border-collapse:collapse;width:100%;min-width:480px;font-size:.95em}
+  table.test th{background:var(--navy);color:#fff;padding:6px;text-align:center;font-weight:700}
+  table.test td{border:1px solid var(--linie);padding:6px;text-align:center}
+  table.test td:first-child{text-align:left;font-weight:700}
+  .klein{font-size:.85em;color:var(--grau);margin:4px 0 0}
+  .optionen button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+  .pr{display:inline-block;font-size:.7em;font-weight:700;border:1.5px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:middle}
+  footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:.8em;color:var(--grau)}
+  @media (max-width:520px){body{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Widerrufs- und AGB-Labor</h1>
+  <p>Thema 3 „Verbraucherbewusst handeln“ · Kapitel 4 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="leiste">
+    <label for="stufe">Stufe</label>
+    <select id="stufe">
+      <option value="1">1 · Einstieg</option>
+      <option value="2" selected>2 · Alltag</option>
+      <option value="3">3 · Prüfungsniveau</option>
+    </select>
+    <button class="neu" id="neu" type="button">Neue Aufgabe</button>
+    <span class="punkte" id="punkte" aria-live="polite">0 von 0 richtig</span>
+  </div>
+  <section class="karte" id="karte" aria-live="polite"></section>
+</main>
+<footer>
+  Keine Anmeldung, keine Datenspeicherung – beim Neuladen startet alles neu.
+  Gesetzesstand BGB: zuletzt geändert durch Art. 6 G v. 23.7.2026 (abgerufen 02.10.2026).
+  PRÜFUNG = Format der Abschlussprüfung (S 2026, S 2023, W 2025/26). Testtabellen: Geräte und Werte erfunden.
+  Fristen enden immer an einem Werktag (Mo–Fr, kein Feiertag in Baden-Württemberg).
+  Heinrich-Meidinger-Schule Karlsruhe.
+</footer>
+
+<script>
+// GEN-START --------------------------------------------------------------
+// Aufgabengenerator Widerrufs- und AGB-Labor. Reine Funktionen ohne DOM - in Node pruefbar.
+var GEN = (function () {
+  var PERS = ["Moussa", "Alyssa", "Jan"];
+  function r(n) { return Math.floor(Math.random() * n); }
+  function w(a) { return a[r(a.length)]; }
+  function mische(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = r(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function aus(liste, stufe) { return w(liste.filter(function (t) { return t[0] <= stufe; })); }
+  function komma(x) { return x.toFixed(1).replace(".", ","); }
+
+  // ---------------------------------------------------------- Datum
+  var WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function z2(n) { return ("0" + n).slice(-2); }
+  function tag(d) { return z2(d.getDate()) + "." + z2(d.getMonth() + 1) + "." + d.getFullYear(); }
+  function datum(d) { return WT[d.getDay()] + " " + tag(d); }
+  function neu(y, m, t) { return new Date(y, m, t, 12); }
+  function plus(d, n) { return neu(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function ostern(y) {                       // Gauss/Meeus
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), ta = ((h + l - 7 * m + 114) % 31) + 1;
+    return neu(y, mo - 1, ta);
+  }
+  function feiertag(d) {                     // gesetzliche Feiertage Baden-Wuerttemberg
+    var y = d.getFullYear(), o = ostern(y), s = tag(d);
+    var fest = ["01.01.", "06.01.", "01.05.", "03.10.", "01.11.", "25.12.", "26.12."].map(function (x) { return x + y; });
+    var bew = [-2, 1, 39, 50, 60].map(function (n) { return tag(plus(o, n)); });
+    return fest.indexOf(s) >= 0 || bew.indexOf(s) >= 0;
+  }
+  function werktag(d) { return d.getDay() !== 0 && d.getDay() !== 6 && !feiertag(d); }
+  function zufallstag() { return neu(2026 + r(2), r(12), 1 + r(28)); }
+
+  // ---------------------------------------------------------- Format "test" (4.1, Pruefung W 2025/26 1.1, S 2023 2.2)
+  var GRUPPEN = [
+    ["Kopfhörer", ["Klang", 50], ["Akku", 30], ["Handhabung", 20], [49, 69, 89, 119, 149, 199, 249]],
+    ["Fahrradhelme", ["Unfallschutz", 55], ["Handhabung", 40], ["Schadstoffe", 5], [25, 39, 59, 79, 99, 129, 159]],
+    ["Saugroboter", ["Saugen", 50], ["Navigation", 30], ["Handhabung", 20], [149, 179, 199, 249, 299, 349, 449]],
+    ["Wasserkocher", ["Kochen", 50], ["Sicherheit", 30], ["Handhabung", 20], [19, 25, 35, 45, 59, 79, 99]]
+  ];
+  var NAMEN = ["Aron", "Belka", "Corvo", "Dalia", "Eskor", "Fiona", "Gando", "Hilmo"];
+  function wort(n) { return n <= 1.5 ? "sehr gut" : n <= 2.5 ? "gut" : n <= 3.5 ? "befriedigend" : n <= 4.5 ? "ausreichend" : "mangelhaft"; }
+  function urteil(g, noten) { return Math.round((noten[0] * g[1][1] + noten[1] * g[2][1] + noten[2] * g[3][1]) / 10) / 10; }
+  function test(stufe) {
+    var p = w(PERS);
+    for (;;) {
+      var g = w(GRUPPEN), preise = mische(g[4]).slice(0, 4), namen = mische(NAMEN).slice(0, 4), geraete = [];
+      for (var i = 0; i < 4; i++) {
+        var noten = [0, 0, 0].map(function () { return 1.2 + r(25) / 10; });   // 1,2 ... 3,6
+        geraete.push({ name: namen[i], preis: preise[i], noten: noten, urteil: urteil(g, noten) });
+      }
+      geraete.sort(function (a, b) { return a.preis - b.preis; });
+      var budget = geraete[2].preis + (stufe === 1 ? 0 : 1 + r(9));          // 3 im Budget, 1 zu teuer
+      var drin = geraete.filter(function (x) { return x.preis <= budget; });
+      var best = drin.slice().sort(function (a, b) { return a.urteil - b.urteil; });
+      if (best[0].urteil === best[1].urteil) continue;                           // eindeutig
+      var teuer = geraete[3];
+      if (stufe >= 2 && !(teuer.urteil < best[0].urteil)) continue;              // Falle: teures besser
+      if (stufe === 1 && teuer.urteil < best[0].urteil) continue;
+      if (stufe === 3 && best[0].preis === drin[0].preis) continue;              // nicht einfach das billigste
+      var text = p + " sucht " + g[0].replace(/e$/, "").replace(/er$/, "er") + ". Höchstens " + budget + " € darf es kosten.\n\nWelches Gerät empfiehlst du mit der Testtabelle?";
+      if (g[0] === "Fahrradhelme") text = p + " sucht einen Fahrradhelm. Höchstens " + budget + " € darf er kosten.\n\nWelchen Helm empfiehlst du mit der Testtabelle?";
+      else if (g[0] === "Kopfhörer") text = p + " sucht neue Kopfhörer. Höchstens " + budget + " € dürfen sie kosten.\n\nWelche Kopfhörer empfiehlst du mit der Testtabelle?";
+      else if (g[0] === "Saugroboter") text = p + " sucht einen Saugroboter. Höchstens " + budget + " € darf er kosten.\n\nWelchen Saugroboter empfiehlst du mit der Testtabelle?";
+      else text = p + " sucht einen Wasserkocher. Höchstens " + budget + " € darf er kosten.\n\nWelchen Wasserkocher empfiehlst du mit der Testtabelle?";
+      var opts = geraete.map(function (x) { return x.name; });
+      var erkl = "Erst filtern: Im Budget sind " + drin.map(function (x) { return x.name; }).join(", ") + ". Dann vergleichen: " + best[0].name +
+        " hat dort das beste Qualitätsurteil (" + wort(best[0].urteil) + " " + komma(best[0].urteil) + ").";
+      if (teuer.urteil < best[0].urteil) erkl += " " + teuer.name + " ist zwar besser, aber zu teuer.";
+      erkl += " In der Prüfung begründest du mit zwei Merkmalen aus der Tabelle, z. B. Qualitätsurteil und dem wichtigsten Prüfpunkt.";
+      return { format: "test", text: text, gruppe: g, geraete: geraete, budget: budget, optionen: opts,
+               loesung: opts.indexOf(best[0].name), erkl: erkl, verweis: "4.1, Aufgabe 2 und Tabelle 1" };
+    }
+  }
+
+  // ---------------------------------------------------------- Format "fern" (4.2)
+  var FERN_OPT = ["ja – Fernabsatzvertrag", "nein – Verkäufer ist kein Unternehmer", "nein – Käufer kauft nicht privat", "nein – Vertrag vor Ort geschlossen"];
+  var FERN = [
+    [1, 0, function (p) { return p + " bestellt im Online-Shop eines Händlers neue Sneaker."; }, "Unternehmer, Verbraucher und nur das Internet – alle drei Bausteine sind da."],
+    [1, 3, function (p) { return p + " kauft im Elektromarkt einen Föhn und nimmt ihn gleich mit."; }, "Beide stehen im Laden – kein Fernkommunikationsmittel."],
+    [1, 1, function (p) { return p + " kauft über eine Kleinanzeigen-App ein gebrauchtes Fahrrad von einer Rentnerin."; }, "Die Rentnerin verkauft privat. Ohne Unternehmer kein Fernabsatzvertrag."],
+    [2, 0, function (p) { return p + " ruft bei einem Versandhändler an und bestellt einen Wasserkocher."; }, "Das Telefon ist ein Fernkommunikationsmittel – alle drei Bausteine sind da."],
+    [2, 0, function (p) { return p + " bestellt per App beim Lieferdienst eine Pizza."; }, "Fernabsatz liegt vor. Ob man widerrufen kann, ist eine andere Frage (Ausnahmen!)."],
+    [2, 3, function (p) { return p + " kauft im Möbelhaus ein Sofa. Es wird eine Woche später nach Hause geliefert."; }, "Der Vertrag wurde im Laden geschlossen. Die Lieferung ändert daran nichts."],
+    [2, 2, function (p) { return "Der Chef von " + p + " bestellt online Rohrzangen für die Werkstatt seines Betriebs."; }, "Der Betrieb kauft für sein Gewerbe – kein Verbraucher, also kein Fernabsatzvertrag nach dem BGB."],
+    [3, 0, function (p) { return p + " bestellt mit einer Postkarte aus dem Katalog eines Versandhauses."; }, "Brief und Katalog sind Fernkommunikationsmittel."],
+    [3, 0, function (p) { return p + " schreibt einem Online-Händler eine E-Mail. Der Händler bestätigt die Bestellung per E-Mail."; }, "E-Mail ist ein Fernkommunikationsmittel – alle drei Bausteine sind da."],
+    [3, 3, function (p) { return p + " lässt sich im Fahrradladen beraten und unterschreibt dort den Kaufvertrag. Das Rad kommt per Post."; }, "Unterschrieben wurde im Laden – kein Fernabsatz, auch wenn per Post geliefert wird."],
+    [3, 1, function (p) { return p + " kauft auf einer Online-Plattform ein gebrauchtes Handy von einem Schüler."; }, "Auch online: Ein privater Verkäufer ist kein Unternehmer."]
+  ];
+  function fern(stufe) {
+    var p = w(PERS), t = aus(FERN, stufe);
+    return { format: "fern", text: t[2](p), optionen: FERN_OPT, loesung: t[1], erkl: t[3], verweis: "4.2, Aufgabe 4 und Abb. 3" };
+  }
+
+  // ---------------------------------------------------------- Format "wr" (4.3, Pruefung S 2026 2.6, S 2023 2.4)
+  var WR_OPT = ["ja – Widerruf möglich", "nein – im Laden gekauft", "nein – Ausnahme im Gesetz", "nein – Frist abgelaufen"];
+  var WR = [
+    [1, 0, function (p) { return p + " bestellt online eine Jacke. Nach fünf Tagen gefällt sie nicht mehr."; }, "Fernabsatz, innerhalb von 14 Tagen nach Erhalt: Widerruf ohne Grund möglich."],
+    [1, 1, function (p) { return p + " kauft im Laden eine Jeans. Zu Hause gefällt sie nicht mehr."; }, "Im Laden gibt es kein Widerrufsrecht. Umtausch nur, wenn der Laden es freiwillig erlaubt."],
+    [1, 2, function (p) { return p + " bestellt online ein T-Shirt, auf das der eigene Name gedruckt wird."; }, "Nach persönlichen Wünschen angefertigt – Ausnahme vom Widerrufsrecht."],
+    [2, 2, function (p) { return p + " bestellt per App beim Lieferdienst eines Supermarkts Erdbeeren."; }, "Ware, die schnell verdirbt – Ausnahme vom Widerrufsrecht."],
+    [2, 0, function (p) { return p + " bestellt online Schuhe und probiert sie zu Hause an. Sie drücken."; }, "Anprobieren ist Prüfen – das darf man. Widerruf möglich."],
+    [2, 3, function (p) { return p + " hat Kopfhörer online bestellt. Sie kamen vor drei Wochen, mit korrekter Widerrufsbelehrung. Jetzt will " + p + " widerrufen."; }, "14 Tage ab Erhalt sind vorbei."],
+    [2, 0, function (p) { return p + " schickt den Widerruf am letzten Tag der Frist per E-Mail ab. Der Shop liest ihn erst zwei Tage später."; }, "Es reicht, den Widerruf rechtzeitig abzuschicken."],
+    [3, 2, function (p) { return p + " bestellt online versiegelte Ohrstöpsel und öffnet die Versiegelung."; }, "Versiegelte Hygieneartikel nach dem Öffnen – Ausnahme vom Widerrufsrecht."],
+    [3, 2, function (p) { return p + " bestellt online ein Computerspiel auf DVD in versiegelter Packung und reißt die Folie ab."; }, "Software in versiegelter Packung nach dem Öffnen – Ausnahme vom Widerrufsrecht."],
+    [3, 0, function (p) { return p + " hat vor fünf Wochen online ein Regal bekommen. Eine Widerrufsbelehrung gab es nie."; }, "Ohne Belehrung beginnt die Frist nicht. Das Recht endet erst nach zwölf Monaten und 14 Tagen."],
+    [3, 0, function (p) { return p + " klickt im Kundenkonto des Shops auf „Vertrag widerrufen“, 10 Tage nach der Lieferung. Einen Grund nennt " + p + " nicht."; }, "Der Button ist ein erlaubter Weg. Ein Grund ist nicht nötig."],
+    [3, 1, function (p) { return p + " hat gelesen: „Es gibt jetzt einen Widerrufsbutton.“ " + p + " will deshalb die Waschmaschine zurückgeben, die im Elektromarkt gekauft wurde."; }, "Der Button gilt nur online. Im Laden gibt es kein Widerrufsrecht."]
+  ];
+  function wr(stufe) {
+    var p = w(PERS), t = aus(WR, stufe);
+    return { format: "wr", text: t[2](p), optionen: WR_OPT, loesung: t[1], erkl: t[3], verweis: "4.3, Aufgabe 7 und Zusatz am Kapitelende" };
+  }
+
+  // ---------------------------------------------------------- Format "frist" (4.3)
+  function fristEnde(erhalt) { return plus(erhalt, 14); }
+  function frist(stufe) {
+    var p = w(PERS), art = stufe === 1 ? 0 : (stufe === 2 ? r(2) : r(3)), d, d2, ende, best;
+    for (;;) {
+      d = zufallstag(); d2 = plus(d, 2 + r(5));
+      ende = fristEnde(art === 2 ? d2 : d);
+      if (werktag(d) && werktag(d2) && werktag(ende)) break;
+    }
+    best = plus(d, -(2 + r(4)));
+    var kopf = datum(best) + ": " + p + " bestellt online. ";
+    if (art === 0) {
+      var o = [tag(ende), tag(plus(best, 14)), tag(plus(d, 13)), tag(plus(d, 30))];
+      var opts = mische(o);
+      return { format: "frist", text: kopf + "\n" + datum(d) + ": Die Ware kommt an.\n\nAn welchem Tag endet die Widerrufsfrist?",
+               optionen: opts, loesung: opts.indexOf(tag(ende)),
+               erkl: "14 Tage ab dem Tag, an dem die Ware ankommt – nicht ab der Bestellung. Der Liefertag selbst zählt nicht mit: Ende am " + datum(ende) + ".",
+               verweis: "4.3, Aufgabe 6 und Abb. 4", ende: tag(ende) };
+    }
+    if (art === 1) {
+      var ab = plus(d, 3 + r(14)), ok = ab <= ende;
+      return { format: "frist", text: kopf + "\n" + datum(d) + ": Die Ware kommt an.\n" + datum(ab) + ": " + p + " schickt den Widerruf ab.\n\nHat " + p + " rechtzeitig widerrufen?",
+               optionen: ["ja – rechtzeitig", "nein – zu spät"], loesung: ok ? 0 : 1,
+               erkl: "Die Frist endet am " + datum(ende) + " (14 Tage ab Erhalt). Es zählt das Absenden. " + (ok ? "Abgeschickt vorher – rechtzeitig." : "Abgeschickt danach – zu spät."),
+               verweis: "4.3, Aufgabe 6 und Abb. 4", ende: tag(ende) };
+    }
+    var o2 = [tag(ende), tag(fristEnde(d)), tag(plus(best, 14)), tag(plus(d2, 13))];
+    var opts2 = mische(o2);
+    return { format: "frist", text: kopf + "Die Bestellung kommt in zwei Paketen.\n" + datum(d) + ": Paket 1 kommt an.\n" + datum(d2) + ": Paket 2 kommt an.\n\nAn welchem Tag endet die Widerrufsfrist?",
+             optionen: opts2, loesung: opts2.indexOf(tag(ende)),
+             erkl: "Bei mehreren Paketen zählt das letzte (so steht es auch in der Widerrufsbelehrung): 14 Tage ab " + datum(d2) + ", Ende am " + datum(ende) + ".",
+             verweis: "4.3, Aufgabe 5 und 6", ende: tag(ende) };
+  }
+
+  // ---------------------------------------------------------- Format "klausel" (4.4, Pruefung S 2026 2.3/2.4, W 2025/26 1.2)
+  var KL_OPT = ["Die Klausel gilt.", "gilt nicht – AGB nicht Teil des Vertrags", "gilt nicht – überraschende Klausel", "gilt nicht – vom Gesetz verboten", "gilt nicht – persönliche Absprache geht vor"];
+  var HAKEN = "Vor dem Bestellen weist der Shop auf seine AGB hin. Sie sind über einen Link lesbar. {p} setzt den Haken „einverstanden“, liest sie aber nicht.";
+  var KL = [
+    [1, 0, function (p) { return [HAKEN.replace("{p}", p), "Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum."]; }, "Hinweis, Link, Haken: Die AGB sind Teil des Vertrags. Ein Eigentumsvorbehalt ist üblich und erlaubt."],
+    [1, 2, function (p) { return [p + " kauft online einen Laptop. " + HAKEN.replace("{p}", p), "Mit dem Kauf eines Laptops bestellen Sie ein Jahres-Abo unserer Computerzeitschrift (6,50 € im Monat)."]; }, "Mit einem Abo beim Laptopkauf muss niemand rechnen – überraschende Klausel, sie wird nicht Teil des Vertrags."],
+    [1, 3, function (p) { return [p + " kauft online einen neuen Fernseher. " + HAKEN.replace("{p}", p), "Für neue Geräte leisten wir 1 Jahr Gewähr."]; }, "Beim Händler kann die Gewährleistung für neue Sachen nicht unter zwei Jahre verkürzt werden."],
+    [2, 1, function (p) { return [p + " bestellt online. Vorher gibt es keinen Hinweis auf AGB. Erst mit der Rechnung nach der Lieferung kommen AGB.", "Rücksendungen nehmen wir nur in der Originalverpackung an."]; }, "Die AGB kamen erst nach dem Vertragsschluss – ohne Hinweis vorher werden sie nicht Teil des Vertrags."],
+    [2, 0, function (p) { return [HAKEN.replace("{p}", p), "Wir berechnen 4,90 € Versandkosten je Bestellung."]; }, "Die AGB sind Teil des Vertrags. Versandkosten sind üblich – damit muss man rechnen."],
+    [2, 2, function (p) { return [p + " kauft online eine Handyhülle für 15 €. " + HAKEN.replace("{p}", p), "Mit dem Kauf schließen Sie eine Handyversicherung für 9,80 € im Monat ab."]; }, "Eine Versicherung beim Kauf einer Hülle ist so ungewöhnlich, dass man nicht damit rechnen muss – wie in der Abschlussprüfung Sommer 2026."],
+    [2, 3, function (p) { return [p + " kauft im Möbelhaus einen neuen Schrank. Der Verkäufer zeigt auf die AGB, " + p + " unterschreibt.", "Die Gewährleistung für neue Möbel beträgt 6 Monate."]; }, "Beim Händler kann die Gewährleistung für neue Sachen nicht unter zwei Jahre verkürzt werden."],
+    [3, 4, function (p) { return [p + " kauft im Möbelhaus ein Sofa. Die Verkäuferin sagt: „Die Lieferung ist für Sie kostenlos.“ " + p + " unterschreibt den Vertrag mit den AGB.", "Für die Lieferung berechnen wir 39 €."]; }, "Was persönlich vereinbart ist, geht den AGB vor. " + "Die Lieferung bleibt kostenlos."],
+    [3, 1, function (p) { return [p + " kauft im Laden einen Kühlschrank. Niemand weist auf AGB hin, ein Aushang fehlt. Die AGB liegen nur in einem Ordner im Büro.", "Reklamationen nur innerhalb von 7 Tagen."]; }, "Ohne Hinweis und ohne Möglichkeit, sie zu lesen, werden die AGB nicht Teil des Vertrags."],
+    [3, 2, function (p) { return [p + " kauft online eine Hantelbank. " + HAKEN.replace("{p}", p), "Sie verpflichten sich, zwei Jahre lang jeden Monat Proteinpulver für 29 € bei uns zu kaufen."]; }, "Eine Kaufpflicht über zwei Jahre beim Kauf einer Hantelbank ist überraschend – sie wird nicht Teil des Vertrags."],
+    [3, 0, function (p) { return [HAKEN.replace("{p}", p), "Der Rechnungsbetrag ist bei Lieferung fällig."]; }, "Nicht gelesen ist kein Grund: Mit Hinweis, Link und Haken sind die AGB Teil des Vertrags. Die Klausel ist üblich."],
+    [3, 3, function (p) { return [p + " kauft online eine neue Spülmaschine. " + HAKEN.replace("{p}", p), "Mängel müssen Sie innerhalb von 3 Monaten melden, danach ist die Gewährleistung ausgeschlossen."]; }, "Damit würde die Gewährleistung auf drei Monate verkürzt – beim Händler für neue Sachen verboten."]
+  ];
+  function klausel(stufe) {
+    var p = w(PERS), t = aus(KL, stufe), f = t[2](p);
+    return { format: "klausel", text: f[0], agb: f[1], optionen: KL_OPT, loesung: t[1], erkl: t[3], verweis: "4.4, Aufgabe 9 und 10, Abb. 6" };
+  }
+
+  function aufgabe(format, stufe) {
+    if (format === "test") return test(stufe);
+    if (format === "fern") return fern(stufe);
+    if (format === "wr") return wr(stufe);
+    if (format === "frist") { var a; do { a = frist(stufe); } while (new Set(a.optionen).size !== a.optionen.length); return a; }
+    return klausel(stufe);
+  }
+  return { aufgabe: aufgabe, FERN: FERN, WR: WR, KL: KL, GRUPPEN: GRUPPEN, urteil: urteil, wort: wort,
+           feiertag: feiertag, werktag: werktag, ostern: ostern, tag: tag, neu: neu, plus: plus };
+})();
+if (typeof module !== "undefined") module.exports = GEN;
+// GEN-END ----------------------------------------------------------------
+
+(function () {
+  if (typeof document === "undefined") return;
+  var FORMATE = [
+    ["test", "Testtabelle: Was empfiehlst du?", true], ["fern", "Fernabsatz?", false],
+    ["wr", "Widerruf möglich?", true], ["frist", "Widerrufsfrist", false],
+    ["klausel", "Gilt die AGB-Klausel?", true]
+  ];
+  var AUFTRAG = {
+    test: "Lies die Testtabelle. Achte auf das Budget.",
+    fern: "Liegt ein Fernabsatzvertrag vor? Wenn nein: Welcher Baustein fehlt?",
+    wr: "Kann die Person den Vertrag widerrufen?",
+    frist: "Lies die Daten. Beantworte die Frage darunter.",
+    klausel: "Gilt diese Klausel aus den AGB? Prüfe Schritt für Schritt."
+  };
+  var aktiv = "test", richtig = 0, gesamt = 0, akt = null, gewertet = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function komma(x) { return x.toFixed(1).replace(".", ","); }
+  function tabs() {
+    var t = $("tabs"); t.innerHTML = "";
+    FORMATE.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab");
+      b.innerHTML = f[1] + (f[2] ? " <span class='pr'>PRÜFUNG</span>" : "");
+      b.setAttribute("aria-selected", f[0] === aktiv ? "true" : "false");
+      b.onclick = function () { aktiv = f[0]; tabs(); neu(); };
+      t.appendChild(b);
+    });
+  }
+  function stufe() { return parseInt($("stufe").value, 10); }
+  function zaehle(ok) { gesamt++; if (ok) richtig++; $("punkte").textContent = richtig + " von " + gesamt + " richtig"; }
+  function tabelle(a) {
+    var g = a.gruppe, h = "<div class='tw'><table class='test'><tr><th>Gerät</th><th>Preis</th><th>Qualitätsurteil</th>";
+    for (var i = 1; i <= 3; i++) h += "<th>" + g[i][0] + "<br>" + g[i][1] + " %</th>";
+    h += "</tr>";
+    a.geraete.forEach(function (x) {
+      h += "<tr><td>" + x.name + "</td><td>" + x.preis + " €</td><td>" + GEN.wort(x.urteil) + " (" + komma(x.urteil) + ")</td>" +
+        x.noten.map(function (n) { return "<td>" + komma(n) + "</td>"; }).join("") + "</tr>";
+    });
+    return h + "</table><p class='klein'>Noten wie in der Schule. Die Prozentzahl zeigt, wie stark ein Prüfpunkt im Qualitätsurteil zählt.</p></div>";
+  }
+  function neu() {
+    akt = GEN.aufgabe(aktiv, stufe()); gewertet = false;
+    var k = $("karte");
+    var h = "<p class='auftrag'>" + AUFTRAG[akt.format] + "</p><p class='fall'>" + esc(akt.text).replace(/\n/g, "<br>") + "</p>";
+    if (akt.format === "test") h += tabelle(akt);
+    if (akt.format === "klausel") h += "<div class='agb'><b>Aus den AGB des Händlers:</b>" + esc(akt.agb) + "</div>";
+    k.innerHTML = h;
+    var o = document.createElement("div"); o.className = "optionen";
+    akt.optionen.forEach(function (txt, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = function () { werte(i, o); };
+      o.appendChild(b);
+    });
+    k.appendChild(o);
+  }
+  function werte(i, o) {
+    if (gewertet) return; gewertet = true;
+    var ok = i === akt.loesung; zaehle(ok);
+    Array.prototype.forEach.call(o.children, function (b, j) {
+      b.disabled = true;
+      if (j === i) b.classList.add("gewaehlt");
+      if (j === akt.loesung) b.classList.add("loesung");
+    });
+    var d = document.createElement("div");
+    d.className = "rueck " + (ok ? "ok" : "falsch");
+    d.innerHTML = "<b class='kopf'>" + (ok ? "✓ Richtig." : "✗ Noch nicht.") + "</b>" +
+      (ok ? "" : "Richtig ist: <b>" + esc(akt.optionen[akt.loesung]) + "</b>. ") + esc(akt.erkl) +
+      "<br><span class='verweis'>→ Skript Kapitel " + akt.verweis + "</span>";
+    $("karte").appendChild(d);
+  }
+  $("neu").onclick = neu;
+  $("stufe").onchange = neu;
+  tabs(); neu();
+})();
+</script>
+</body>
+</html>

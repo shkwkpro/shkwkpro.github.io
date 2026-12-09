@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Störungslabor – Kaufvertragsstörungen</title>
+<style>
+  :root{--navy:#0D2B4E;--grau:#5F5E5A;--linie:#B4B2A9;--fuell:#E2E1DB;--weiss:#fff;--link:#1A5FA8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;color:#111;background:#F4F3EF}
+  header{background:var(--navy);color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:1.35em}
+  header p{margin:4px 0 0;font-size:.9em;opacity:.9}
+  main{max-width:860px;margin:0 auto;padding:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1 1 150px;padding:10px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;border-radius:6px}
+  .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+  .leiste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid var(--linie);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+  .leiste label{font-weight:700;color:var(--navy)}
+  select,button.neu{font:inherit;padding:6px 10px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+  button.neu{background:var(--navy);color:#fff;font-weight:700}
+  .punkte{margin-left:auto;color:var(--grau)}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:6px;padding:16px}
+  .auftrag{font-weight:700;color:var(--navy);margin:0 0 8px}
+  .fall{font-size:1.1em;line-height:1.4;background:var(--fuell);border-left:5px solid var(--navy);padding:12px 14px;margin:0 0 14px;border-radius:4px}
+  .optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+  .optionen button{font:inherit;padding:12px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;text-align:left}
+  .optionen button:disabled{cursor:default}
+  .optionen button.gewaehlt{background:var(--navy);color:#fff}
+  .optionen button.loesung{outline:3px dashed var(--navy);outline-offset:2px}
+  .rueck{margin-top:14px;padding:12px 14px;border-radius:6px;line-height:1.4}
+  .rueck.ok{border:3px solid var(--navy);background:#fff}
+  .rueck.falsch{border:3px dashed var(--grau);background:var(--fuell)}
+  .rueck b.kopf{display:block;font-size:1.1em;margin-bottom:4px}
+  .verweis{color:var(--link);text-decoration:underline;font-style:italic}
+  .chat{max-width:460px;margin:0 auto 12px;border:2px solid var(--navy);border-radius:14px;overflow:hidden;background:#fff}
+  .chat .kopfz{background:var(--navy);color:#fff;padding:8px 12px;font-weight:700}
+  .chat ol{list-style:none;margin:0;padding:10px}
+  .msg{display:block;width:85%;margin:6px 0;padding:8px 10px;border-radius:10px;font:inherit;text-align:left;cursor:pointer;border:2px solid transparent}
+  .msg .wer{display:block;font-size:.8em;color:var(--grau)}
+  .msg.links{background:var(--fuell)}
+  .msg.rechts{margin-left:15%;background:#fff;border-color:var(--navy)}
+  .msg .marke{display:inline-block;margin-top:4px;font-size:.8em;font-weight:700;background:var(--navy);color:#fff;padding:1px 6px;border-radius:4px}
+  .msg:focus-visible,.optionen button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+  .hinweis{font-size:.9em;color:var(--grau);margin:6px 0 10px}
+  .pr{display:inline-block;font-size:.7em;font-weight:700;border:1.5px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:middle}
+  .presse{border-left:4px solid var(--grau);padding:6px 10px;margin:0 0 12px;font-size:.92em;color:#333;background:#fff}
+  .aktionen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:.8em;color:var(--grau)}
+  @media (max-width:520px){body{font-size:16px}.msg{width:92%}.msg.rechts{margin-left:8%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Störungslabor</h1>
+  <p>Thema 2 „Kaufvertragsstörungen“ · Kapitel 3 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="leiste">
+    <label for="stufe">Stufe</label>
+    <select id="stufe">
+      <option value="1">1 · Einstieg</option>
+      <option value="2" selected>2 · Alltag</option>
+      <option value="3">3 · Prüfungsniveau</option>
+    </select>
+    <button class="neu" id="neu" type="button">Neue Aufgabe</button>
+    <span class="punkte" id="punkte" aria-live="polite">0 von 0 richtig</span>
+  </div>
+  <section class="karte" id="karte" aria-live="polite"></section>
+</main>
+<footer>
+  Keine Anmeldung, keine Datenspeicherung – beim Neuladen startet alles neu.
+  Gesetzesstand BGB: zuletzt geändert durch Art. 6 G v. 23.7.2026 (abgerufen 02.10.2026). PRÜFUNG = Format der Abschlussprüfung (W 2023/24, W 2025/26, S 2025). Fristen ohne Wochenend- und Feiertagsfälle.
+  Heinrich-Meidinger-Schule Karlsruhe.
+</footer>
+
+<script>
+// GEN-START --------------------------------------------------------------
+// Aufgabengenerator Stoerungslabor. Reine Funktionen ohne DOM - in Node pruefbar.
+var GEN = (function () {
+  var PERS = ["Moussa", "Alyssa", "Jan"];
+  function r(n) { return Math.floor(Math.random() * n); }
+  function w(a) { return a[r(a.length)]; }
+  function mische(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = r(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function aus(liste, stufe) { return w(liste.filter(function (t) { return t[0] <= stufe; })); }
+
+  // ---------------------------------------------------------- Datum
+  var WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function z2(n) { return ("0" + n).slice(-2); }
+  function tag(d) { return z2(d.getDate()) + "." + z2(d.getMonth() + 1) + "." + d.getFullYear(); }
+  function datum(d) { return WT[d.getDay()] + " " + tag(d); }
+  function neu(y, m, t) { return new Date(y, m, t, 12); }
+  function plus(d, n) { return neu(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function jahre(d, n) { return neu(d.getFullYear() + n, d.getMonth(), d.getDate()); }
+  function ostern(y) {                       // Gauss/Meeus
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), ta = ((h + l - 7 * m + 114) % 31) + 1;
+    return neu(y, mo - 1, ta);
+  }
+  function feiertag(d) {                     // gesetzliche Feiertage Baden-Wuerttemberg
+    var y = d.getFullYear(), o = ostern(y), s = tag(d);
+    var fest = ["01.01.", "06.01.", "01.05.", "03.10.", "01.11.", "25.12.", "26.12."].map(function (x) { return x + y; });
+    var bew = [-2, 1, 39, 50, 60].map(function (n) { return tag(plus(o, n)); });
+    return fest.indexOf(s) >= 0 || bew.indexOf(s) >= 0;
+  }
+  function werktag(d) { return d.getDay() !== 0 && d.getDay() !== 6 && !feiertag(d); }
+  function zufallstag(j0, j1, nurWerktag) {
+    for (;;) { var d = neu(j0 + r(j1 - j0 + 1), r(12), 1 + r(28)); if (!nurWerktag || werktag(d)) return d; }
+  }
+  function monateSpaeter(d, n, t) { return neu(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate() + (t || 0), 28)); }
+
+  // ---------------------------------------------------------- Format "mangel" (3.1)
+  var MANGEL_OPT = ["Mangel: nicht wie vereinbart", "Mangel: nicht wie üblich", "Mangel: falsch montiert oder Anleitung falsch", "Mangel: andere Sache geliefert", "kein Mangel"];
+  var MANGEL = [
+    [1, 0, function (p) { return p + " bestellt Sneaker in Schwarz. Geliefert werden die Sneaker in Weiß."; }, "Die Farbe war vereinbart – die Sache ist nicht wie vereinbart."],
+    [1, 4, function (p) { return p + " kauft eine Jacke. Zu Hause gefällt sie " + p + " nicht mehr."; }, "Geschmack ist kein Mangel. Umtausch gibt es nur aus Kulanz."],
+    [1, 3, function (p) { return p + " bestellt eine Bohrmaschine. Im Paket liegt ein Akkuschrauber."; }, "Eine andere Sache zu liefern ist auch ein Mangel."],
+    [1, 2, function (p) { return "Der Händler schließt die neue Spülmaschine von " + p + " an. Er vergisst eine Dichtung, die Küche steht unter Wasser."; }, "Fehler bei der Montage durch den Verkäufer sind ein Mangel der Kaufsache."],
+    [2, 1, function (p) { return "Der neue Fernseher von " + p + " hat nach drei Tagen einen hellen Streifen im Bild."; }, "Das kann ein Fernseher normalerweise besser – nicht wie üblich."],
+    [2, 0, function (p) { return "In der Beschreibung steht „wasserdicht“. Die Sportuhr von " + p + " geht beim Duschen kaputt."; }, "Die Beschreibung legt fest, was vereinbart ist."],
+    [2, 2, function (p) { return p + " baut einen Schrank nach Anleitung auf. Die Anleitung ist falsch, der Schrank wackelt."; }, "Eine falsche Montageanleitung ist ein Mangel – auch wenn man selbst aufbaut."],
+    [2, 4, function (p) { return p + " kauft ein Handy. Eine Woche später ist es woanders 80 € billiger."; }, "Ein besserer Preis woanders ist kein Mangel."],
+    [3, 1, function (p) { return "Der Akku des neuen Laptops von " + p + " hält eine Stunde. Gleiche Laptops halten acht Stunden."; }, "Maßstab sind gleichartige Sachen – nicht wie üblich."],
+    [3, 4, function (p) { return p + " lässt das neue Handy fallen. Das Display bricht."; }, "Den Schaden hat " + "der Käufer selbst verursacht – bei der Übergabe war das Handy in Ordnung."],
+    [3, 0, function (p) { return p + " bestellt 4 Winterreifen. Geliefert werden 3."; }, "Die Menge gehört zur Vereinbarung – zu wenig ist nicht wie vereinbart."],
+    [3, 2, function (p) { return "Der Monteur des Möbelhauses baut den Schrank von " + p + " auf. Nach fünf Tagen bricht eine Tür ab – sie war nicht richtig montiert."; }, "Wie in der Abschlussprüfung Winter 2025/26: Montagefehler des Verkäufers sind ein Mangel."]
+  ];
+  function mangel(stufe) {
+    var p = w(PERS), t = aus(MANGEL, stufe);
+    return { format: "mangel", text: t[2](p), optionen: MANGEL_OPT, loesung: t[1], erkl: t[3], verweis: "3.1, Aufgabe 1 und Abb. 2" };
+  }
+
+  // ---------------------------------------------------------- Format "recht" (3.2, Pruefung W 2023/24 1.6, W 2025/26 1.5/1.6)
+  var RECHT_OPT = ["Nacherfüllung: Reparatur oder neue Sache – der Käufer wählt", "Rücktritt oder Minderung", "Schadensersatz neben der Leistung", "kein Recht gegen den Verkäufer"];
+  var RECHT = [
+    [1, 0, function (p) { return "Die neue Kaffeemaschine von " + p + " heizt nicht. " + p + " ruft beim Händler an. Was darf " + p + " zuerst verlangen?"; }, "Zuerst kommt die Nacherfüllung (vorrangig)."],
+    [1, 1, function (p) { return "Der Händler hat die Waschmaschine von " + p + " repariert. Am nächsten Tag ist derselbe Fehler wieder da. Was darf " + p + " jetzt verlangen?"; }, "Die Nacherfüllung hat nicht geklappt – jetzt gelten die nachrangigen Rechte."],
+    [1, 3, function (p) { return p + " kauft ein T-Shirt. Zu Hause gefällt es nicht mehr. Was darf " + p + " verlangen?"; }, "Kein Mangel – also keine Mängelrechte."],
+    [2, 2, function (p) { return "Der Monteur des Händlers hat den Geschirrspüler von " + p + " falsch angeschlossen. Wasser ruiniert den Küchenschrank. Was darf " + p + " für den Schrank verlangen?"; }, "Schaden an einer anderen Sache, verursacht durch den Verkäufer: Schadensersatz neben der Leistung – sofort."],
+    [2, 0, function (p) { return "Die neuen Kopfhörer von " + p + " knacken. Der Händler bietet einen Gutschein an. Was darf " + p + " verlangen?"; }, "Ein Gutschein ist freiwillig. Gesetzlich steht dem Käufer die Nacherfüllung zu."],
+    [2, 1, function (p) { return "Der defekte Schrank von " + p + " wird nicht mehr hergestellt. Reparieren geht auch nicht. Was darf " + p + " jetzt verlangen?"; }, "Wie in der Abschlussprüfung Winter 2025/26, WK 1.6: Nacherfüllung unmöglich – Rücktritt oder Minderung."],
+    [3, 0, function (p) { return "Das Smartphone von " + p + " lässt sich acht Monate nach dem Kauf nicht mehr einschalten. Der Händler sagt: „Wir entscheiden, ob repariert wird.“ Was darf " + p + " verlangen?"; }, "Vorrangig Nacherfüllung – und der Käufer wählt, nicht der Händler (außer bei unverhältnismäßigen Kosten)."],
+    [3, 1, function (p) { return p + " hat dem Händler den Mangel am Fahrrad gemeldet. Nach sechs Wochen hat sich niemand gemeldet. Was darf " + p + " jetzt verlangen?"; }, "Der Händler hat in angemessener Zeit nicht nacherfüllt – jetzt gelten die nachrangigen Rechte."],
+    [3, 3, function (p) { return "Der Händler sagt " + p + ": „Für den Defekt ist der Hersteller zuständig.“ Muss sich " + p + " an den Hersteller wenden?"; }, "Nein. Ansprechpartner ist der Verkäufer – er schuldet die Nacherfüllung. Eine Garantie des Herstellers kommt nur dazu.", 0]
+  ];
+  function recht(stufe) {
+    var p = w(PERS), t = aus(RECHT, stufe);
+    var l = t.length > 4 ? t[4] : t[1];
+    var opts = RECHT_OPT;
+    if (t.length > 4) opts = ["ja – nur der Hersteller ist zuständig", "nein – Nacherfüllung beim Verkäufer", "ja – erst Hersteller, dann Verkäufer", "nein – gar kein Recht"], l = 1;
+    return { format: "recht", text: t[2](p), optionen: opts, loesung: l, erkl: t[3], verweis: "3.2, Aufgabe 3–5 und Abb. 3" };
+  }
+
+  // ---------------------------------------------------------- Format "frist" (3.3, Pruefung S 2025 1.2)
+  var FRIST_OPT = ["ja – der Verkäufer muss beweisen", "ja – der Käufer muss beweisen", "nein – die Gewährleistung ist vorbei"];
+  var WAREN = ["ein Smartphone", "eine Waschmaschine", "einen Fernseher", "ein E-Bike", "eine Spielkonsole", "einen Kühlschrank"];
+  function frist(stufe) {
+    var p = w(PERS), ware = w(WAREN), dl = zufallstag(2025, 2027, false);
+    var ende1 = jahre(dl, 1), ende2 = jahre(dl, 2);
+    var kopf = datum(dl) + ": " + p + " bekommt " + ware + " geliefert. " + p + " hat beim Händler gekauft.";
+    var art = stufe === 1 ? 0 : r(3);
+    if (art === 0) {
+      var mon = w([3, 5, 8, 10, 14, 17, 20, 22, 27, 30]), dd = monateSpaeter(dl, mon);
+      var text = kopf + "\n" + datum(dd) + ": Das Gerät geht kaputt (" + mon + " Monate nach der Lieferung).\n\nIst die Gewährleistung noch möglich – und wer muss beweisen?";
+      var l = mon < 12 ? 0 : (mon < 24 ? 1 : 2);
+      var erkl = ["Im ersten Jahr wird vermutet, dass der Mangel schon bei der Lieferung da war – der Verkäufer muss das Gegenteil beweisen.",
+                  "Im zweiten Jahr gilt die Gewährleistung noch, aber der Käufer muss beweisen, dass der Mangel schon bei der Lieferung da war.",
+                  "Die Gewährleistung dauert zwei Jahre ab Lieferung. Danach hilft höchstens eine Garantie des Herstellers."][l];
+      return { format: "frist", text: text, optionen: FRIST_OPT, loesung: l, erkl: erkl, verweis: "3.3, Aufgabe 6 und 7" };
+    }
+    var fragEnde = art === 1;
+    var richtig = fragEnde ? ende2 : ende1;
+    var opts = mische([tag(ende1), tag(ende2), tag(monateSpaeter(dl, 6)), tag(jahre(dl, 3))]);
+    return { format: "frist", text: kopf + "\n\nZeitstrahl wie in der Abschlussprüfung: An welchem Tag endet " + (fragEnde ? "die Gewährleistung (Sachmängelhaftung)?" : "die Beweislastumkehr?"),
+             optionen: opts, loesung: opts.indexOf(tag(richtig)),
+             erkl: fragEnde ? "Mängelansprüche verjähren in zwei Jahren ab Ablieferung." : "Die Beweislastumkehr gilt ein Jahr ab Lieferung (Gefahrübergang). Sechs Monate war die alte Regel bis 2021.",
+             verweis: "3.3, Aufgabe 6 und Abb. 4" };
+  }
+
+  // ---------------------------------------------------------- Format "verzug" (3.4)
+  function verzug(stufe) {
+    var p = w(PERS), art = stufe === 1 ? r(2) : r(4), text, richtig, opts, erkl, d, d1, dm;
+    var betrag = w([49, 89, 129, 189, 249, 500]) + " €";
+    if (art === 0) {
+      do { d = zufallstag(2026, 2027, true); d1 = plus(d, 1); } while (!werktag(d1));
+      text = p + " kauft auf Raten. Im Kaufvertrag steht: Die letzte Rate über " + betrag + " ist am " + datum(d) + " fällig. " + p + " zahlt nicht. Eine Mahnung kommt nicht.\n\nAb wann ist " + p + " im Verzug?";
+      richtig = datum(d1); opts = [datum(d), datum(d1), datum(plus(d, 30)), "noch kein Verzug"];
+      erkl = "Der Termin ist im Vertrag vereinbart: Verzug ab dem Tag danach – ohne Mahnung.";
+    } else if (art === 1) {
+      d = zufallstag(2026, 2027, true); dm = plus(d, 10 + r(20));
+      while (!werktag(dm)) dm = plus(dm, 1);
+      text = p + " kauft auf Rechnung für " + betrag + ". Die Rechnung kommt am " + datum(d) + " – ohne Termin und ohne Hinweis auf Verzug. Am " + datum(dm) + " kommt eine Mahnung.\n\nAb wann ist " + p + " im Verzug?";
+      richtig = datum(dm); opts = [datum(d), datum(dm), datum(plus(d, 31)), "noch kein Verzug"];
+      erkl = "Kein Termin, kein Hinweis auf der Rechnung: Der Verzug beginnt mit der Mahnung.";
+    } else if (art === 2) {
+      do { d = zufallstag(2026, 2027, true); } while (!werktag(plus(d, 30)));
+      text = p + " kauft auf Rechnung für " + betrag + ". Die Rechnung kommt am " + datum(d) + ". Darauf steht: „Zahlen Sie nicht innerhalb von 30 Tagen, kommen Sie in Verzug.“ " + p + " zahlt nicht.\n\nAb wann ist " + p + " im Verzug?";
+      richtig = datum(plus(d, 31)); opts = [datum(d), datum(plus(d, 30)), datum(plus(d, 31)), "noch kein Verzug"];
+      erkl = "Mit Hinweis auf der Rechnung: Verzug, wenn 30 Tage nach Zugang um sind – also ab dem 31. Tag.";
+    } else {
+      d = zufallstag(2026, 2027, true);
+      text = p + " kauft im Laden für " + betrag + ". Ein Termin wird nicht vereinbart. Erst auf der Rechnung steht: „Zahlbar bis " + datum(d) + ".“ Einen Hinweis auf Verzug gibt es nicht. " + p + " zahlt nicht, eine Mahnung kommt nicht.\n\nAb wann ist " + p + " im Verzug?";
+      richtig = "noch kein Verzug"; opts = [datum(d), datum(plus(d, 1)), datum(plus(d, 30)), "noch kein Verzug"];
+      erkl = "Den Termin hat nur der Verkäufer auf die Rechnung geschrieben – vereinbart war er nicht. Ohne Hinweis und ohne Mahnung: noch kein Verzug.";
+    }
+    opts = mische(opts.slice(0, 3)).concat([opts[3]]);
+    return { format: "verzug", text: text, optionen: opts, loesung: opts.indexOf(richtig), erkl: erkl, verweis: "3.4, Aufgabe 9 und Abb. 5" };
+  }
+
+  // ---------------------------------------------------------- Format "vj" (3.5 + Kontrast 3.3)
+  function vj(stufe) {
+    var p = w(PERS), mangelfall = stufe === 3 && r(2) === 0, d = zufallstag(2025, 2027, true), richtig, text, opts, erkl;
+    if (mangelfall) {
+      text = datum(d) + ": " + p + " bekommt einen Kühlschrank geliefert. Er hat einen Mangel.\n\nWann verjähren die Mängelrechte von " + p + "?";
+      richtig = tag(jahre(d, 2));
+      opts = [tag(jahre(d, 2)), "31.12." + (d.getFullYear() + 3), tag(jahre(d, 3)), "31.12." + (d.getFullYear() + 2)];
+      erkl = "Achtung, Falle: Mängelrechte verjähren nicht regelmäßig, sondern in zwei Jahren ab Lieferung.";
+    } else {
+      var was = w(["die Rechnung für ein Sofa", "die letzte Rate für ein E-Bike", "die Rechnung der Fahrradwerkstatt", "den Kaufpreis für einen Gaming-PC"]);
+      text = datum(d) + ": " + p + " muss heute " + was + " bezahlen. " + p + " zahlt nicht.\n\nAn welchem Tag ist der Anspruch verjährt (regelmäßige Verjährung)?";
+      richtig = "31.12." + (d.getFullYear() + 3);
+      opts = ["31.12." + (d.getFullYear() + 3), tag(jahre(d, 3)), "31.12." + (d.getFullYear() + 2), "31.12." + (d.getFullYear() + 4)];
+      erkl = "Drei Jahre – aber die Frist beginnt erst am Ende des Jahres, in dem die Zahlung fällig wurde.";
+    }
+    opts = mische(opts);
+    return { format: "vj", text: text, optionen: opts, loesung: opts.indexOf(richtig), erkl: erkl, verweis: "3.5, Aufgabe 12 und Abb. 6" };
+  }
+
+  function aufgabe(format, stufe) {
+    if (format === "mangel") return mangel(stufe);
+    if (format === "recht") return recht(stufe);
+    if (format === "frist") return frist(stufe);
+    if (format === "verzug") { var v; do { v = verzug(stufe); } while (new Set(v.optionen).size !== v.optionen.length); return v; }
+    return vj(stufe);
+  }
+  return { aufgabe: aufgabe, MANGEL: MANGEL, RECHT: RECHT, feiertag: feiertag, werktag: werktag, ostern: ostern, tag: tag, neu: neu };
+})();
+if (typeof module !== "undefined") module.exports = GEN;
+// GEN-END ----------------------------------------------------------------
+
+(function () {
+  if (typeof document === "undefined") return;
+  var FORMATE = [
+    ["mangel", "Mangel oder nicht?", false], ["recht", "Welches Recht?", true],
+    ["frist", "Zeitstrahl Gewährleistung", true], ["verzug", "Ab wann Verzug?", false],
+    ["vj", "Verjährung", false]
+  ];
+  var AUFTRAG = {
+    mangel: "Hat die Sache einen Mangel? Wenn ja: welchen?",
+    recht: "Was darf die Person verlangen – vorrangig oder nachrangig?",
+    frist: "Lies die Daten. Beantworte die Frage darunter.",
+    verzug: "Prüfe: Ab wann ist die Person im Zahlungsverzug?",
+    vj: "Bestimme den Tag, an dem der Anspruch verjährt ist."
+  };
+  var aktiv = "mangel", richtig = 0, gesamt = 0, akt = null, gewertet = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function tabs() {
+    var t = $("tabs"); t.innerHTML = "";
+    FORMATE.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab");
+      b.innerHTML = f[1] + (f[2] ? " <span class='pr'>PRÜFUNG</span>" : "");
+      b.setAttribute("aria-selected", f[0] === aktiv ? "true" : "false");
+      b.onclick = function () { aktiv = f[0]; tabs(); neu(); };
+      t.appendChild(b);
+    });
+  }
+  function stufe() { return parseInt($("stufe").value, 10); }
+  function zaehle(ok) { gesamt++; if (ok) richtig++; $("punkte").textContent = richtig + " von " + gesamt + " richtig"; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function neu() {
+    akt = GEN.aufgabe(aktiv, stufe()); gewertet = false;
+    var k = $("karte");
+    k.innerHTML = "<p class='auftrag'>" + AUFTRAG[akt.format] + "</p><p class='fall'>" + esc(akt.text).replace(/\n/g, "<br>") + "</p>";
+    var o = document.createElement("div"); o.className = "optionen";
+    akt.optionen.forEach(function (txt, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = function () { werte(i, o); };
+      o.appendChild(b);
+    });
+    k.appendChild(o);
+  }
+  function werte(i, o) {
+    if (gewertet) return; gewertet = true;
+    var ok = i === akt.loesung; zaehle(ok);
+    Array.prototype.forEach.call(o.children, function (b, j) {
+      b.disabled = true;
+      if (j === i) b.classList.add("gewaehlt");
+      if (j === akt.loesung) b.classList.add("loesung");
+    });
+    var d = document.createElement("div");
+    d.className = "rueck " + (ok ? "ok" : "falsch");
+    d.innerHTML = "<b class='kopf'>" + (ok ? "✓ Richtig." : "✗ Noch nicht.") + "</b>" +
+      (ok ? "" : "Richtig ist: <b>" + esc(akt.optionen[akt.loesung]) + "</b>. ") + esc(akt.erkl) +
+      "<br><span class='verweis'>→ Skript Kapitel " + akt.verweis + "</span>";
+    $("karte").appendChild(d);
+  }
+  $("neu").onclick = neu;
+  $("stufe").onchange = neu;
+  tabs(); neu();
+})();
+</script>
+</body>
+</html>
