@@ -134,7 +134,7 @@ ol.auf li{margin-bottom:9px}
     <div class="feld"><label><b>1</b> Mindestdicke der Dämmung</label>
       <input id="e1z" inputmode="decimal" placeholder="Zahl"><input id="e1e" placeholder="Einheit">
       <div class="rm" id="r1"></div></div>
-    <div class="feld"><label><b>2</b> Gewählte Dicke (lieferbar in 20-mm-Schritten, 40 bis 200 mm)</label>
+    <div class="feld"><label><b>2</b> Gewählte Dicke (lieferbar 40 bis 200 mm, auf volle 10 mm aufrunden)</label>
       <select id="e2" class="voll"></select>
       <div class="rm" id="r2"></div></div>
     <div class="feld"><label><b>3</b> U-Wert der Wand mit der gewählten Dicke</label>
@@ -208,7 +208,7 @@ ol.auf li{margin-bottom:9px}
 const RSI = 0.13, RSE = {wdvs:0.04, hl:0.13}, RSE_BESTAND = 0.04, PUTZ = 0.87;
 const TI = 20, TE = -10;
 const LAMBDA_D = [0.032, 0.035, 0.040];
-const LIEFER = [40,60,80,100,120,140,160,180,200];
+const LIEFER = Array.from({length:17},(_,i)=>40+10*i);   // 40…200 mm, volle 10 mm (Skript 06 26-12)
 const ANF = [{u:0.24, t:"Anforderung bei Dämmung im Bestand (GModG, Anlage 7)"},
              {u:0.20, t:"Förderbedingung (Stand 07/2026)"}];
 const WAENDE = [
