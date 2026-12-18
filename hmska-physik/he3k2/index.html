@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraftzerlegung am Anschlagmittel · HE 3 · Technische Physik</title>
+<style>
+:root{
+  --navy:#0D2B4E; --blue:#2E6FA8; --lblue:#E6F1FB;
+  --green:#4F7A1E; --lgreen:#EAF3DE;
+  --orange:#B06A17; --lorange:#FAEEDA;
+  --red:#B33A3A;   --lred:#FCEBEB;
+  --grey:#5F5E5A;  --lgrey:#F1EFE8; --rule:#B4B2A9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}
+header .inner{max-width:860px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px;font-weight:700}
+header p{margin:0;font-size:15px;opacity:.85}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+nav button{flex:1 1 200px;padding:11px 14px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left;transition:.12s}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grey);font-weight:700}
+nav button:hover{border-color:var(--blue)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.7)}
+
+section{display:none}
+section.on{display:block}
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+h3{font-size:16px;color:var(--navy);margin:22px 0 8px}
+.lead{color:var(--grey);margin:0 0 18px;font-size:15.5px}
+.card{border:1.5px solid var(--rule);border-radius:10px;padding:16px 18px;
+  background:#fff;margin-bottom:16px}
+.card.accent{border-left:5px solid var(--navy)}
+
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.scen button{flex:1 1 190px;padding:9px 12px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:14.5px;
+  color:var(--navy);text-align:left;line-height:1.3}
+.scen button b{display:block;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:2px}
+.scen button:hover{border-color:var(--blue);background:var(--lblue)}
+.scen button.on{background:var(--lblue);border-color:var(--blue)}
+.scen-note{font-size:13.5px;color:var(--grey);margin:4px 0 16px}
+
+.sl{margin-bottom:13px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:15px;margin-bottom:3px}
+.sl .top .nm{font-weight:700;color:var(--navy)}
+.sl .top .nm span{font-weight:400;color:var(--grey);font-size:13.5px}
+.sl .top .vl{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer;margin:0}
+
+.wll{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
+.wll button{padding:7px 15px;border:1.5px solid var(--rule);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grey)}
+.wll button.on{background:var(--lblue);border-color:var(--blue);
+  color:var(--blue);font-weight:700}
+
+.canvas-box{border:1.5px solid var(--rule);border-radius:10px;background:#fff;
+  padding:8px;margin-bottom:14px}
+canvas{display:block;width:100%;height:auto}
+
+.formula{background:var(--lgrey);border-radius:8px;padding:11px 13px;
+  font-family:Consolas,"Courier New",monospace;font-size:15px;
+  line-height:1.7;color:#1b1b1b}
+.formula div+div{margin-top:4px}
+.formula b{color:var(--navy)}
+
+.meters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.meter{flex:1 1 150px;border:1.5px solid var(--rule);border-radius:8px;
+  padding:9px 11px}
+.meter .k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--grey);font-weight:700}
+.meter .v{font-size:21px;font-weight:700;color:var(--navy);
+  font-variant-numeric:tabular-nums}
+.meter .s{font-size:13px;color:var(--grey)}
+
+.note{border-left:5px solid var(--rule);background:var(--lgrey);
+  border-radius:0 8px 8px 0;padding:11px 14px;font-size:15px;margin:14px 0 0}
+.note.warn{border-left-color:var(--orange);background:var(--lorange)}
+.note.stop{border-left-color:var(--red);background:var(--lred)}
+.note.ok{border-left-color:var(--green);background:var(--lgreen)}
+.note .kz{font-weight:700;color:var(--navy);letter-spacing:.04em;
+  text-transform:uppercase;font-size:12px;display:block;margin-bottom:3px}
+
+/* Nachgebautes Etikett */
+.etikett{border:2px solid var(--navy);border-radius:8px;overflow:hidden;
+  max-width:330px;margin:0 auto}
+.etikett .kopf{background:var(--navy);color:#fff;padding:7px 11px;font-size:14px}
+.etikett .kopf b{font-size:17px;letter-spacing:.04em}
+.etikett .zeile{display:flex;justify-content:space-between;align-items:center;
+  gap:8px;padding:8px 11px;border-top:1px solid var(--rule);font-size:15px}
+.etikett .zeile .lb{color:var(--grey)}
+.etikett .zeile .wt{font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--navy)}
+.etikett .zeile.hi{background:var(--lblue)}
+.etikett .zeile.hi .lb{color:var(--navy);font-weight:700}
+.etikett .zeile.hi .lb::before{content:"\25B8 ";color:var(--blue)}
+.etikett .zeile.gesperrt{background:var(--lred)}
+.etikett .zeile.gesperrt .wt{color:var(--red)}
+.etikett .fuss{padding:6px 11px;border-top:1px solid var(--rule);
+  font-size:12.5px;color:var(--grey)}
+
+ol.jobs{margin:0;padding-left:22px}
+ol.jobs li{margin-bottom:10px}
+ol.jobs li b{color:var(--navy)}
+
+.levels{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.levels button{padding:7px 15px;border:1.5px solid var(--rule);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grey)}
+.levels button.on{background:var(--lblue);border-color:var(--blue);
+  color:var(--blue);font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;color:var(--grey);margin-bottom:10px}
+.meta .streak{color:var(--orange);font-weight:700}
+.task{font-size:17.5px;margin:6px 0 14px;line-height:1.5}
+.task .q{display:block;font-weight:700;color:var(--navy);font-size:19px;
+  margin-top:9px}
+.answer{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1 1 190px;padding:11px 13px;font:inherit;font-size:19px;
+  border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+input[type=text]:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(46,111,168,.16)}
+button.go{padding:11px 22px;font:inherit;font-size:17px;font-weight:700;
+  cursor:pointer;background:var(--navy);color:#fff;border:none;border-radius:8px}
+button.go:hover{background:#153c68}
+button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.ghost:hover{background:var(--lblue)}
+.wahl{display:flex;flex-direction:column;gap:9px}
+.wahl button{text-align:left;padding:11px 14px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:16px;
+  color:#1b1b1b;line-height:1.35}
+.wahl button:hover{border-color:var(--blue);background:var(--lblue)}
+.wahl button:disabled{cursor:default;opacity:.75}
+.fb{margin-top:15px;padding:12px 15px;border-radius:8px;font-size:16px;display:none}
+.fb.ok{display:block;background:var(--lgreen);border-left:5px solid var(--green)}
+.fb.no{display:block;background:var(--lred);border-left:5px solid var(--red)}
+.fb .hd{font-weight:700;display:block;margin-bottom:4px}
+.fb.ok .hd{color:var(--green)}
+.fb.no .hd{color:var(--red)}
+.fb .why{display:block;font-size:15px;margin-top:5px}
+.fb .ref{display:block;color:var(--grey);font-size:14px;margin-top:7px}
+.fb .weg{display:block;font-family:Consolas,"Courier New",monospace;
+  font-size:14.5px;background:rgba(255,255,255,.7);border-radius:6px;
+  padding:8px 10px;margin-top:8px;overflow-x:auto;white-space:pre-line}
+
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;
+  color:var(--grey)}
+footer hr{border:none;border-top:1.5px solid var(--rule);margin:0 0 12px}
+</style>
+</head>
+<body>
+
+<header><div class="inner">
+  <div class="eyebrow">Heinrich-Meidinger-Schule Karlsruhe · Handlungseinheit 3</div>
+  <h1>Kraftzerlegung am Anschlagmittel</h1>
+  <p>Technische Physik · Fachschule für Technik · Skript Kapitel 3 „Kräfte zusammensetzen und zerlegen“</p>
+</div></header>
+
+<div class="wrap">
+
+<nav>
+  <button id="navSim" class="on"><b>Teil 1</b>Simulation: Wie stark zieht ein Strang?</button>
+  <button id="navTrain"><b>Teil 2</b>Rechentrainer: Strangkraft</button>
+  <button id="navZul"><b>Teil 3</b>Entscheiden: zulässig oder nicht?</button>
+</nav>
+
+<!-- ================================================== TEIL 1 -->
+<section id="secSim" class="on">
+  <h2>Simulation: Wie stark zieht ein Strang?</h2>
+  <p class="lead">Dieselbe Last, derselbe Kettenzug – nur der Neigungswinkel β
+  ändert sich. Beobachten Sie, was mit der Kraft in einem einzelnen Strang
+  passiert.</p>
+
+  <div class="card accent">
+    <b>Beobachtungsaufträge</b> – bearbeiten Sie sie der Reihe nach.
+    Partnerarbeit, etwa 15 Minuten.
+    <ol class="jobs" style="margin-top:9px">
+      <li><b>Halbe Last?</b> Stellen Sie β = 0° ein. Wie groß ist die Kraft in
+        einem Strang im Vergleich zur Gewichtskraft? Ziehen Sie β dann langsam
+        auf 45°. Ab wann trägt ein Strang mehr als die halbe Last?</li>
+      <li><b>Der Punkt, an dem es kippt.</b> Suchen Sie den Winkel, bei dem die
+        Kraft in <i>einem</i> Strang genauso groß ist wie die ganze
+        Gewichtskraft. Notieren Sie ihn. Was fällt Ihnen an dieser Zahl auf,
+        wenn Sie sie mit der zulässigen Grenze vergleichen?</li>
+      <li><b>Kais Behauptung prüfen.</b> Last 200 kg, Rundschlinge WLL 2000 kg.
+        Kai sagt: „Zwei Stränge tragen 4000 kg, der Winkel ist egal.“ Stellen
+        Sie nacheinander β = 0°, 45° und 60° ein und lesen Sie am Etikett ab,
+        was jeweils zulässig ist. Wo hat Kai recht, wo nicht?</li>
+      <li><b>Die Lüftungssektion.</b> Szenario „Lüftungssektion“ wählen. Bei
+        welchem der beiden zulässigen Winkelbereiche darf die Schlinge
+        eingesetzt werden – und warum reicht die Rechnung allein nicht als
+        Begründung?</li>
+    </ol>
+  </div>
+
+  <h3>Szenarien</h3>
+  <div class="scen" id="scen"></div>
+  <div class="scen-note" id="scenNote">Eigene Einstellung.</div>
+
+  <div class="card">
+    <div class="sl">
+      <div class="top"><span class="nm">Neigungswinkel β <span>gegen die Lotrechte</span></span>
+        <span class="vl" id="vBeta">45°</span></div>
+      <input type="range" id="rBeta" min="0" max="75" step="1" value="45">
+    </div>
+    <div class="sl">
+      <div class="top"><span class="nm">Last m <span>Masse des Bauteils</span></span>
+        <span class="vl" id="vM">200 kg</span></div>
+      <input type="range" id="rM" min="50" max="3000" step="50" value="200">
+    </div>
+    <div class="top" style="font-size:15px;margin-bottom:3px">
+      <span class="nm" style="font-weight:700;color:var(--navy)">Rundschlinge WLL
+      <span style="font-weight:400;color:var(--grey);font-size:13.5px">Tragfähigkeit eines senkrechten Strangs</span></span></div>
+    <div class="wll" id="wll"></div>
+    <div class="scen-note" style="margin:2px 0 0">Die WLL steht auf dem Etikett
+    und ist keine einstellbare Größe der Physik – sie wählt aus, <i>welche</i>
+    Schlinge im Regal liegt.</div>
+  </div>
+
+  <div class="canvas-box"><canvas id="cScene" width="1600" height="660"></canvas></div>
+  <div class="canvas-box"><canvas id="cDia" width="1600" height="560"></canvas></div>
+
+  <div class="card">
+    <div class="formula" id="formel"></div>
+    <div class="meters" id="meters"></div>
+    <div id="hinweis"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Etikett der eingesetzten Rundschlinge</h3>
+    <div class="etikett" id="etikett"></div>
+    <div class="scen-note" style="text-align:center;margin-top:9px">
+      Nachgebaut nach dem Etikett im Skript, Abb. 6. Werte gerundet nach der
+      Belastungstabelle (DGUV Information 209-013, Kapitel 14).</div>
+  </div>
+</section>
+
+<!-- ================================================== TEIL 2 -->
+<section id="secTrain">
+  <h2>Rechentrainer: Strangkraft</h2>
+  <p class="lead">Jede Runde ist neu berechnet. Antworten Sie mit
+  <b>Wert und Einheit</b> – ein Zahlenwert ohne Einheit gilt als nicht gelöst.
+  Komma als Dezimaltrennzeichen.</p>
+
+  <div class="levels" id="lvT"></div>
+  <div class="card">
+    <div class="meta"><span id="mT">Aufgabe 1</span>
+      <span>richtig: <b id="rT">0</b> / <span id="gT">0</span>
+      <span class="streak" id="sT"></span></span></div>
+    <div class="task" id="tT"></div>
+    <div class="answer">
+      <input type="text" id="iT" placeholder="z. B. 1387 N oder 1,39 kN" autocomplete="off">
+      <button class="go" id="bT">Prüfen</button>
+      <button class="go ghost" id="nT">Nächste</button>
+    </div>
+    <div class="fb" id="fT"></div>
+  </div>
+</section>
+
+<!-- ================================================== TEIL 3 -->
+<section id="secZul">
+  <h2>Entscheiden: zulässig oder nicht?</h2>
+  <p class="lead">Hier wird nicht nur gerechnet, sondern entschieden – und die
+  Begründung zählt mit. Genau diese Frage stellt sich auf der Baustelle,
+  bevor gehoben wird.</p>
+
+  <div class="card">
+    <div class="meta"><span id="mZ">Fall 1</span>
+      <span>richtig: <b id="rZ">0</b> / <span id="gZ">0</span>
+      <span class="streak" id="sZ"></span></span></div>
+    <div class="task" id="tZ"></div>
+    <div class="wahl" id="wZ"></div>
+    <div class="fb" id="fZ"></div>
+    <div style="margin-top:14px"><button class="go ghost" id="nZ">Nächster Fall</button></div>
+  </div>
+</section>
+
+</div>
+
+<footer><hr>
+Heinrich-Meidinger-Schule Karlsruhe · Technische Physik · Handlungseinheit 3,
+Kapitel 3 · Unterrichtsmaterial M. Montenegro ·
+Belastungstabelle nach DGUV Information 209-013 „Anschläger“, Kapitel 14 ·
+läuft ohne Internet, es werden keine Daten übertragen oder gespeichert.
+</footer>
+
+<script>
+"use strict";
+var G = 9.81;
+var NAVY = "#0D2B4E", BLUE = "#2E6FA8", GREY = "#5F5E5A",
+    RULE = "#B4B2A9", FUELL = "#E2E1DB", RED = "#B33A3A", GREEN = "#4F7A1E";
+
+/* ---------------------------------------------------------- Helfer */
+function zahl(x, n){
+  n = (n === undefined) ? 0 : n;
+  var s = x.toFixed(n);
+  var t = s.split(".");
+  t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return t.join(",");
+}
+function $(id){ return document.getElementById(id); }
+
+/* Belastungstabelle nach DGUV 209-013 Kap. 14: Faktor je Strang.
+   Rueckgabe: {faktor, stufe, zulaessig} fuer ein Zweistranggehaenge. */
+function stufe(beta){
+  if (beta > 60) return {faktor: 0,   stufe: "über 60°",  zulaessig: false};
+  if (beta > 45) return {faktor: 0.5, stufe: "45° bis 60°", zulaessig: true};
+  if (beta > 0)  return {faktor: 0.7, stufe: "bis 45°",   zulaessig: true};
+  return {faktor: 1.0, stufe: "0° (senkrecht)", zulaessig: true};
+}
+
+/* ---------------------------------------------------------- Zustand */
+var st = {beta: 45, m: 200, wll: 2000};
+
+var SZEN = [
+  {id:"skript", kz:"Skript, Aufgabe 3", ti:"Kesselpaket 200 kg · β = 45°",
+   beta:45, m:200, wll:2000,
+   note:"Der Fall aus dem Skript: Gussheizkessel-Gliederpaket bei Frau Novak, angeschlagen mit der Rundschlinge vom Etikett."},
+  {id:"grenze", kz:"Grenzfall", ti:"200 kg · β = 60°",
+   beta:60, m:200, wll:2000,
+   note:"Die letzte noch zulässige Stufe. Achten Sie darauf, wie groß die Strangkraft im Vergleich zur Gewichtskraft ist."},
+  {id:"verboten", kz:"Verboten", ti:"200 kg · β = 70°",
+   beta:70, m:200, wll:2000,
+   note:"Über 60° ist nicht „ungünstig“, sondern unzulässig. Die Anzeige sagt Ihnen, warum."},
+  {id:"lueftung", kz:"Skript, Zusatzaufgabe 4", ti:"Lüftungssektion 2600 kg",
+   beta:45, m:2600, wll:2000,
+   note:"Eine Sektion eines Lüftungs-Zentralgeräts. Prüfen Sie beide Winkelstufen und vergleichen Sie mit dem Etikett."}
+];
+
+/* ---------------------------------------------------------- Rechnen */
+function rechne(){
+  var b = st.beta * Math.PI / 180;
+  var FG = st.m * G;
+  var F1 = FG / (2 * Math.cos(b));
+  var s = stufe(st.beta);
+  var tragfaehig = 2 * st.wll * s.faktor;      /* in kg, Zweistranggehaenge */
+  return {FG: FG, F1: F1, cos: Math.cos(b), s: s, tragf: tragfaehig,
+          ausnutzung: tragfaehig > 0 ? st.m / tragfaehig : Infinity};
+}
+
+/* ---------------------------------------------------------- Canvas */
+function ctxOf(cv){
+  var c = cv.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, cv.width, cv.height);
+  return c;
+}
+function pfeil(c, x1, y1, x2, y2, col, lw, kopf){
+  kopf = kopf || 13;
+  var a = Math.atan2(y2 - y1, x2 - x1);
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw;
+  c.beginPath(); c.moveTo(x1, y1);
+  c.lineTo(x2 - Math.cos(a) * kopf * 0.75, y2 - Math.sin(a) * kopf * 0.75);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(x2, y2);
+  c.lineTo(x2 - kopf * Math.cos(a - 0.38), y2 - kopf * Math.sin(a - 0.38));
+  c.lineTo(x2 - kopf * Math.cos(a + 0.38), y2 - kopf * Math.sin(a + 0.38));
+  c.closePath(); c.fill();
+}
+function txt(c, x, y, s, size, col, align, bold){
+  c.font = (bold ? "bold " : "") + size + "px Calibri, Carlito, sans-serif";
+  c.fillStyle = col; c.textAlign = align || "left"; c.textBaseline = "middle";
+  c.fillText(s, x, y);
+}
+
+function schmal(){
+  var cv = document.getElementById("cScene");
+  return (cv.clientWidth || 800) < 560;
+}
+
+function zeichneSzene(){
+  var eng = schmal();
+  var cv = $("cScene");
+  /* Auf dem Handy steht das Krafteck unter der Szene, nicht daneben -
+     nebeneinander waeren die Beschriftungen auf 350 px unlesbar. */
+  cv.width = eng ? 900 : 1600;
+  cv.height = eng ? 1330 : 660;
+  var c = ctxOf(cv);
+  var W = cv.width, H = cv.height;
+  var f = eng ? 1.75 : 1.0;                 /* Schriftfaktor */
+  var r = rechne();
+
+  /* ---------------- Anschlagszene ---------------- */
+  var mitte = eng ? W / 2 : W * 0.26;
+  var szeneH = eng ? 700 : H;
+  var decke = 110 * (eng ? 0.9 : 1);
+  var lastB = eng ? 300 : 260, lastH = eng ? 110 : 92;
+  var lastY = szeneH - (eng ? 190 : 190);
+  txt(c, mitte, 34 * (eng ? 1.1 : 1), "Neigungswinkel β = " + st.beta + "°",
+      22 * f, NAVY, "center", true);
+  c.strokeStyle = GREY; c.lineWidth = 4;
+  var deckB = eng ? 330 : 300;
+  c.beginPath(); c.moveTo(mitte - deckB, decke); c.lineTo(mitte + deckB, decke); c.stroke();
+  c.strokeStyle = RULE; c.lineWidth = 2;
+  for (var k = 0; k < 12; k++){
+    var xx = mitte - deckB + 10 + k * (2 * deckB - 20) / 11;
+    c.beginPath(); c.moveTo(xx, decke); c.lineTo(xx + 18, decke - 18); c.stroke();
+  }
+  var halb = lastB / 2;
+  var b = st.beta * Math.PI / 180;
+  var senkrecht = (st.beta === 0);
+  var maxH = eng ? 300 : 250;
+  var hoehe = senkrecht ? maxH : Math.min(halb / Math.tan(b), maxH);
+  var hy = lastY - hoehe;
+  c.strokeStyle = GREY; c.lineWidth = 6;
+  c.beginPath(); c.moveTo(mitte, hy); c.lineTo(mitte, decke + 42); c.stroke();
+  c.fillStyle = FUELL; c.strokeStyle = GREY; c.lineWidth = 2;
+  var kzB = 72 * (eng ? 1.3 : 1);
+  c.fillRect(mitte - kzB, decke + 6, 2 * kzB, 40); c.strokeRect(mitte - kzB, decke + 6, 2 * kzB, 40);
+  txt(c, mitte, decke + 26, "Kettenzug", 19 * f * 0.8, GREY, "center");
+  /* Straenge. Bei beta = 0 sind sie parallel - das geht nur mit einer
+     Traverse. Ein spitzes Dreieck zu zeichnen waere hier falsch. */
+  c.strokeStyle = NAVY; c.lineWidth = 6;
+  if (senkrecht){
+    c.beginPath();
+    c.moveTo(mitte - halb, lastY); c.lineTo(mitte - halb, hy);
+    c.moveTo(mitte + halb, lastY); c.lineTo(mitte + halb, hy);
+    c.stroke();
+    c.strokeStyle = GREY; c.lineWidth = 9;
+    c.beginPath(); c.moveTo(mitte - halb - 14, hy); c.lineTo(mitte + halb + 14, hy);
+    c.stroke();
+    txt(c, mitte, hy - 24 * f, "nur mit Traverse", 18 * f, GREY, "center");
+  } else {
+    c.beginPath(); c.moveTo(mitte - halb, lastY); c.lineTo(mitte, hy);
+    c.lineTo(mitte + halb, lastY); c.stroke();
+  }
+  c.strokeStyle = RULE; c.lineWidth = 2; c.setLineDash([7, 6]);
+  c.beginPath(); c.moveTo(mitte, hy); c.lineTo(mitte, hy + Math.min(hoehe, 150)); c.stroke();
+  c.setLineDash([]);
+  if (st.beta > 0){
+    var rad = Math.max(Math.min(hoehe * 0.75, 96), 34 * f);
+    c.strokeStyle = GREY; c.lineWidth = 2;
+    c.beginPath(); c.arc(mitte, hy, rad, Math.PI / 2, Math.PI / 2 + b); c.stroke();
+    txt(c, mitte - rad - 14, hy + rad * 0.55, "β", 24 * f, GREY, "right", true);
+  }
+  c.fillStyle = FUELL; c.strokeStyle = NAVY; c.lineWidth = 3;
+  c.fillRect(mitte - halb, lastY, lastB, lastH);
+  c.strokeRect(mitte - halb, lastY, lastB, lastH);
+  txt(c, mitte, lastY + lastH / 2, zahl(st.m) + " kg", 24 * f, NAVY, "center", true);
+  pfeil(c, mitte, lastY + lastH, mitte, lastY + lastH + 52, GREY, 3, 13 * f);
+  txt(c, mitte, lastY + lastH + 78, "F_G = " + zahl(r.FG) + " N", 20 * f, GREY, "center");
+
+  /* ---------------- Krafteck ---------------- */
+  var ox, oy, lFG;
+  if (eng){
+    c.strokeStyle = RULE; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(40, szeneH + 20); c.lineTo(W - 40, szeneH + 20); c.stroke();
+    ox = W / 2; oy = szeneH + 150; lFG = 190;
+  } else {
+    c.strokeStyle = RULE; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(W * 0.47, 30); c.lineTo(W * 0.47, H - 30); c.stroke();
+    ox = W * 0.66; oy = 120; lFG = 150;
+  }
+  var kx = eng ? 60 : ox - 210, ky = eng ? szeneH + 62 : 40;
+  txt(c, kx, ky, "Krafteck", 22 * f, NAVY, "left", true);
+  txt(c, kx, ky + 30 * f, "längentreu: F_G und F_1 im selben Kräftemaßstab",
+      17 * f, GREY, "left");
+
+  var KM = r.FG / lFG;
+  var lF1 = r.F1 / KM;
+  var maxL = (eng ? H - oy - 150 : H - oy - 110);
+  var maxQ = eng ? 300 : 250;
+  if (lFG + lF1 * Math.cos(b) > maxL || lF1 * Math.sin(b) > maxQ){
+    var sc = Math.min(maxL / (lFG + lF1 * Math.cos(b)),
+                      maxQ / Math.max(lF1 * Math.sin(b), 1));
+    lFG *= sc; lF1 *= sc;
+  }
+  c.strokeStyle = RULE; c.lineWidth = 2; c.setLineDash([7, 6]);
+  c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox, oy + lFG + 40); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = NAVY;
+  c.beginPath(); c.arc(ox, oy, 6, 0, 6.3); c.fill();
+  pfeil(c, ox, oy, ox, oy + lFG, NAVY, 4, 13 * f);
+  var ex = ox, ey = oy + lFG;
+  var dx = lF1 * Math.sin(b), dy = lF1 * Math.cos(b);
+  var vers = (st.beta < 1) ? 15 * f : 0;
+  if (st.beta < 1) txt(c, ox - 30 * f, oy + lFG / 2, "F_G", 21 * f, NAVY, "right", true);
+  else txt(c, ox + 12, oy + lFG / 2, "F_G", 21 * f, NAVY, "left", true);
+  pfeil(c, ex + vers, ey, ex + dx + vers, ey - dy, BLUE, 4, 13 * f);
+  pfeil(c, ex - vers, ey, ex - dx - vers, ey - dy, BLUE, 4, 13 * f);
+  c.strokeStyle = RULE; c.lineWidth = 2; c.setLineDash([5, 5]);
+  c.beginPath(); c.moveTo(ex + dx + vers, ey - dy); c.lineTo(ox + vers, oy);
+  c.moveTo(ex - dx - vers, ey - dy); c.lineTo(ox - vers, oy); c.stroke();
+  c.setLineDash([]);
+  txt(c, ex + dx + vers + 12, ey - dy - 16 * f, "F_1 = " + zahl(r.F1) + " N",
+      20 * f, BLUE, "left", true);
+  txt(c, ex - dx - vers - 12, ey - dy - 16 * f, "F_2", 20 * f, BLUE, "right", true);
+  if (vers){
+    txt(c, ox, oy + lFG + 40 * f,
+        "Sonderfall β = 0°: beide Strangkräfte liegen", 17 * f, GREY, "center");
+    txt(c, ox, oy + lFG + 62 * f,
+        "auf der Lotrechten, hier nur versetzt gezeichnet.", 17 * f, GREY, "center");
+  }
+}
+
+function zeichneDia(){
+  var eng = schmal();
+  var cv = $("cDia");
+  cv.width = eng ? 900 : 1600;
+  cv.height = eng ? 620 : 560;
+  var c = ctxOf(cv);
+  var W = cv.width, H = cv.height;
+  var f = eng ? 1.75 : 1.0;
+  var l = eng ? 120 : 110, rgt = W - (eng ? 30 : 40);
+  var t = eng ? 40 : 50, bo = H - (eng ? 110 : 70);
+  var xmax = 75, ymax = 2.2;
+  function X(v){ return l + (v / xmax) * (rgt - l); }
+  function Y(v){ return bo - (v / ymax) * (bo - t); }
+  c.fillStyle = FUELL; c.fillRect(X(60), t, X(75) - X(60), bo - t);
+  c.strokeStyle = RULE; c.lineWidth = 1;
+  var gx, gy;
+  for (gx = 0; gx <= 75; gx += 15){
+    c.beginPath(); c.moveTo(X(gx), t); c.lineTo(X(gx), bo); c.stroke();
+    txt(c, X(gx), bo + 22 * f, gx + "°", 19 * f, GREY, "center");
+  }
+  for (gy = 0; gy <= 2; gy += 0.5){
+    c.beginPath(); c.moveTo(l, Y(gy)); c.lineTo(rgt, Y(gy)); c.stroke();
+    txt(c, l - 12, Y(gy), zahl(gy, 1), 19 * f, GREY, "right");
+  }
+  c.strokeStyle = GREY; c.lineWidth = 2; c.setLineDash([8, 7]);
+  c.beginPath(); c.moveTo(l, Y(0.5)); c.lineTo(rgt, Y(0.5)); c.stroke();
+  c.setLineDash([]);
+  txt(c, rgt - 6, Y(0.5) - 18 * f, "halbe Last (β = 0°)", 18 * f, GREY, "right");
+  c.strokeStyle = NAVY; c.lineWidth = 4; c.beginPath();
+  for (var v = 0; v <= 75.001; v += 0.5){
+    var y = 1 / (2 * Math.cos(v * Math.PI / 180));
+    if (v === 0) c.moveTo(X(v), Y(y)); else c.lineTo(X(v), Y(Math.min(y, ymax)));
+  }
+  c.stroke();
+  c.strokeStyle = RED; c.lineWidth = 2; c.setLineDash([8, 6]);
+  c.beginPath(); c.moveTo(X(60), t); c.lineTo(X(60), bo); c.stroke();
+  c.setLineDash([]);
+  txt(c, X(67.5), t + 24 * f, "verboten", 19 * f, RED, "center", true);
+  var fak = 1 / (2 * Math.cos(st.beta * Math.PI / 180));
+  var px = X(st.beta), py = Y(Math.min(fak, ymax));
+  c.strokeStyle = BLUE; c.lineWidth = 2; c.setLineDash([4, 4]);
+  c.beginPath(); c.moveTo(px, bo); c.lineTo(px, py); c.lineTo(l, py); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = BLUE; c.beginPath(); c.arc(px, py, 9, 0, 6.3); c.fill();
+  txt(c, px < W * 0.7 ? px + 16 : px - 16, py - 22 * f, zahl(fak, 2) + " · F_G",
+      21 * f, BLUE, px < W * 0.7 ? "left" : "right", true);
+  c.strokeStyle = GREY; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(l, t); c.lineTo(l, bo); c.lineTo(rgt, bo); c.stroke();
+  txt(c, (l + rgt) / 2, H - 24 * (eng ? 1.4 : 1),
+      "Neigungswinkel β gegen die Lotrechte", 20 * f, GREY, "center");
+  c.save(); c.translate(eng ? 34 : 30, (t + bo) / 2); c.rotate(-Math.PI / 2);
+  txt(c, 0, 0, "Strangkraft F_1 als Vielfaches von F_G", 20 * f, GREY, "center");
+  c.restore();
+}
+
+/* ---------------------------------------------------------- Anzeige */
+function zeichneEtikett(){
+  var r = rechne(), w = st.wll;
+  var zeilen = [
+    {lb: "zwei Stränge senkrecht", wt: zahl(2 * w) + " kg", akt: st.beta === 0},
+    {lb: "geschnürt", wt: zahl(0.8 * w) + " kg", akt: false},
+    {lb: "β bis 45°", wt: zahl(1.4 * w) + " kg", akt: st.beta > 0 && st.beta <= 45},
+    {lb: "β 45° bis 60°", wt: zahl(1.0 * w) + " kg", akt: st.beta > 45 && st.beta <= 60},
+    {lb: "β über 60°", wt: "unzulässig", akt: st.beta > 60, stop: true}
+  ];
+  var h = '<div class="kopf">Rundschlinge PES · EN 1492-2<br><b>WLL ' +
+          zahl(w) + ' kg</b> &nbsp; SF 7:1</div>';
+  for (var i = 0; i < zeilen.length; i++){
+    var z = zeilen[i];
+    var cls = z.akt ? (z.stop ? "zeile gesperrt" : "zeile hi") : "zeile";
+    h += '<div class="' + cls + '"><span class="lb">' + z.lb +
+         '</span><span class="wt">' + z.wt + '</span></div>';
+  }
+  h += '<div class="fuss">Die markierte Zeile gilt für den eingestellten Winkel.</div>';
+  $("etikett").innerHTML = h;
+}
+
+function zeigeAlles(){
+  var r = rechne();
+  $("vBeta").textContent = st.beta + "°";
+  $("vM").textContent = zahl(st.m) + " kg";
+
+  $("formel").innerHTML =
+    "<div><b>F_G</b> = m · g = " + zahl(st.m) + " kg · 9,81 m/s² = <b>" +
+      zahl(r.FG) + " N</b></div>" +
+    "<div><b>F_1</b> = F_G / (2 · cos β) = " + zahl(r.FG) + " N / (2 · " +
+      zahl(r.cos, 4) + ") = <b>" + zahl(r.F1) + " N</b></div>" +
+    (r.s.zulaessig
+      ? "<div>Tragfähigkeit = 2 · WLL · Faktor = 2 · " + zahl(st.wll) +
+        " kg · " + zahl(r.s.faktor, 1) + " = <b>" + zahl(r.tragf) + " kg</b></div>"
+      : "<div>Tragfähigkeit = <b>für β &gt; 60° nicht definiert</b> – " +
+        "Anschlagen unzulässig</div>");
+
+  var anteilTxt = r.s.zulaessig ? zahl(r.ausnutzung * 100, 0) + " %" : "–";
+  $("meters").innerHTML =
+    '<div class="meter"><div class="k">Kraft je Strang</div><div class="v">' +
+      zahl(r.F1) + ' N</div><div class="s">= ' + zahl(r.F1 / 1000, 2) +
+      ' kN, entspricht ' + zahl(r.F1 / G) + ' kg</div></div>' +
+    '<div class="meter"><div class="k">im Vergleich zu F_G</div><div class="v">' +
+      zahl(r.F1 / r.FG, 2) + ' · F_G</div><div class="s">bei β = 0° wären es 0,50</div></div>' +
+    '<div class="meter"><div class="k">Ausnutzung der Schlinge</div><div class="v">' +
+      anteilTxt + '</div><div class="s">' +
+      (r.s.zulaessig ? zahl(st.m) + ' kg von ' + zahl(r.tragf) + ' kg'
+                     : 'Winkelstufe gesperrt') + '</div></div>';
+
+  var h = "";
+  if (st.beta > 60){
+    h = '<div class="note stop"><span class="kz">Nicht zulässig</span>' +
+        'Bei β = ' + st.beta + '° darf nicht angeschlagen werden. Die ' +
+        'Belastungstabelle endet bei 60°; darüber steigt die Strangkraft ' +
+        'schneller, als die Reserve im Anschlagmittel sie auffangen kann. ' +
+        'Bei diesem Winkel zieht ein Strang bereits mit dem ' +
+        zahl(r.F1 / r.FG, 2) + '-fachen der Gewichtskraft.</div>';
+  } else if (st.m > r.tragf){
+    h = '<div class="note stop"><span class="kz">Tragfähigkeit überschritten</span>' +
+        'In der Stufe „' + r.s.stufe + '“ darf diese Schlinge ' + zahl(r.tragf) +
+        ' kg heben. Die Last wiegt ' + zahl(st.m) + ' kg. Entweder flacher ' +
+        'anschlagen (kleinerer Winkel) oder eine Schlinge mit größerer WLL ' +
+        'nehmen.</div>';
+  } else if (st.beta === 0){
+    h = '<div class="note ok"><span class="kz">Sonderfall β = 0°</span>' +
+        'Nur wenn beide Stränge senkrecht hängen, teilt sich die Last genau ' +
+        'zur Hälfte auf. Das ist der einzige Fall, in dem Kais Rechnung ' +
+        'aufgeht – und in der Praxis kaum herstellbar, weil die ' +
+        'Anschlagpunkte dafür genau untereinander liegen müssten.</div>';
+  } else if (st.beta > 45){
+    h = '<div class="note warn"><span class="kz">Stufe 45° bis 60°</span>' +
+        'Hier gilt der Faktor 0,5 je Strang: Zwei Stränge tragen zusammen ' +
+        'nur noch so viel wie ein einzelner senkrechter. Ein Strang zieht ' +
+        'jetzt mit ' + zahl(r.F1 / r.FG, 2) + ' · F_G.</div>';
+  } else {
+    h = '<div class="note"><span class="kz">Stufe bis 45°</span>' +
+        'Ein Strang trägt ' + zahl(r.F1 / r.FG, 2) + ' · F_G – mehr als die ' +
+        'halbe Last, aber weniger als die ganze. Die Belastungstabelle ' +
+        'rechnet im ganzen Bereich bis 45° mit dem Faktor 0,7, also mit dem ' +
+        'ungünstigsten Wert dieser Stufe.</div>';
+  }
+  $("hinweis").innerHTML = h;
+
+  zeichneSzene(); zeichneDia(); zeichneEtikett();
+  var akt = null;
+  for (var i = 0; i < SZEN.length; i++){
+    var s = SZEN[i];
+    if (s.beta === st.beta && s.m === st.m && s.wll === st.wll) akt = s;
+  }
+  var bs = $("scen").getElementsByTagName("button");
+  for (var j = 0; j < bs.length; j++)
+    bs[j].className = (akt && bs[j].getAttribute("data-id") === akt.id) ? "on" : "";
+  $("scenNote").textContent = akt ? akt.note : "Eigene Einstellung.";
+}
+
+/* ---------------------------------------------------------- Aufbau UI */
+(function(){
+  var h = "";
+  for (var i = 0; i < SZEN.length; i++)
+    h += '<button data-id="' + SZEN[i].id + '"><b>' + SZEN[i].kz + '</b>' +
+         SZEN[i].ti + '</button>';
+  $("scen").innerHTML = h;
+  $("scen").onclick = function(e){
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    for (var i = 0; i < SZEN.length; i++) if (SZEN[i].id === b.getAttribute("data-id")){
+      st.beta = SZEN[i].beta; st.m = SZEN[i].m; st.wll = SZEN[i].wll;
+      $("rBeta").value = st.beta; $("rM").value = st.m; baueWll(); zeigeAlles();
+    }
+  };
+  $("rBeta").oninput = function(){ st.beta = +this.value; zeigeAlles(); };
+  $("rM").oninput = function(){ st.m = +this.value; zeigeAlles(); };
+})();
+
+function baueWll(){
+  var w = [1000, 2000, 3000], h = "";
+  for (var i = 0; i < w.length; i++)
+    h += '<button data-w="' + w[i] + '"' + (w[i] === st.wll ? ' class="on"' : '') +
+         '>' + zahl(w[i]) + ' kg</button>';
+  $("wll").innerHTML = h;
+}
+baueWll();
+$("wll").onclick = function(e){
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (!b) return;
+  st.wll = +b.getAttribute("data-w"); baueWll(); zeigeAlles();
+};
+
+/* Navigation */
+function nav(which){
+  var m = {sim: ["navSim", "secSim"], train: ["navTrain", "secTrain"],
+           zul: ["navZul", "secZul"]};
+  for (var k in m){
+    $(m[k][0]).className = (k === which) ? "on" : "";
+    $(m[k][1]).className = (k === which) ? "on" : "";
+  }
+}
+$("navSim").onclick = function(){ nav("sim"); zeigeAlles(); };
+$("navTrain").onclick = function(){ nav("train"); };
+$("navZul").onclick = function(){ nav("zul"); };
+
+/* ================================================== TEIL 2: Trainer */
+var LASTEN = [
+  ["Gussheizkessel-Gliederpaket", 180], ["Gussheizkessel-Gliederpaket", 200],
+  ["Warmwasserspeicher 300 l, leer", 120], ["Pufferspeicher 800 l, leer", 160],
+  ["Abwasserhebeanlage", 240], ["Gussbadewanne", 110],
+  ["Lüftungsgerät, Kleingerät", 320], ["Kaltwassersatz, Kompaktgerät", 640],
+  ["Lüftungs-Zentralgerät, Sektion", 1200],
+  ["Lüftungs-Zentralgerät, Sektion", 2600],
+  ["Betonschacht für Hebeanlage", 900], ["Stahlrohrbündel DN 100", 480],
+  ["Plattenwärmeübertrager", 350], ["Pufferspeicher 1500 l, leer", 280]
+];
+var WINKEL = [0, 15, 30, 45, 60];
+var tState = {lvl: 0, n: 0, richtig: 0, streak: 0, akt: null, offen: false};
+
+function rnd(n){ return Math.floor(Math.random() * n); }
+
+function macheAufgabeT(){
+  var lvl = tState.lvl;
+  var beta, m, name;
+  if (lvl === 0){
+    beta = WINKEL[rnd(WINKEL.length)];
+    m = [100, 150, 200, 250, 300, 400, 500][rnd(7)];
+    name = "eine Last";
+  } else {
+    var L = LASTEN[rnd(LASTEN.length)];
+    name = L[0]; m = L[1];
+    beta = WINKEL[rnd(WINKEL.length)];
+  }
+  var FG = m * G, F1 = FG / (2 * Math.cos(beta * Math.PI / 180));
+  return {beta: beta, m: m, name: name, FG: FG, F1: F1,
+          cos: Math.cos(beta * Math.PI / 180)};
+}
+
+function zeigeT(){
+  var a = tState.akt;
+  tState.offen = true;
+  $("mT").textContent = "Aufgabe " + (tState.n + 1);
+  $("rT").textContent = tState.richtig;
+  $("gT").textContent = tState.n;
+  $("sT").textContent = tState.streak >= 3 ? ("Serie: " + tState.streak) : "";
+  var einl = (tState.lvl === 0)
+    ? "Eine Last von <b>" + zahl(a.m) + " kg</b> hängt in einem Zweistranggehänge."
+    : "<b>" + a.name + "</b>, Masse <b>" + zahl(a.m) +
+      " kg</b>, hängt in einem Zweistranggehänge am Kettenzug.";
+  $("tT").innerHTML = einl + " Der Neigungswinkel beträgt <b>β = " + a.beta +
+    "°</b>.<span class='q'>Wie groß ist die Kraft in einem Strang?</span>";
+  $("iT").value = ""; $("iT").focus();
+  $("fT").className = "fb";
+}
+
+/* Eingabe "1387 N", "1,39 kN", "1 387 N" -> {wert in N, einheit} */
+function parseKraft(s){
+  s = String(s).trim().replace(/ /g, " ");
+  if (!s) return null;
+  var mm = s.match(/^([0-9][0-9\. ]*(?:,[0-9]+)?)\s*(kN|N|kn|n)?$/);
+  if (!mm) return null;
+  var z = mm[1].replace(/[\. ]/g, "").replace(",", ".");
+  var v = parseFloat(z);
+  if (!isFinite(v)) return null;
+  var e = mm[2] ? mm[2].toLowerCase() : null;
+  if (!e) return {wert: v, einheit: null};
+  return {wert: e === "kn" ? v * 1000 : v, einheit: e === "kn" ? "kN" : "N"};
+}
+
+function pruefeT(){
+  if (!tState.offen) return;
+  var a = tState.akt, p = parseKraft($("iT").value);
+  var f = $("fT");
+  var loesung = "F_1 = F_G / (2 · cos β)\n" +
+    "F_G = " + zahl(a.m) + " kg · 9,81 m/s² = " + zahl(a.FG) + " N\n" +
+    "F_1 = " + zahl(a.FG) + " N / (2 · " + zahl(a.cos, 4) + ") = " +
+    zahl(a.F1) + " N  =  " + zahl(a.F1 / 1000, 2) + " kN";
+  var ref = "Skript Kapitel 3.3, Merksatz „Strangkraft am Zweistranggehänge“.";
+
+  tState.n++;
+  tState.offen = false;
+  if (p === null){
+    f.className = "fb no";
+    f.innerHTML = "<span class='hd'>Das kann ich nicht lesen.</span>" +
+      "<span class='why'>Bitte Wert und Einheit angeben, z. B. <b>1387 N</b> " +
+      "oder <b>1,39 kN</b>. Komma als Dezimaltrennzeichen.</span>" +
+      "<span class='weg'>" + loesung + "</span><span class='ref'>" + ref + "</span>";
+    tState.streak = 0;
+  } else if (p.einheit === null){
+    f.className = "fb no";
+    f.innerHTML = "<span class='hd'>Einheit fehlt.</span>" +
+      "<span class='why'>Ein Zahlenwert ohne Einheit gilt als nicht gelöst – " +
+      "das gilt hier wie im Skript und in der Klassenarbeit.</span>" +
+      "<span class='weg'>" + loesung + "</span><span class='ref'>" + ref + "</span>";
+    tState.streak = 0;
+  } else {
+    var ok = Math.abs(p.wert - a.F1) / a.F1 <= 0.01;
+    if (ok){
+      tState.richtig++; tState.streak++;
+      f.className = "fb ok";
+      f.innerHTML = "<span class='hd'>Richtig.</span><span class='weg'>" +
+        loesung + "</span>";
+    } else {
+      tState.streak = 0;
+      var hinw = "";
+      if (Math.abs(p.wert - a.FG / 2) / (a.FG / 2) <= 0.02 && a.beta > 0)
+        hinw = "Sie haben die Gewichtskraft einfach halbiert. Das gilt nur bei " +
+               "β = 0°. Bei β = " + a.beta + "° kommt der Faktor cos β dazu.";
+      else if (Math.abs(p.wert - a.FG) / a.FG <= 0.02)
+        hinw = "Das ist die ganze Gewichtskraft. Gesucht war die Kraft in " +
+               "einem von zwei Strängen.";
+      else if (Math.abs(p.wert - a.m) / a.m <= 0.02)
+        hinw = "Das ist die Masse in kg, keine Kraft. Erst mit g = 9,81 m/s² " +
+               "multiplizieren.";
+      else if (Math.abs(p.wert - a.FG * Math.cos(a.beta * Math.PI / 180) / 2) /
+               (a.FG / 2) <= 0.02)
+        hinw = "Sie haben mit cos β multipliziert statt geteilt. Die Strangkraft " +
+               "wird mit größerem Winkel größer, nicht kleiner.";
+      else
+        hinw = "Prüfen Sie die Reihenfolge: erst F_G = m · g, dann durch " +
+               "(2 · cos β) teilen.";
+      f.className = "fb no";
+      f.innerHTML = "<span class='hd'>Noch nicht.</span><span class='why'>" +
+        hinw + "</span><span class='weg'>" + loesung + "</span>" +
+        "<span class='ref'>" + ref + "</span>";
+    }
+  }
+  $("rT").textContent = tState.richtig;
+  $("gT").textContent = tState.n;
+  $("sT").textContent = tState.streak >= 3 ? ("Serie: " + tState.streak) : "";
+}
+
+function naechsteT(){ tState.akt = macheAufgabeT(); zeigeT(); }
+
+(function(){
+  var namen = ["Grundstufe", "Praxisstufe SHK"], h = "";
+  for (var i = 0; i < namen.length; i++)
+    h += '<button data-l="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' +
+         namen[i] + '</button>';
+  $("lvT").innerHTML = h;
+  $("lvT").onclick = function(e){
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    tState.lvl = +b.getAttribute("data-l");
+    var bs = $("lvT").getElementsByTagName("button");
+    for (var i = 0; i < bs.length; i++)
+      bs[i].className = (i === tState.lvl) ? "on" : "";
+    naechsteT();
+  };
+  $("bT").onclick = pruefeT;
+  $("nT").onclick = naechsteT;
+  $("iT").onkeydown = function(e){
+    if (e.key === "Enter"){ if (tState.offen) pruefeT(); else naechsteT(); }
+  };
+  naechsteT();
+})();
+
+/* ================================================== TEIL 3: Entscheiden */
+var zState = {n: 0, richtig: 0, streak: 0, akt: null, offen: false};
+
+function macheFallZ(){
+  /* Der gewuenschte Ausgang wird zuerst gezogen, dann ein dazu passender Fall
+     gebaut. Sonst faellt fast jeder Zufallsfall in "zulaessig" und die beiden
+     lehrreichen Faelle kaemen kaum vor. */
+  var ziel = Math.random();
+  ziel = (ziel < 0.35) ? "ok" : (ziel < 0.70) ? "tragf" : "winkel";
+  var wll = [1000, 2000, 3000][rnd(3)];
+  var beta, kandidaten = [], i, s, tragf;
+
+  if (ziel === "winkel"){
+    beta = [65, 70, 75][rnd(3)];
+  } else {
+    beta = [0, 15, 30, 45, 50, 55, 60][rnd(7)];
+  }
+  s = stufe(beta);
+  tragf = 2 * wll * s.faktor;
+
+  for (i = 0; i < LASTEN.length; i++){
+    var m = LASTEN[i][1];
+    if (ziel === "tragf" && m > tragf) kandidaten.push(LASTEN[i]);
+    else if (ziel !== "tragf" && m <= tragf) kandidaten.push(LASTEN[i]);
+  }
+  if (!kandidaten.length){
+    /* Kein Bauteil passt zu Winkel und Ziel: Schlinge wechseln statt
+       stillschweigend etwas anderes auszugeben. */
+    wll = (ziel === "tragf") ? 1000 : 3000;
+    s = stufe(beta); tragf = 2 * wll * s.faktor;
+    for (i = 0; i < LASTEN.length; i++){
+      var m2 = LASTEN[i][1];
+      if (ziel === "tragf" && m2 > tragf) kandidaten.push(LASTEN[i]);
+      else if (ziel !== "tragf" && m2 <= tragf) kandidaten.push(LASTEN[i]);
+    }
+  }
+  if (!kandidaten.length) kandidaten = LASTEN.slice();
+  var L = kandidaten[rnd(kandidaten.length)];
+
+  var richtig;
+  if (!s.zulaessig) richtig = "winkel";
+  else if (L[1] > tragf) richtig = "tragf";
+  else richtig = "ok";
+  return {name: L[0], m: L[1], wll: wll, beta: beta, s: s, tragf: tragf,
+          richtig: richtig};
+}
+
+var Z_OPT = [
+  {id: "ok",     t: "Ja – Winkel und Tragfähigkeit stimmen beide."},
+  {id: "tragf",  t: "Nein – der Winkel wäre erlaubt, aber die Tragfähigkeit in dieser Winkelstufe reicht nicht."},
+  {id: "winkel", t: "Nein – der Neigungswinkel ist überhaupt nicht zulässig."}
+];
+
+function zeigeZ(){
+  var a = zState.akt;
+  zState.offen = true;
+  $("mZ").textContent = "Fall " + (zState.n + 1);
+  $("rZ").textContent = zState.richtig;
+  $("gZ").textContent = zState.n;
+  $("sZ").textContent = zState.streak >= 3 ? ("Serie: " + zState.streak) : "";
+  $("tZ").innerHTML = "<b>" + a.name + "</b>, Masse <b>" + zahl(a.m) +
+    " kg</b>, soll im Zweistranggehänge mit einer Rundschlinge <b>WLL " +
+    zahl(a.wll) + " kg</b> gehoben werden. Der Neigungswinkel beträgt <b>β = " +
+    a.beta + "°</b>.<span class='q'>Darf so angeschlagen werden?</span>";
+  var h = "";
+  for (var i = 0; i < Z_OPT.length; i++)
+    h += '<button data-o="' + Z_OPT[i].id + '">' + Z_OPT[i].t + '</button>';
+  $("wZ").innerHTML = h;
+  $("fZ").className = "fb";
+}
+
+function pruefeZ(id){
+  if (!zState.offen) return;
+  var a = zState.akt, f = $("fZ");
+  zState.n++; zState.offen = false;
+  var bs = $("wZ").getElementsByTagName("button");
+  for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+
+  var weg;
+  if (!a.s.zulaessig){
+    weg = "Neigungswinkel β = " + a.beta + "° liegt über 60°.\n" +
+          "Die Belastungstabelle endet bei 60° – darüber ist Anschlagen " +
+          "unzulässig, unabhängig von der Last.";
+  } else {
+    weg = "Winkelstufe: " + a.s.stufe + ", Faktor je Strang " +
+          zahl(a.s.faktor, 1) + "\n" +
+          "Tragfähigkeit = 2 · " + zahl(a.wll) + " kg · " + zahl(a.s.faktor, 1) +
+          " = " + zahl(a.tragf) + " kg\n" +
+          "Last = " + zahl(a.m) + " kg  →  " +
+          (a.m > a.tragf ? "größer als zulässig" : "innerhalb der Tragfähigkeit");
+  }
+  if (id === a.richtig){
+    zState.richtig++; zState.streak++;
+    f.className = "fb ok";
+    f.innerHTML = "<span class='hd'>Richtig entschieden.</span>" +
+      "<span class='weg'>" + weg + "</span>";
+  } else {
+    zState.streak = 0;
+    var why;
+    if (a.richtig === "winkel")
+      why = "Der Winkel entscheidet zuerst. Über 60° wird die Tragfähigkeit " +
+            "gar nicht mehr geprüft – da ist Schluss.";
+    else if (a.richtig === "tragf")
+      why = "Der Winkel wäre in Ordnung. Gescheitert ist es an der " +
+            "Tragfähigkeit: In dieser Winkelstufe darf die Schlinge weniger " +
+            "heben, als die Last wiegt.";
+    else
+      why = "Beides passt hier. Prüfen Sie den Faktor der Winkelstufe noch " +
+            "einmal – zwei Stränge tragen nicht automatisch das Doppelte, " +
+            "aber in dieser Stufe reicht es.";
+    f.className = "fb no";
+    f.innerHTML = "<span class='hd'>Noch nicht.</span><span class='why'>" +
+      why + "</span><span class='weg'>" + weg + "</span>" +
+      "<span class='ref'>Skript Kapitel 3.4, Aufgabe 4 und der Achtung-Kasten " +
+      "„Die Grenze bei 60°“.</span>";
+  }
+  $("rZ").textContent = zState.richtig;
+  $("gZ").textContent = zState.n;
+  $("sZ").textContent = zState.streak >= 3 ? ("Serie: " + zState.streak) : "";
+}
+
+function naechsterZ(){ zState.akt = macheFallZ(); zeigeZ(); }
+
+$("wZ").onclick = function(e){
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (!b || b.disabled) return;
+  pruefeZ(b.getAttribute("data-o"));
+};
+$("nZ").onclick = naechsterZ;
+naechsterZ();
+
+zeigeAlles();
+window.addEventListener('resize', function(){ zeichneSzene(); zeichneDia(); });
+</script>
+</body>
+</html>

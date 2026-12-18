@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wand dämmen · HE 2 · Technische Physik</title>
+<!-- HMS Technische Physik, HE 2 Kapitel 5 (Skript 06), Simulation "Wand dämmen".
+     Gebaut 21.10.2026. Eigenständig: kein Internet, keine Bibliothek, keine
+     Speicherung. Werte wie Skript 06 (he2_06_abbildungen.py):
+     R_si = 0,13, R_se = 0,04 (verputzt) bzw. 0,13 (hinterlüftet) m²·K/W;
+     Putz 0,87 W/(m·K) (Kollegenmaterial 3TS); Mauerwerk 0,35 ... 0,6, Beton
+     0,8 ... 1,4 W/(m·K) (Zeitler/Simon, Physik für Techniker, 7. Aufl., Tab. 9.1);
+     Mineralwolle 035: alsecco PD 0971/0222/001; Anforderung U <= 0,24
+     W/(m²·K) GModG Anlage 7 Nr. 1b (geprüft 16.10.2026); Förderwert 0,20
+     (Stand 07/2026). Prüfung: pruefung_he2k5.js. -->
+<style>
+:root{--navy:#0D2B4E;--blau:#1A5FA8;--hblau:#E8F0F9;--petrol:#0B7375;
+  --hpetrol:#E3F4F4;--amber:#F2A541;--hamber:#FFF4E0;--koralle:#C4401C;
+  --hkoralle:#FDE9E4;--violett:#6C4AB6;--grau:#5F5E5A;--hgrau:#F1EFE8;
+  --linie:#B4B2A9}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;font-size:17px;line-height:1.45;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}
+header .in{max-width:880px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px}
+header p{margin:0;font-size:15px;opacity:.85}
+header a{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 60px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+nav button{flex:1 1 220px;padding:11px 14px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grau)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.75)}
+section{display:none}section.on{display:block}
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+h3{font-size:16px;color:var(--navy);margin:16px 0 8px}
+.lead{color:var(--grau);margin:0 0 16px;font-size:15.5px}
+.card{border:1.5px solid var(--linie);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.scen button{flex:1 1 190px;padding:9px 12px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:14.5px;
+  color:var(--navy);text-align:left;line-height:1.3}
+.scen button b{display:block;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grau);margin-bottom:2px}
+.scen button.on{background:var(--hblau);border-color:var(--blau)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.chips button{padding:7px 13px;border:1.5px solid var(--linie);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grau)}
+.chips button.on{background:var(--hblau);border-color:var(--blau);color:var(--blau);font-weight:700}
+.chips button:disabled{opacity:.45;cursor:default}
+.sl{margin-bottom:12px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:2px}
+.sl .nm{font-weight:700;color:var(--navy)}
+.sl .nm span{font-weight:400;color:var(--grau);font-size:13.5px}
+.sl .vl{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blau);cursor:pointer;margin:0}
+.canvas-box{overflow-x:auto;border:1.5px solid var(--linie);border-radius:10px;padding:8px;margin-bottom:12px}
+canvas{display:block;width:100%;min-width:620px;height:auto}
+.formula{background:var(--hgrau);border-radius:8px;padding:10px 13px;
+  font-family:Consolas,"Courier New",monospace;font-size:14.5px;line-height:1.75;overflow-x:auto}
+.formula b{color:var(--navy)}
+.meters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.meter{flex:1 1 150px;border:1.5px solid var(--linie);border-radius:8px;padding:8px 11px}
+.meter .k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--grau);font-weight:700}
+.meter .v{font-size:21px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.meter .s{font-size:13px;color:var(--grau)}
+.meter.ref{border-style:dashed}
+.note{border-left:5px solid var(--linie);background:var(--hgrau);
+  border-radius:0 8px 8px 0;padding:10px 14px;font-size:15px;margin:12px 0 0}
+.note.a{border-left-color:var(--amber);background:var(--hamber)}
+.note.k{border-left-color:var(--koralle);background:var(--hkoralle)}
+.note.p{border-left-color:var(--petrol);background:var(--hpetrol)}
+.note .kz{font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase;
+  font-size:12px;display:block;margin-bottom:2px}
+table.fall{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 10px}
+table.fall th,table.fall td{border:1px solid var(--linie);padding:5px 8px;text-align:left}
+table.fall th{background:var(--navy);color:#fff;font-weight:700;font-size:13.5px}
+table.fall td.z{text-align:right;font-variant-numeric:tabular-nums}
+.feld{display:grid;grid-template-columns:1fr 120px 130px;gap:8px;align-items:center;
+  padding:9px 0;border-top:1px solid var(--hgrau)}
+.feld:first-of-type{border-top:none}
+.feld label{font-size:15.5px}
+.feld label b{color:var(--navy)}
+.feld input,.feld select{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--linie);
+  border-radius:6px;width:100%;background:#fff}
+.feld input:focus,.feld select:focus{outline:none;border-color:var(--blau)}
+.feld .voll{grid-column:2 / span 2}
+@media(max-width:600px){.feld{grid-template-columns:1fr 1fr}.feld label{grid-column:1 / span 2}
+  .feld .voll{grid-column:1 / span 2}}
+.rm{grid-column:1 / -1;font-size:14.5px;border-radius:6px;padding:7px 10px;display:none}
+.rm.ok{display:block;background:var(--hpetrol);border-left:4px solid var(--petrol)}
+.rm.no{display:block;background:var(--hkoralle);border-left:4px solid var(--koralle)}
+.rm.hal{display:block;background:var(--hamber);border-left:4px solid var(--amber)}
+.knopf{font:inherit;font-size:16px;padding:10px 18px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--navy);background:var(--navy);color:#fff;margin:6px 8px 0 0}
+.knopf.zwei{background:#fff;color:var(--navy)}
+.karte{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.karte .pk{font-size:26px;font-weight:700;color:var(--navy)}
+#aus{display:none}
+ol.auf li{margin-bottom:9px}
+.quelle{font-size:13px;color:var(--grau);margin-top:26px;border-top:1.5px solid var(--linie);padding-top:10px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="eyebrow">Technische Physik · HE 2 Wärmetechnik · Kapitel 5</div>
+  <h1>Wand dämmen</h1>
+  <p>Planen und Simulation zu Skript 06 · <a href="../">alle Übungen</a></p>
+</div></header>
+<div class="wrap">
+<nav>
+  <button class="on" data-t="t1"><b>Teil 1</b>Dämmung planen – Sie rechnen</button>
+  <button data-t="t2"><b>Teil 2</b>Wand erkunden</button>
+  <button data-t="t3"><b>Aufträge</b>Was Sie herausfinden sollen</button>
+</nav>
+
+<!-- ============================== TEIL 1 -->
+<section id="t1" class="on">
+  <h2>Ein Auftrag für Yilmaz Haustechnik</h2>
+  <p class="lead">Rechnen Sie auf Papier oder im Skript. Tragen Sie dann Ihre
+  Ergebnisse ein. Erst nach „Prüfen“ zeigt die Simulation die Wand. Ein
+  Zahlenwert ohne Einheit gilt als nicht gelöst.</p>
+  <div class="card">
+    <div id="fallText"></div>
+    <table class="fall" id="fallTab"></table>
+    <div id="fallFuss" style="font-size:14.5px;color:var(--grau)"></div>
+  </div>
+  <div class="card" id="eingabe">
+    <div class="feld"><label><b>1</b> Mindestdicke der Dämmung</label>
+      <input id="e1z" inputmode="decimal" placeholder="Zahl"><input id="e1e" placeholder="Einheit">
+      <div class="rm" id="r1"></div></div>
+    <div class="feld"><label><b>2</b> Gewählte Dicke (lieferbar in 20-mm-Schritten, 40 bis 200 mm)</label>
+      <select id="e2" class="voll"></select>
+      <div class="rm" id="r2"></div></div>
+    <div class="feld"><label><b>3</b> U-Wert der Wand mit der gewählten Dicke</label>
+      <input id="e3z" inputmode="decimal" placeholder="Zahl"><input id="e3e" placeholder="Einheit">
+      <div class="rm" id="r3"></div></div>
+    <div class="feld"><label><b>4</b> Temperatur der Innenoberfläche mit der gewählten Dicke</label>
+      <input id="e4z" inputmode="decimal" placeholder="Zahl"><input id="e4e" placeholder="Einheit">
+      <div class="rm" id="r4"></div></div>
+    <button class="knopf" id="pruefen">Prüfen</button>
+    <button class="knopf zwei" id="neu">Neuer Fall</button>
+    <button class="knopf zwei" id="novak">Fall Frau Novak (Skript 06)</button>
+  </div>
+  <div id="aus">
+    <div class="karte"><span class="pk" id="punkte"></span><span id="punkteTxt"></span></div>
+    <div class="canvas-box"><canvas id="c1" width="840" height="380"></canvas></div>
+    <div class="formula" id="f1"></div>
+  </div>
+</section>
+
+<!-- ============================== TEIL 2 -->
+<section id="t2">
+  <h2>Die Wand von Frau Novak</h2>
+  <p class="lead">Bestandswand von 1978: 1,5 cm Innenputz, 30 cm Mauerwerk
+  (λ = 0,50), 2 cm Außenputz. Innen 20 °C, außen −10 °C, 160 m² Außenwand.
+  Gestrichelt: die Wand ohne Dämmung.</p>
+  <div class="scen" id="sc2"></div>
+  <div class="card">
+    <div class="sl"><div class="top"><span class="nm">Dämmdicke d <span>in mm</span></span><span class="vl" id="vD"></span></div>
+      <input type="range" id="D" min="0" max="200" step="10"></div>
+    <div class="chips" id="lam"></div>
+    <div class="chips" id="fas"></div>
+  </div>
+  <div class="canvas-box"><canvas id="c2" width="840" height="380"></canvas></div>
+  <div class="formula" id="f2"></div>
+  <div class="meters" id="m2"></div>
+  <div class="note" id="n2"></div>
+</section>
+
+<!-- ============================== AUFTRÄGE -->
+<section id="t3">
+  <h2>Beobachtungsaufträge</h2>
+  <p class="lead">Notieren Sie Ihre Antworten im Skript (Kapitel 5,
+  Zusatzaufgabe „Simulation“).</p>
+  <div class="card"><ol class="auf">
+    <li><b>Teil 2, Szenario „Bestand“.</b> Stellen Sie nacheinander 60, 120 und
+      180 mm ein (hinterlüftet, 035). Notieren Sie jedes Mal q. Um wie viel
+      sinkt q durch die ersten 60 mm, um wie viel durch die nächsten 60 mm?
+      Was sagt das zu Kais Satz „Die Dämmung hält die Wärme fest“?</li>
+    <li><b>Teil 2, Szenario „Frau Novak, 120 mm“.</b> Schalten Sie von
+      „hinterlüftet“ auf „WDVS verputzt“. Wie stark ändert sich U? Warum so wenig?</li>
+    <li><b>Teil 2, Szenario „Bestand“.</b> Wo liegt die 0-°C-Grenze? Stellen Sie
+      dann 10 mm Dämmung ein (hinterlüftet, 035). Wo liegt sie jetzt? Was bedeutet
+      das für Frost im Mauerwerk?</li>
+    <li><b>Teil 1.</b> Lösen Sie zwei neue Fälle mit 4 von 4 Punkten.
+      Notieren Sie je Fall Mindestdicke, Wahl und U.</li>
+  </ol></div>
+  <div class="quelle">R_si = 0,13 und R_se = 0,04 m² · K/W, hinterlüftet
+  R_se = 0,13 (Werte wie Skript 06; Normgrundlage DIN EN ISO 6946, nicht
+  eingesehen) · λ: Zeitler/Simon, Physik für Techniker, 7. Aufl., Tab. 9.1 ·
+  Putz 0,87: Unterrichtsmaterial der Schule · Mineralwolle 035: alsecco,
+  Produktdatenblatt PD 0971/0222/001 · U ≤ 0,24 W/(m² · K): GModG Anlage 7
+  Nr. 1b (geprüft 16.10.2026) · Förderwert 0,20: Stand 07/2026, ändert sich
+  schnell. WDVS: Oberputz vernachlässigt. Bekleidung der hinterlüfteten
+  Fassade zählt nicht mit.</div>
+</section>
+</div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------ Modell
+const RSI = 0.13, RSE = {wdvs:0.04, hl:0.13}, RSE_BESTAND = 0.04, PUTZ = 0.87;
+const TI = 20, TE = -10;
+const LAMBDA_D = [0.032, 0.035, 0.040];
+const LIEFER = [40,60,80,100,120,140,160,180,200];
+const ANF = [{u:0.24, t:"Anforderung bei Dämmung im Bestand (GModG, Anlage 7)"},
+             {u:0.20, t:"Förderbedingung (Stand 07/2026)"}];
+const WAENDE = [
+  {n:"Ziegel", lam:[0.35,0.45,0.5,0.6], d:[24,30,36.5]},
+  {n:"Beton",  lam:[1.0,1.4],           d:[20,25]}];
+
+function schichten(w, dD, lamD){            // w: {mw, dmw, lam}; dD in mm
+  const s = [{n:"Innenputz", d:1.5, lam:PUTZ},
+             {n:w.mw, d:w.dmw, lam:w.lam},
+             {n:"Außenputz", d:2.0, lam:PUTZ}];
+  if (dD > 0) s.push({n:"Dämmung", d:dD/10, lam:lamD});
+  return s;
+}
+function rse(fas, dD){ return dD > 0 ? RSE[fas] : RSE_BESTAND; }
+function RT(w, dD, lamD, fas){
+  return RSI + schichten(w,dD,lamD).reduce((a,x)=>a + x.d/100/x.lam, 0) + rse(fas,dD);
+}
+function U(w, dD, lamD, fas){ return 1 / RT(w,dD,lamD,fas); }
+function dMin(w, lamD, fas, uerf){           // mm
+  const rest = RSI + schichten(w,0,lamD).reduce((a,x)=>a + x.d/100/x.lam, 0) + RSE[fas];
+  return (1/uerf - rest) * lamD * 1000;
+}
+function wahl(dm){ return LIEFER.find(d => d >= dm - 1e-9); }
+function verlauf(w, dD, lamD, fas){          // Temperaturen an den Grenzen
+  const s = schichten(w,dD,lamD), u = U(w,dD,lamD,fas), q = u*(TI-TE);
+  const t = [TI], x = [0];
+  let tt = TI - q*RSI; t.push(tt);
+  let xx = 0;
+  s.forEach(l => { tt -= q * l.d/100/l.lam; xx += l.d; t.push(tt); x.push(xx); });
+  t.push(TE);
+  return {s, u, q, t, x};                    // t: Luft innen, Oberfl. innen, Grenzen..., Luft außen
+}
+function nullLage(v){                         // Schicht und x (cm) der 0-°C-Grenze
+  for (let i=0;i<v.s.length;i++){
+    const ta=v.t[i+1], tb=v.t[i+2];
+    if (ta >= 0 && tb < 0) return {schicht:v.s[i].n, x:v.x[i] + v.s[i].d*ta/(ta-tb)};
+  }
+  return {schicht:v.t[v.t.length-2] >= 0 ? "außerhalb der Wand" : "Innenputz", x:NaN};
+}
+const NOVAK = {mw:"Mauerwerk", dmw:30, lam:0.5};
+
+// ------------------------------------------------------------ Format
+function z(v,n){ const s=(Math.round(v*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+  return s.replace("-","−").replace(".",","); }
+function zahl(s){ s=String(s).trim().replace(/\s/g,"").replace(",","."); return s===""?NaN:Number(s); }
+function einheit(s){ return String(s).toLowerCase().replace(/[\s·⋅*.()]/g,"").replace(/²/g,"2"); }
+const LAENGE = {mm:1, cm:10, m:1000};
+const $ = id=>document.getElementById(id);
+
+// ------------------------------------------------------------ Tabs
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.t).classList.add("on"); zeichne2();
+  if (geprueft) zeichneWand($("c1"), fall.w, fall.wahlS, fall.lamD, fall.fas, null);
+});
+
+// ------------------------------------------------------------ Teil 1: Fall
+function zuf(a){ return a[Math.floor(Math.random()*a.length)]; }
+function neuerFall(){
+  for (let k=0;k<200;k++){
+    const t = zuf(WAENDE), w = {mw:t.n, dmw:zuf(t.d), lam:zuf(t.lam)};
+    const f = {w, lamD:zuf(LAMBDA_D), fas:zuf(["wdvs","hl"]), anf:zuf(ANF)};
+    f.dm = dMin(w, f.lamD, f.fas, f.anf.u);
+    if (f.dm > 30 && f.dm <= 196) return f;     // lieferbar und eindeutig
+  }
+}
+function novakFall(){ return {w:NOVAK, lamD:0.035, fas:"hl", anf:ANF[0],
+  dm:dMin(NOVAK,0.035,"hl",0.24)}; }
+let fall, geprueft=false, geloest=0;
+const FAS_T = {wdvs:"Wärmedämm-Verbundsystem (WDVS), verputzt", hl:"vorgehängte, hinterlüftete Fassade"};
+
+function zeigeFall(f){
+  fall = f; geprueft = false; $("aus").style.display="none";
+  const s = schichten(f.w, 0, f.lamD);
+  $("fallText").innerHTML = `<b>Sabrina Yilmaz:</b> „Die Außenwand wird außen gedämmt –
+    als ${FAS_T[f.fas]}. Dämmstoff mit λ = ${z(f.lamD,3)} W/(m · K). Gefordert ist
+    U ≤ ${z(f.anf.u,2)} W/(m² · K). Wie dick muss die Dämmung sein?“`;
+  $("fallTab").innerHTML = "<tr><th>Schicht (innen → außen)</th><th>Dicke in cm</th><th>λ in W/(m · K)</th></tr>" +
+    s.map(l=>`<tr><td>${l.n}</td><td class="z">${z(l.d,1)}</td><td class="z">${z(l.lam,2)}</td></tr>`).join("");
+  $("fallFuss").innerHTML = `${f.anf.t}. Innen ${TI} °C, außen ${z(TE,0)} °C.
+    R_si = 0,13 m² · K/W; R_se = 0,04 (verputzt) oder 0,13 (hinterlüftet).`;
+  $("e2").innerHTML = '<option value="">– wählen –</option>' + LIEFER.map(d=>`<option value="${d}">${d} mm</option>`).join("");
+  ["e1z","e1e","e3z","e3e","e4z","e4e"].forEach(i=>$(i).value="");
+  [1,2,3,4].forEach(i=>{ $("r"+i).className="rm"; $("r"+i).innerHTML=""; });
+}
+
+// ------------------------------------------------------------ Teil 1: Prüfen
+function pruefeDmin(f, wert, einh){           // wert in Eingabeeinheit
+  const e = LAENGE[einheit(einh)];
+  if (isNaN(wert)) return {ok:false, t:"Bitte eine Zahl eintragen."};
+  if (!e) return {ok:false, t:"Die Einheit fehlt oder passt nicht zu einer Dicke (mm, cm oder m)."};
+  const mm = wert*e, dm = f.dm, tol = Math.max(2, dm*0.02);
+  if (Math.abs(mm-dm) <= tol) return {ok:true, t:`Richtig: d_min ≈ ${z(dm,0)} mm.`};
+  const rest = RSI + schichten(f.w,0,f.lamD).reduce((a,x)=>a + x.d/100/x.lam, 0);
+  const anderesRse = f.fas==="hl" ? 0.04 : 0.13;
+  const v = [
+    [(1/f.anf.u - rest - anderesRse)*f.lamD*1000, f.fas==="hl"
+       ? "Hinterlüftet: Außen gilt R_se = 0,13, nicht 0,04 – die Bekleidung schützt vor Wind."
+       : "Verputzt: Außen gilt R_se = 0,04. 0,13 gilt nur hinter einer hinterlüfteten Bekleidung."],
+    [(1/f.anf.u - (rest - RSI))*f.lamD*1000, "Die Übergangswiderstände R_si und R_se gehören in R_T."],
+    [(1/f.anf.u)*f.lamD*1000, "Die Bestandswand bremst schon mit. Ziehen Sie ihren Widerstand von R_T,erf ab."],
+    [f.anf.u*f.lamD*1000, "Gesucht ist R = d/λ, also d = R · λ – nicht U · λ."]];
+  for (const [w, t] of v) if (Math.abs(mm-w) <= Math.max(2, Math.abs(w)*0.02))
+    return {ok:false, t:"Noch nicht. " + t};
+  if (Math.abs(mm*10-dm) <= tol || Math.abs(mm/10-dm) <= tol)
+    return {ok:false, t:"Die Zahl stimmt, die Einheit nicht: Prüfen Sie die Umrechnung m – cm – mm."};
+  return {ok:false, t:"Noch nicht. Weg: R_T,erf = 1/U; R_D = R_T,erf − (R_si + Σ d/λ + R_se); d = R_D · λ."};
+}
+function pruefeWahl(f, d){
+  if (!d) return {ok:false, t:"Bitte eine Dicke wählen."};
+  const best = wahl(f.dm);
+  if (d === best) return {ok:true, t:`Richtig: ${best} mm ist die kleinste lieferbare Dicke über ${z(f.dm,0)} mm.`};
+  if (d < f.dm) return {ok:false, t:`Zu dünn: Mit ${d} mm wird U = ${z(U(f.w,d,f.lamD,f.fas),3)} – mehr als ${z(f.anf.u,2)}.`};
+  return {ok:false, halb:true, t:`Erfüllt die Anforderung, ist aber ${d-best} mm dicker als nötig (${best} mm reichen) – mehr Material, längere Dübel, tiefere Fensterlaibung.`};
+}
+function pruefeU(f, d, wert, einh){
+  if (isNaN(wert)) return {ok:false, t:"Bitte eine Zahl eintragen."};
+  const e = einheit(einh);
+  if (!["w/m2k","w/km2","w/m2/k"].includes(e)) return {ok:false, t:"Die Einheit fehlt oder stimmt nicht. U hat die Einheit W/(m² · K)."};
+  const dd = d || wahl(f.dm), u = U(f.w,dd,f.lamD,f.fas);
+  if (Math.abs(wert-u) <= 0.006) return {ok:true, t:`Richtig: U = ${z(u,3)} W/(m² · K) bei ${dd} mm${u<=f.anf.u+1e-9?" – Anforderung erfüllt.":" – Anforderung nicht erfüllt."}`};
+  if (Math.abs(wert-f.anf.u) <= 0.002) return {ok:false, t:"Das ist der geforderte Höchstwert. Rechnen Sie U mit der gewählten Dicke neu."};
+  if (Math.abs(wert-U(f.w,0,f.lamD,f.fas)) <= 0.006) return {ok:false, t:"Das ist U der Wand ohne Dämmung."};
+  return {ok:false, t:`Noch nicht. R_T = R_si + Σ d/λ (mit ${dd} mm Dämmung) + R_se; U = 1/R_T.`};
+}
+function pruefeTsi(f, d, wert, einh){
+  if (isNaN(wert)) return {ok:false, t:"Bitte eine Zahl eintragen."};
+  if (einheit(einh) !== "°c") return {ok:false, t:"Die Einheit fehlt oder stimmt nicht. Gesucht ist eine Temperatur in °C."};
+  const v = verlauf(f.w, d || wahl(f.dm), f.lamD, f.fas), t = v.t[1];
+  if (Math.abs(wert-t) <= 0.2) return {ok:true, t:`Richtig: ϑ_si = ${TI} °C − ${z(v.q,2)} W/m² · 0,13 = ${z(t,1)} °C (ohne Dämmung ${z(verlauf(f.w,0,f.lamD,f.fas).t[1],1)} °C).`};
+  if (Math.abs(wert-(TI - v.q)) <= 0.3 || Math.abs(wert-TI) <= 0.05) return {ok:false, t:"Noch nicht. Der Temperaturabfall an der Oberfläche ist q · R_si, mit q = U · Δϑ."};
+  return {ok:false, t:"Noch nicht. Rechnen Sie q = U · Δϑ und dann ϑ_si = ϑ_i − q · R_si."};
+}
+function meld(i, r){ $("r"+i).className = "rm " + (r.ok ? "ok" : (r.halb ? "hal" : "no")); $("r"+i).innerHTML = r.t; }
+
+$("pruefen").onclick = ()=>{
+  const f = fall, d = Number($("e2").value) || 0;
+  const r = [pruefeDmin(f, zahl($("e1z").value), $("e1e").value),
+             pruefeWahl(f, d),
+             pruefeU(f, d, zahl($("e3z").value), $("e3e").value),
+             pruefeTsi(f, d, zahl($("e4z").value), $("e4e").value)];
+  r.forEach((x,i)=>meld(i+1,x));
+  const p = r.filter(x=>x.ok).length;
+  if (p===4 && !geprueft) geloest++;
+  geprueft = true; f.wahlS = d || wahl(f.dm);
+  $("aus").style.display="block";
+  $("punkte").textContent = p + " von 4";
+  $("punkteTxt").textContent = p===4 ? `Fall gelöst. Gelöste Fälle in dieser Sitzung: ${geloest}.`
+    : "Korrigieren Sie und prüfen Sie erneut – oder holen Sie einen neuen Fall.";
+  zeichneWand($("c1"), f.w, f.wahlS, f.lamD, f.fas, null);
+  const v = verlauf(f.w, f.wahlS, f.lamD, f.fas);
+  const rest = RSI + schichten(f.w,0,f.lamD).reduce((a,x)=>a + x.d/100/x.lam, 0) + RSE[f.fas];
+  $("f1").innerHTML =
+    `<div><b>R_T,erf</b> = 1 / ${z(f.anf.u,2)} = ${z(1/f.anf.u,3)} m² · K/W</div>`+
+    `<div><b>R_Rest</b> = R_si + Σ d/λ + R_se = ${z(rest,3)} m² · K/W</div>`+
+    `<div><b>d_min</b> = (${z(1/f.anf.u,3)} − ${z(rest,3)}) · ${z(f.lamD,3)} = ${z(f.dm/1000,4)} m = <b>${z(f.dm,0)} mm</b></div>`+
+    `<div><b>U</b> (${f.wahlS} mm) = 1 / (${z(rest,3)} + ${z(f.wahlS/1000/f.lamD,3)}) = <b>${z(v.u,3)} W/(m² · K)</b></div>`;
+};
+$("neu").onclick = ()=>zeigeFall(neuerFall());
+$("novak").onclick = ()=>zeigeFall(novakFall());
+
+// ------------------------------------------------------------ Zeichnen
+function zeichneWand(c, w, dD, lamD, fas, ref){
+  const g=c.getContext("2d"), W=c.width, H=c.height;
+  g.clearRect(0,0,W,H);
+  const v = verlauf(w, dD, lamD, fas), bestand = verlauf(w, 0, lamD, fas);
+  const dges = v.x[v.x.length-1], luft = 7, xmax = Math.max(dges, 50) + luft;
+  const x0=80, x1=W-20, y0=H-56, y1=34, tmin=-15, tmax=25;
+  const X = xx => x0 + (x1-x0)*(xx+luft)/(xmax+luft), Y = t => y0 - (y0-y1)*(t-tmin)/(tmax-tmin);
+  g.font="14px Calibri, Carlito, sans-serif";
+  // Schichten
+  const farbe = {Innenputz:"#F1EFE8", Außenputz:"#F1EFE8", Dämmung:"#E3F4F4"};
+  v.s.forEach((l,i)=>{ g.fillStyle = farbe[l.n] || "#FFF4E0";
+    g.fillRect(X(v.x[i]), y1, X(v.x[i+1])-X(v.x[i]), y0-y1);
+    g.strokeStyle="#0D2B4E"; g.lineWidth=1.5; g.beginPath(); g.moveTo(X(v.x[i]),y1); g.lineTo(X(v.x[i]),y0); g.stroke();
+    g.fillStyle="#5F5E5A"; g.textAlign="center";
+    const breit = X(v.x[i+1])-X(v.x[i]);
+    if (breit > 46) g.fillText(l.n, (X(v.x[i])+X(v.x[i+1]))/2, y1-8);
+  });
+  g.beginPath(); g.moveTo(X(dges),y1); g.lineTo(X(dges),y0); g.stroke();
+  // Raster
+  g.strokeStyle="#B4B2A9"; g.lineWidth=1;
+  for (let t=tmin;t<=tmax;t+=5){ g.beginPath(); g.moveTo(x0,Y(t)); g.lineTo(x1,Y(t)); g.stroke();
+    g.fillStyle="#5F5E5A"; g.textAlign="right"; g.fillText(z(t,0), x0-8, Y(t)+5); }
+  g.strokeStyle="#C4401C"; g.setLineDash([2,3]); g.beginPath(); g.moveTo(x0,Y(0)); g.lineTo(x1,Y(0)); g.stroke(); g.setLineDash([]);
+  g.fillStyle="#5F5E5A"; g.textAlign="left"; g.fillText("Temperatur ϑ in °C", 8, 20);
+  g.textAlign="right"; g.fillText("Lage x in cm ab Innenoberfläche (Luft nicht maßstäblich)", x1, y0+40);
+  for (let xx=0; xx<=xmax-luft; xx+=10){ g.textAlign="center"; g.fillText(String(xx), X(xx), y0+20); }
+  g.textAlign="center"; g.fillText("Raum", X(-luft/2), y0+20);
+  // Kurven
+  const pts = vv => { const p=[[X(-luft), Y(vv.t[0])]]; vv.x.forEach((xx,i)=>p.push([X(xx), Y(vv.t[i+1])]));
+    p.push([X(vv.x[vv.x.length-1]+luft*0.9), Y(TE)]); return p; };
+  if (dD > 0){ g.strokeStyle="#5F5E5A"; g.lineWidth=2; g.setLineDash([7,4]); g.beginPath();
+    pts(bestand).forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)); g.stroke(); g.setLineDash([]); }
+  g.strokeStyle="#1A5FA8"; g.lineWidth=3.5; g.beginPath();
+  pts(v).forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)); g.stroke();
+  pts(v).slice(1,-1).forEach(p=>{ g.fillStyle="#1A5FA8"; g.beginPath(); g.arc(p[0],p[1],4.5,0,7); g.fill(); });
+  // Konstruktionspunkt 0 °C
+  const nl = nullLage(v);
+  if (!isNaN(nl.x)){ g.fillStyle="#C4401C"; g.beginPath(); g.arc(X(nl.x),Y(0),6,0,7); g.fill();
+    g.font="bold 14px Calibri, Carlito, sans-serif";
+    const tx=`0 °C bei x ≈ ${z(nl.x,1)} cm`, tw=g.measureText(tx).width, rechts = X(nl.x) > W-180;
+    const lx = rechts ? X(nl.x)-12-tw : X(nl.x)+12;
+    g.fillStyle="rgba(255,255,255,.9)"; g.fillRect(lx-3, Y(0)+6, tw+6, 19);
+    g.fillStyle="#C4401C"; g.textAlign="left"; g.fillText(tx, lx, Y(0)+20); }
+  g.font="bold 14px Calibri, Carlito, sans-serif"; g.fillStyle="#1A5FA8"; g.textAlign="left";
+  g.fillText(`Oberfläche innen ${z(v.t[1],1)} °C`, X(0)+8, Y(v.t[1])-8);
+}
+
+// ------------------------------------------------------------ Teil 2
+const S2 = [
+  {k:"Skript 06 · Aufgabe 3", t:"Bestand ohne Dämmung", d:0, l:1, f:"hl"},
+  {k:"Skript 06 · Aufgabe 4", t:"Frau Novak, 120 mm", d:120, l:1, f:"hl"},
+  {k:"Skript 06 · Aufgabe 5", t:"Kai: „4 cm reichen“", d:40, l:1, f:"hl"},
+  {k:"Vergleich", t:"WDVS, 120 mm", d:120, l:1, f:"wdvs"}];
+const st2 = {d:120, l:1, f:"hl"};
+S2.forEach((s,i)=>{ const b=document.createElement("button"); b.innerHTML=`<b>${s.k}</b>${s.t}`;
+  b.onclick=()=>{ Object.assign(st2,{d:s.d,l:s.l,f:s.f}); setz2(); mark("sc2",i); }; $("sc2").appendChild(b); });
+LAMBDA_D.forEach((l,i)=>{ const b=document.createElement("button"); b.textContent="λ = "+z(l,3);
+  b.onclick=()=>{ st2.l=i; mark("sc2",-1); rechne2(); }; $("lam").appendChild(b); });
+[["hl","hinterlüftet (R_se = 0,13)"],["wdvs","WDVS verputzt (R_se = 0,04)"]].forEach(([k,t])=>{
+  const b=document.createElement("button"); b.textContent=t; b.dataset.k=k;
+  b.onclick=()=>{ st2.f=k; mark("sc2",-1); rechne2(); }; $("fas").appendChild(b); });
+function mark(id,i){ [...$(id).children].forEach((b,j)=>b.classList.toggle("on",j===i)); }
+$("D").oninput=()=>{ st2.d=+$("D").value; mark("sc2",-1); rechne2(); };
+function setz2(){ $("D").value=st2.d; rechne2(); }
+const A_WAND = 160;
+
+function rechne2(){
+  const lam = LAMBDA_D[st2.l], v = verlauf(NOVAK, st2.d, lam, st2.f), b = verlauf(NOVAK, 0, lam, st2.f);
+  [...$("lam").children].forEach((x,j)=>x.classList.toggle("on", j===st2.l));
+  [...$("fas").children].forEach(x=>{ x.classList.toggle("on", x.dataset.k===st2.f); x.disabled = st2.d===0; });
+  $("vD").textContent = st2.d + " mm";
+  const rt = 1/v.u, phi = v.q*A_WAND, phiB = b.q*A_WAND, nl = nullLage(v);
+  const vor = st2.d >= 20 ? verlauf(NOVAK, st2.d-20, lam, st2.f) : null;
+  const summand = v.s.map(l=>z(l.d/100/l.lam,3)).join(" + ");
+  $("f2").innerHTML =
+    `<div><b>R_T</b> = R_si + Σ d/λ + R_se = 0,13 + ${summand} + ${z(rse(st2.f,st2.d),2)} = ${z(rt,3)} m² · K/W</div>`+
+    `<div><b>U</b> = 1 / R_T = ${z(v.u,3)} W/(m² · K)</div>`+
+    `<div><b>q</b> = U · Δϑ = ${z(v.u,3)} · 30 K = <b>${z(v.q,1)} W/m²</b>;  <b>Φ</b> = q · A = ${z(v.q,2)} · 160 m² = <b>${z(phi,0)} W</b></div>`;
+  $("m2").innerHTML =
+    `<div class="meter"><div class="k">U-Wert</div><div class="v">${z(v.u,3)}</div><div class="s">W/(m² · K) · Anforderung 0,24</div></div>`+
+    `<div class="meter"><div class="k">Wärmestrom je m²</div><div class="v">${z(v.q,1)} W/m²</div><div class="s">Bestand ${z(b.q,1)} W/m²</div></div>`+
+    `<div class="meter"><div class="k">Wand gesamt</div><div class="v">${z(phi,0)} W</div><div class="s">${st2.d? "spart "+z((1-phi/phiB)*100,0)+" % gegenüber Bestand":"Bestand, 160 m²"}</div></div>`+
+    `<div class="meter ref"><div class="k">die letzten 20 mm</div><div class="v">${vor? "−"+z(vor.q-v.q,1)+" W/m²":"–"}</div><div class="s">so viel weniger q als mit ${vor? st2.d-20:0} mm</div></div>`+
+    `<div class="meter"><div class="k">0-°C-Grenze</div><div class="v" style="font-size:18px">${nl.schicht}</div><div class="s">${isNaN(nl.x)?"":"x ≈ "+z(nl.x,1)+" cm"}</div></div>`;
+  let n, cls="note";
+  if (st2.d===0){ n=`<span class="kz">Ohne Dämmung</span>Die Wand ist verputzt, außen gilt R_se = 0,04. Das Mauerwerk nimmt fast den ganzen Temperaturabfall auf – seine äußere Zone liegt unter 0 °C.`; cls+=" k"; }
+  else if (v.u > 0.24 + 1e-9){ n=`<span class="kz">Anforderung nicht erfüllt</span>U = ${z(v.u,3)} ist größer als 0,24 W/(m² · K). Der Wärmestrom sinkt zwar schon deutlich, aber nicht genug.`; cls+=" a"; }
+  else { n=`<span class="kz">Dämmung bremst – sie hält nichts fest</span>Der Wärmestrom ist auf ${z(v.q/b.q*100,0)} % gesunken, aber nicht null. Jede weitere Schicht bringt weniger: Die letzten 20 mm sparen nur noch ${vor? z(vor.q-v.q,1):"–"} W/m².`; cls+=" p"; }
+  $("n2").className=cls; $("n2").innerHTML=n;
+  zeichne2();
+}
+function zeichne2(){ zeichneWand($("c2"), NOVAK, st2.d, LAMBDA_D[st2.l], st2.f, true); }
+
+zeigeFall(novakFall()); setz2(); mark("sc2",1);
+if (typeof module!=="undefined") module.exports={U,RT,dMin,wahl,verlauf,nullLage,schichten,NOVAK,LIEFER,LAMBDA_D,ANF,WAENDE,neuerFall,pruefeDmin,pruefeWahl,pruefeU,pruefeTsi,novakFall};
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einheiten-Trainer · HE 1 · Technische Physik</title>
+<style>
+:root{
+  --navy:#0D2B4E; --blue:#2E6FA8; --lblue:#E6F1FB;
+  --green:#4F7A1E; --lgreen:#EAF3DE;
+  --orange:#B06A17; --lorange:#FAEEDA;
+  --red:#B33A3A;   --lred:#FCEBEB;
+  --grey:#5F5E5A;  --lgrey:#F1EFE8; --rule:#B4B2A9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#fff;color:#1b1b1b;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.45;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px;margin-bottom:0}
+header .inner{max-width:860px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px;font-weight:700}
+header p{margin:0;font-size:15px;opacity:.85}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+nav button{
+  flex:1 1 200px;padding:11px 14px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left;transition:.12s;
+}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grey);font-weight:700}
+nav button:hover{border-color:var(--blue)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.7)}
+
+section{display:none}
+section.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+.lead{color:var(--grey);margin:0 0 18px;font-size:15.5px}
+
+.card{border:1.5px solid var(--rule);border-radius:10px;padding:18px;background:#fff}
+.card.quiz{border-color:var(--navy);border-left-width:5px}
+
+.bar{height:7px;background:var(--lgrey);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:.3s}
+
+.meta{display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;color:var(--grey);margin-bottom:10px}
+.meta .streak{color:var(--orange);font-weight:700}
+
+.task{font-size:29px;font-weight:700;color:var(--navy);margin:10px 0 16px;
+  letter-spacing:.01em}
+.task .tgt{color:var(--green)}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--lblue);color:var(--blue);border-radius:4px;padding:2px 7px;
+  font-weight:700;vertical-align:middle;margin-left:8px}
+
+.answer{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{
+  flex:1 1 190px;padding:12px 14px;font:inherit;font-size:20px;
+  border:1.5px solid var(--rule);border-radius:8px;min-width:0;
+}
+input[type=text]:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(46,111,168,.16)}
+button.go{
+  padding:12px 24px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;
+  background:var(--navy);color:#fff;border:none;border-radius:8px;
+}
+button.go:hover{background:#153c68}
+button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.ghost:hover{background:var(--lblue)}
+
+.fb{margin-top:16px;padding:13px 15px;border-radius:8px;font-size:16px;display:none}
+.fb.ok{display:block;background:var(--lgreen);border-left:5px solid var(--green);
+  color:var(--green);font-weight:600}
+.fb.no{display:block;background:var(--lred);border-left:5px solid var(--red);color:var(--red)}
+.fb .why{display:block;font-weight:400;color:var(--grey);font-size:14.5px;margin-top:5px}
+
+.levels{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.levels button{padding:7px 15px;border:1.5px solid var(--rule);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grey)}
+.levels button.on{background:var(--lblue);border-color:var(--blue);
+  color:var(--blue);font-weight:700}
+
+.done{text-align:center;padding:14px 0}
+.done .big{font-size:52px;font-weight:700;color:var(--navy);line-height:1}
+.done .sub{color:var(--grey);margin:8px 0 20px}
+
+/* ---- Stufen-Rechner ---- */
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+select{padding:11px 12px;font:inherit;font-size:16px;border:1.5px solid var(--rule);
+  border-radius:8px;background:#fff;color:var(--navy)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.res div{border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px;background:#fff}
+.res div.hi{background:var(--lblue);border-color:var(--blue)}
+.res .u{font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--grey);font-weight:700}
+.res .v{font-size:19px;font-weight:700;color:var(--navy);word-break:break-all}
+
+.stairs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:20px 0 6px}
+.stairs .st{border:1.5px solid var(--navy);background:var(--lblue);border-radius:7px;
+  padding:9px 13px;font-weight:700;color:var(--navy);font-size:17px}
+.stairs .ar{color:var(--green);font-size:12.5px;font-weight:700;white-space:nowrap}
+
+/* ---- Zuordnen ---- */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.match button{
+  padding:12px 13px;border:1.5px solid var(--rule);background:#fff;border-radius:8px;
+  cursor:pointer;font:inherit;font-size:15.5px;color:var(--navy);text-align:left;
+  transition:.12s;
+}
+.match button:hover:not(:disabled){border-color:var(--blue);background:var(--lblue)}
+.match button.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+.match button.hit{background:var(--lgreen);border-color:var(--green);color:var(--green);
+  cursor:default;font-weight:700}
+.match button.miss{background:var(--lred);border-color:var(--red);color:var(--red)}
+.match button:disabled{opacity:1}
+.colhead{font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--grey);font-weight:700;margin-bottom:2px}
+
+footer{margin-top:34px;padding-top:14px;border-top:1.5px solid var(--rule);
+  font-size:13px;color:var(--grey);display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:8px}
+@media(max-width:560px){
+  .task{font-size:23px}
+  header h1{font-size:22px}
+  .match{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header><div class="inner">
+  <div class="eyebrow">Handlungseinheit 1 · Technische Physik</div>
+  <h1>Einheiten-Trainer</h1>
+  <p>Drei kurze Übungen zu Größen, Einheiten und Umrechnen – für zwischendurch.</p>
+</div></header>
+
+<div class="wrap">
+
+<nav>
+  <button class="on" data-go="t1"><b>Übung 1</b>Umrechnen trainieren</button>
+  <button data-go="t2"><b>Übung 2</b>Stufen-Rechner</button>
+  <button data-go="t3"><b>Übung 3</b>Größe und Einheit zuordnen</button>
+</nav>
+
+<!-- ============================================ 1 -->
+<section id="t1" class="on">
+  <h2>Umrechnen trainieren</h2>
+  <p class="lead">Zehn Aufgaben. Kommazahlen mit Komma eingeben, z.&nbsp;B. <b>0,25</b>.
+     Kleine Rundungsfehler werden akzeptiert.</p>
+
+  <div class="levels">
+    <button class="on" data-lvl="basis">Basis</button>
+    <button data-lvl="profi">Profi</button>
+    <button data-lvl="shk">SHK-Praxis</button>
+  </div>
+
+  <div class="card quiz">
+    <div class="bar"><i id="p1"></i></div>
+    <div class="meta">
+      <span>Aufgabe <b id="n1">1</b> von 10</span>
+      <span>Richtig: <b id="s1">0</b> <span class="streak" id="k1"></span></span>
+    </div>
+
+    <div id="play1">
+      <div class="task" id="q1">–</div>
+      <div class="answer">
+        <input type="text" id="a1" inputmode="decimal" autocomplete="off"
+               placeholder="Ergebnis eingeben">
+        <button class="go" id="b1">Prüfen</button>
+      </div>
+      <div class="fb" id="f1"></div>
+    </div>
+
+    <div id="end1" style="display:none" class="done">
+      <div class="big" id="score1">0/10</div>
+      <div class="sub" id="msg1"></div>
+      <button class="go" id="again1">Neue Runde</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 2 -->
+<section id="t2">
+  <h2>Stufen-Rechner</h2>
+  <p class="lead">Wert und Einheit eingeben – alle anderen Einheiten werden sofort
+     mitgerechnet. Gut zum Kontrollieren der eigenen Rechnung.</p>
+
+  <div class="card">
+    <div class="ctrl">
+      <input type="text" id="v2" value="0,8" inputmode="decimal" style="flex:0 1 150px">
+      <select id="u2"></select>
+      <select id="d2"></select>
+    </div>
+    <div class="stairs" id="st2"></div>
+    <div class="res" id="r2"></div>
+  </div>
+</section>
+
+<!-- ============================================ 3 -->
+<section id="t3">
+  <h2>Größe und Einheit zuordnen</h2>
+  <p class="lead">Links eine Größe anklicken, rechts die passende Einheit.
+     Acht Paare – wie viele Fehlversuche brauchen Sie?</p>
+
+  <div class="card">
+    <div class="meta">
+      <span>Gefunden: <b id="hit3">0</b> von 8</span>
+      <span>Fehlversuche: <b id="err3">0</b></span>
+    </div>
+    <div class="match">
+      <div class="col"><div class="colhead">Größe</div><div id="cL"></div></div>
+      <div class="col"><div class="colhead">Einheit</div><div id="cR"></div></div>
+    </div>
+    <div class="fb" id="f3"></div>
+    <p style="margin-top:16px"><button class="go ghost" id="new3">Neu mischen</button></p>
+  </div>
+</section>
+
+<footer>
+  <span>Heinrich-Meidinger-Schule · Bundesfachschule für Sanitär- und Heizungstechnik</span>
+  <span>Funktioniert offline – Datei einfach speichern.</span>
+</footer>
+</div>
+
+<script>
+/* ---------------------------------------------------- Einheitensystem */
+const DIM = {
+  laenge:  {name:'Länge',        base:'m',   ok:[0.005, 500],
+            u:{'km':1000,'m':1,'dm':0.1,'cm':0.01,'mm':0.001}, stufe:'· 10'},
+  flaeche: {name:'Fläche',       base:'m²',  ok:[1e-5, 200],
+            u:{'m²':1,'dm²':0.01,'cm²':1e-4,'mm²':1e-6}, stufe:'· 100'},
+  volumen: {name:'Volumen',      base:'m³',  ok:[1e-5, 50],
+            u:{'m³':1,'l':1e-3,'dm³':1e-3,'cm³':1e-6,'ml':1e-6,'mm³':1e-9},
+            stufe:'· 1 000'},
+  masse:   {name:'Masse',        base:'kg',  ok:[1e-4, 5000],
+            u:{'t':1000,'kg':1,'g':1e-3,'mg':1e-6}},
+  zeit:    {name:'Zeit',         base:'s',   ok:[10, 86400],
+            u:{'h':3600,'min':60,'s':1}},
+  druck:   {name:'Druck',        base:'Pa',  ok:[500, 1e6],
+            u:{'bar':1e5,'kPa':1000,'mbar':100,'Pa':1}},
+  leistung:{name:'Leistung',     base:'W',   ok:[500, 2e6],
+            u:{'MW':1e6,'kW':1000,'W':1}},
+  energie: {name:'Energie',      base:'kJ',  ok:[10, 1e5],
+            u:{'MJ':1000,'kWh':3600,'kJ':1}},
+  strom:   {name:'Volumenstrom', base:'m³/s', ok:[2e-4, 1.5],
+            u:{'m³/h':1/3600,'l/s':1e-3,'l/min':1/60000,'m³/s':1}}
+};
+const LEVEL = {
+  basis: ['laenge','masse','zeit','volumen'],
+  profi: ['flaeche','volumen','laenge','energie'],
+  shk:   ['druck','leistung','strom','volumen']
+};
+const NICE = [0.25,0.4,0.5,0.75,0.8,1,1.2,1.5,1.8,2,2.5,3,4,4.5,5,6,7.5,9,
+              10,12,15,18,20,24,25,30,40,45,50,60,75,90,100,120,150,200,250,
+              300,400,500,750,900,1000,1200,2400];
+
+function fmt(x){
+  if(x===0) return '0';
+  const a=Math.abs(x);
+  if(a>=1e7||a<1e-6) return x.toExponential(2).replace('.',',').replace('e','·10^');
+  let d = a>=1000?1 : a>=100?2 : a>=1?3 : a>=0.01?4 : 7;
+  let s = x.toLocaleString('de-DE',{maximumFractionDigits:d});
+  return s.replace(/\./g,'\u00A0');    // 1.000 -> 1 000, wie im Skript
+}
+function parseNum(s){
+  if(!s) return NaN;
+  s = String(s).replace(/[\s\u00A0\u202F]/g,'');
+  if(s.indexOf(',')>-1){                        // Komma = Dezimaltrenner
+    s = s.replace(/\./g,'').replace(',','.');
+  }else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)){    // 1.000 = Tausendertrennung
+    s = s.replace(/\./g,'');
+  }
+  return parseFloat(s);
+}
+/* "schöne" Zahl? -> hoechstens 4 sinnvolle Nachkommastellen */
+function schoen(x){
+  if(!isFinite(x)||x===0) return false;
+  const a=Math.abs(x);
+  if(a<0.001||a>=1e7) return false;
+  return Math.abs(x*10000 - Math.round(x*10000)) < 1e-6;
+}
+
+/* ---------------------------------------------------- Navigation */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById(b.dataset.go).classList.add('on');
+  };
+});
+
+/* ==================================================== 1 TRAINER */
+let lvl='basis', idx=0, score=0, streak=0, best=0, cur=null, wartet=false;
+const $=id=>document.getElementById(id);
+
+function neueAufgabe(){
+  const dims=LEVEL[lvl];
+  for(let versuch=0; versuch<400; versuch++){
+    const dk=dims[Math.floor(Math.random()*dims.length)];
+    const D=DIM[dk];
+    const keys=Object.keys(D.u);
+    const von=keys[Math.floor(Math.random()*keys.length)];
+    const nach=keys[Math.floor(Math.random()*keys.length)];
+    if(von===nach) continue;
+    if(D.u[von]===D.u[nach]) continue;          // z.B. l und dm³
+    const v=NICE[Math.floor(Math.random()*NICE.length)];
+    const basis=v*D.u[von];
+    if(D.ok && (basis<D.ok[0]||basis>D.ok[1])) continue;  // unrealistische Werte raus
+    const erg=v*D.u[von]/D.u[nach];
+    if(!schoen(erg)) continue;
+    if(erg>=100000||erg<0.01) continue;
+    return {v:v, von:von, nach:nach, erg:erg, dim:D.name};
+  }
+  return {v:1, von:'m³', nach:'l', erg:1000, dim:'Volumen'};
+}
+
+function zeige(){
+  cur=neueAufgabe(); wartet=false;
+  $('q1').innerHTML = fmt(cur.v)+' '+cur.von+' &nbsp;=&nbsp; <span class="tgt">? '
+                    + cur.nach+'</span><span class="tag">'+cur.dim+'</span>';
+  $('a1').value=''; $('a1').disabled=false; $('a1').focus();
+  $('b1').textContent='Prüfen';
+  $('f1').className='fb';
+  $('n1').textContent=idx+1;
+  $('p1').style.width=(idx*10)+'%';
+}
+
+function pruefen(){
+  if(wartet){ weiter(); return; }
+  const ein=parseNum($('a1').value);
+  if(isNaN(ein)){ $('a1').focus(); return; }
+  const tol=Math.max(Math.abs(cur.erg)*0.005, 1e-9);
+  const ok=Math.abs(ein-cur.erg)<=tol;
+  const f=$('f1');
+  if(ok){
+    score++; streak++; best=Math.max(best,streak);
+    f.className='fb ok';
+    f.innerHTML='Richtig. '+fmt(cur.v)+' '+cur.von+' = '+fmt(cur.erg)+' '+cur.nach+'.';
+  }else{
+    streak=0;
+    f.className='fb no';
+    f.innerHTML='Noch nicht. Richtig wäre: <b>'+fmt(cur.erg)+' '+cur.nach+'</b>'
+      +'<span class="why">Tipp: erst überlegen, ob das Ergebnis größer oder kleiner '
+      +'werden muss – dann die Stufenzahl anwenden.</span>';
+  }
+  $('s1').textContent=score;
+  $('k1').textContent = streak>=3 ? ('· '+streak+' in Folge') : '';
+  $('a1').disabled=true;
+  $('b1').textContent='Weiter';
+  wartet=true;
+  idx++;
+  $('p1').style.width=(idx*10)+'%';
+}
+
+function weiter(){
+  if(idx>=10){ ende(); return; }
+  zeige();
+}
+
+function ende(){
+  $('play1').style.display='none';
+  $('end1').style.display='block';
+  $('score1').textContent=score+'/10';
+  let m;
+  if(score===10)     m='Perfekt – Sie können auch die Zusatzaufgaben im Skript angehen.';
+  else if(score>=8)  m='Sehr gut. Schauen Sie sich nur die zwei Fehler noch einmal an.';
+  else if(score>=5)  m='Solide Basis. Wiederholen Sie die Stufenzahl im Skript, Kapitel 2.5.';
+  else               m='Das üben wir noch. Arbeiten Sie Kapitel 2.5 durch und starten Sie neu.';
+  if(best>=5) m+=' Beste Serie: '+best+' richtige Antworten hintereinander.';
+  $('msg1').textContent=m;
+}
+
+function reset(){
+  idx=0; score=0; streak=0; best=0;
+  $('s1').textContent='0'; $('k1').textContent='';
+  $('play1').style.display='block'; $('end1').style.display='none';
+  zeige();
+}
+
+$('b1').onclick=pruefen;
+$('a1').addEventListener('keydown',e=>{ if(e.key==='Enter') pruefen(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && wartet && document.getElementById('t1').classList.contains('on'))
+    weiter();
+});
+$('again1').onclick=reset;
+document.querySelectorAll('.levels button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.levels button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); lvl=b.dataset.lvl; reset();
+  };
+});
+reset();
+
+/* ==================================================== 2 STUFEN-RECHNER */
+const d2=$('d2'), u2=$('u2'), v2=$('v2');
+Object.keys(DIM).forEach(k=>{
+  const o=document.createElement('option'); o.value=k; o.textContent=DIM[k].name;
+  d2.appendChild(o);
+});
+d2.value='volumen';
+
+function fuelleEinheiten(){
+  const D=DIM[d2.value];
+  u2.innerHTML='';
+  Object.keys(D.u).forEach(k=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=k;
+    u2.appendChild(o);
+  });
+  rechne();
+}
+function rechne(){
+  const D=DIM[d2.value];
+  const v=parseNum(v2.value);
+  const basis = isNaN(v) ? NaN : v*D.u[u2.value];
+  const box=$('r2'); box.innerHTML='';
+  Object.keys(D.u).forEach(k=>{
+    const div=document.createElement('div');
+    if(k===u2.value) div.className='hi';
+    const w = isNaN(basis) ? '–' : fmt(basis/D.u[k]);
+    div.innerHTML='<div class="u">'+k+'</div><div class="v">'+w+'</div>';
+    box.appendChild(div);
+  });
+  const st=$('st2'); st.innerHTML='';
+  if(D.stufe){
+    const ks=Object.keys(D.u).filter((k,i,a)=>
+      a.findIndex(x=>D.u[x]===D.u[k])===i);
+    ks.forEach((k,i)=>{
+      const e=document.createElement('span'); e.className='st'; e.textContent=k;
+      st.appendChild(e);
+      if(i<ks.length-1){
+        const a=document.createElement('span'); a.className='ar';
+        a.innerHTML='&nbsp;→ '+D.stufe+' →&nbsp;';
+        st.appendChild(a);
+      }
+    });
+  }
+}
+d2.onchange=fuelleEinheiten;
+u2.onchange=rechne;
+v2.addEventListener('input',rechne);
+fuelleEinheiten();
+
+/* ==================================================== 3 ZUORDNEN */
+const PAARE=[
+  ['Druck','bar · Pa'],
+  ['Leistung','kW · W'],
+  ['Volumenstrom','m³/h · l/min'],
+  ['Dichte','kg/m³'],
+  ['Wärmemenge','kJ · kWh'],
+  ['Kraft','N'],
+  ['Fläche','m²'],
+  ['Temperaturdifferenz','K']
+];
+let selL=null, treffer=0, fehler=0;
+
+function misch(a){ return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]); }
+
+function baueMatch(){
+  treffer=0; fehler=0; selL=null;
+  $('hit3').textContent='0'; $('err3').textContent='0';
+  $('f3').className='fb';
+  const L=$('cL'), R=$('cR');
+  L.innerHTML=''; R.innerHTML='';
+  misch(PAARE.map((p,i)=>[p[0],i])).forEach(([txt,i])=>{
+    const b=document.createElement('button');
+    b.textContent=txt; b.dataset.i=i;
+    b.onclick=()=>{
+      if(b.classList.contains('hit')) return;
+      L.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); selL=b;
+    };
+    L.appendChild(b);
+  });
+  misch(PAARE.map((p,i)=>[p[1],i])).forEach(([txt,i])=>{
+    const b=document.createElement('button');
+    b.textContent=txt; b.dataset.i=i;
+    b.onclick=()=>{
+      if(!selL || b.classList.contains('hit')) return;
+      if(selL.dataset.i===b.dataset.i){
+        selL.classList.remove('sel'); selL.classList.add('hit');
+        b.classList.add('hit');
+        selL.disabled=true; b.disabled=true;
+        selL=null; treffer++; $('hit3').textContent=treffer;
+        if(treffer===PAARE.length){
+          const f=$('f3'); f.className='fb ok';
+          f.innerHTML='Alle acht Paare gefunden – mit '+fehler+' Fehlversuch'
+            +(fehler===1?'':'en')+'.'
+            +(fehler===0?' Ohne einen einzigen Fehler, stark.':'');
+        }
+      }else{
+        fehler++; $('err3').textContent=fehler;
+        b.classList.add('miss');
+        setTimeout(()=>b.classList.remove('miss'),400);
+      }
+    };
+    R.appendChild(b);
+  });
+}
+$('new3').onclick=baueMatch;
+baueMatch();
+</script>
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wirkungsgrad-Kette · HE 3 · Technische Physik</title>
+<style>
+:root{
+  --navy:#0D2B4E; --blue:#2E6FA8; --lblue:#E6F1FB;
+  --green:#4F7A1E; --lgreen:#EAF3DE;
+  --orange:#B06A17; --lorange:#FAEEDA;
+  --red:#B33A3A;   --lred:#FCEBEB;
+  --grey:#5F5E5A;  --lgrey:#F1EFE8; --rule:#B4B2A9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}
+header .inner{max-width:860px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px;font-weight:700}
+header p{margin:0;font-size:15px;opacity:.85}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+nav button{flex:1 1 200px;padding:11px 14px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left;transition:.12s}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grey);font-weight:700}
+nav button:hover{border-color:var(--blue)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.7)}
+
+section{display:none}
+section.on{display:block}
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+h3{font-size:16px;color:var(--navy);margin:22px 0 8px}
+.lead{color:var(--grey);margin:0 0 18px;font-size:15.5px}
+.card{border:1.5px solid var(--rule);border-radius:10px;padding:16px 18px;
+  background:#fff;margin-bottom:16px}
+.card.accent{border-left:5px solid var(--navy)}
+
+/* Szenarien */
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.scen button{flex:1 1 190px;padding:9px 12px;border:1.5px solid var(--rule);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:14.5px;
+  color:var(--navy);text-align:left;line-height:1.3}
+.scen button b{display:block;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:2px}
+.scen button:hover{border-color:var(--blue);background:var(--lblue)}
+.scen button.on{background:var(--lblue);border-color:var(--blue)}
+.scen-note{font-size:13.5px;color:var(--grey);margin:4px 0 16px}
+
+/* Regler */
+.sl{margin-bottom:13px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:15px;margin-bottom:3px}
+.sl .top .nm{font-weight:700;color:var(--navy)}
+.sl .top .nm span{font-weight:400;color:var(--grey);font-size:13.5px}
+.sl .top .vl{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer;margin:0}
+.sl.off{opacity:.42}
+.sl.off input[type=range]{cursor:not-allowed}
+
+.chk{display:flex;align-items:center;gap:9px;font-size:15px;margin:2px 0 16px}
+.chk input{width:18px;height:18px;accent-color:var(--navy);cursor:pointer}
+
+/* Flussbild */
+.canvas-box{border:1.5px solid var(--rule);border-radius:9px;background:#fff;
+  padding:8px;margin-bottom:14px}
+canvas{display:block;width:100%;height:262px}
+
+/* Messwerte */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:10px;margin-bottom:14px}
+.meter{border:1.5px solid var(--rule);border-radius:9px;padding:10px 12px}
+.meter .lb{font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--grey);font-weight:700}
+.meter .vl{font-size:25px;font-weight:700;color:var(--navy);
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.meter .su{font-size:13px;color:var(--grey)}
+.meter.big{grid-column:span 2}
+.meter.big .vl{font-size:34px}
+@media(max-width:520px){.meter.big{grid-column:span 1}}
+
+.formula{background:var(--lgrey);border-radius:8px;padding:11px 13px;
+  font-family:Consolas,"Courier New",monospace;font-size:15px;
+  line-height:1.7;color:#1b1b1b}
+.formula div{margin:0}
+.formula div+div{margin-top:4px}
+.formula b{color:var(--navy)}
+
+.note{border-left:5px solid var(--rule);background:var(--lgrey);
+  border-radius:0 8px 8px 0;padding:11px 14px;font-size:15px;margin:14px 0 0}
+.note.warn{border-left-color:var(--orange);background:var(--lorange)}
+.note .kz{font-weight:700;color:var(--navy);letter-spacing:.04em;
+  text-transform:uppercase;font-size:12px;display:block;margin-bottom:3px}
+
+/* Kai-Vergleich */
+.cmp{margin-top:10px}
+.cmp .row{margin-bottom:11px}
+.cmp .row .cap{display:flex;justify-content:space-between;font-size:14.5px;
+  margin-bottom:3px}
+.cmp .row .cap .who{font-weight:700}
+.cmp .row .cap .num{font-variant-numeric:tabular-nums}
+.cmp .track{height:16px;background:var(--lgrey);border-radius:4px;overflow:hidden;
+  border:1px solid var(--rule)}
+.cmp .track i{display:block;height:100%;transition:.2s}
+.cmp .track i.right{background:var(--blue)}
+.cmp .track i.wrong{background:repeating-linear-gradient(45deg,
+  var(--orange),var(--orange) 5px,#C98B3F 5px,#C98B3F 10px)}
+
+/* Aufträge */
+ol.jobs{margin:0;padding-left:22px}
+ol.jobs li{margin-bottom:10px}
+ol.jobs li b{color:var(--navy)}
+
+/* Trainer */
+.levels{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.levels button{padding:7px 15px;border:1.5px solid var(--rule);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grey)}
+.levels button.on{background:var(--lblue);border-color:var(--blue);
+  color:var(--blue);font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;color:var(--grey);margin-bottom:10px}
+.meta .streak{color:var(--orange);font-weight:700}
+.task{font-size:17.5px;color:#1b1b1b;margin:6px 0 14px;line-height:1.5}
+.task .q{display:block;font-weight:700;color:var(--navy);font-size:19px;
+  margin-top:9px}
+.answer{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1 1 190px;padding:11px 13px;font:inherit;font-size:19px;
+  border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+input[type=text]:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(46,111,168,.16)}
+button.go{padding:11px 22px;font:inherit;font-size:17px;font-weight:700;
+  cursor:pointer;background:var(--navy);color:#fff;border:none;border-radius:8px}
+button.go:hover{background:#153c68}
+button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.ghost:hover{background:var(--lblue)}
+.fb{margin-top:15px;padding:12px 15px;border-radius:8px;font-size:16px;display:none}
+.fb.ok{display:block;background:var(--lgreen);border-left:5px solid var(--green)}
+.fb.no{display:block;background:var(--lred);border-left:5px solid var(--red)}
+.fb .hd{font-weight:700;display:block;margin-bottom:4px}
+.fb.ok .hd{color:var(--green)}
+.fb.no .hd{color:var(--red)}
+.fb .why{display:block;color:#1b1b1b;font-size:15px;margin-top:5px}
+.fb .ref{display:block;color:var(--grey);font-size:14px;margin-top:7px}
+.fb .weg{display:block;font-family:Consolas,"Courier New",monospace;
+  font-size:14.5px;background:rgba(255,255,255,.7);border-radius:6px;
+  padding:8px 10px;margin-top:8px;overflow-x:auto}
+
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;
+  color:var(--grey)}
+footer hr{border:none;border-top:1.5px solid var(--rule);margin:0 0 12px}
+</style>
+</head>
+<body>
+
+<header><div class="inner">
+  <div class="eyebrow">Heinrich-Meidinger-Schule Karlsruhe · Handlungseinheit 3</div>
+  <h1>Wirkungsgrad-Kette</h1>
+  <p>Technische Physik · Fachschule für Technik · Skript Kapitel 2 „Leistung und Wirkungsgrad“</p>
+</div></header>
+
+<div class="wrap">
+
+<nav>
+  <button id="navSim" class="on"><b>Teil 1</b>Simulation: Wo bleibt die Leistung?</button>
+  <button id="navTrain"><b>Teil 2</b>Rechentrainer: Kette und Umkehrung</button>
+</nav>
+
+<!-- ══════════════════ SIMULATION ══════════════════ -->
+<section id="secSim" class="on">
+
+  <h2>Ziehen Sie an den Wirkungsgraden – und sehen Sie zu, wo die Leistung bleibt.</h2>
+  <p class="lead">Jede Stufe einer Anlage hat ihren eigenen Wirkungsgrad. Das
+  Band zeigt die Leistung; was abzweigt, wird zu Verlustwärme.</p>
+
+  <h3>Beobachtungsaufträge – zuerst lesen, dann schieben</h3>
+  <div class="card">
+    <p class="lead" style="margin-top:0">Arbeiten Sie die fünf Aufträge der Reihe nach ab. Ihre Antworten schreiben Sie in Aufgabe 8 des Skripts (Kapitel 2). Die Regler stehen darunter.</p>
+    <ol class="jobs">
+      <li><b>Aufgabe 3 einstellen.</b> Notieren Sie η<sub>ges</sub> und
+        P<sub>ab</sub>. Vergleichen Sie mit Ihrem Rechenweg im Skript.</li>
+      <li><b>Nur Stufe 2 verbessern.</b> Weiter mit Aufgabe 3:
+        ziehen Sie die Pumpe von 78 % auf
+        88 %. Um wie viel Watt steigt P<sub>ab</sub>? Ziehen Sie danach
+        stattdessen den Motor von 91 % auf 100 %. Welche der beiden
+        Verbesserungen bringt mehr – und warum?</li>
+      <li><b>Dritte Stufe zuschalten.</b> Setzen Sie Stufe 3 auf 90 %.
+        η<sub>ges</sub> sinkt, obwohl 90 % ein guter Wert ist. Erklären Sie
+        das in einem Satz.</li>
+      <li><b>Kais Rechenweg einblenden.</b> Bei welchen Reglerstellungen ist
+        Kais Fehler am größten, bei welchen am kleinsten? Begründen Sie:
+        „Der Mittelwert liegt immer über dem Produkt, weil …“</li>
+      <li><b>Alte Umwälzpumpe wählen.</b> Wie viel Prozent der zugeführten
+        Leistung kommen als Nutzleistung an? Was passiert mit dem Rest?</li>
+    </ol>
+  </div>
+
+
+  <div class="card accent">
+    <h3 style="margin-top:0">Anlage wählen</h3>
+    <div class="scen">
+      <button id="sc1" class="on"><b>Skript · Aufgabe 3</b>Motor und Pumpe, 4,0 kW</button>
+      <button id="sc2"><b>Skript · Aufgabe 6 c</b>Dreistufige Kette, 2,4 kW</button>
+      <button id="sc3"><b>Sanitär</b>Druckerhöhung Trinkwasser</button>
+      <button id="sc4"><b>Heizung</b>Alte Umwälzpumpe</button>
+    </div>
+    <p class="scen-note" id="scenNote"></p>
+
+    <div class="sl" id="slP">
+      <div class="top"><span class="nm">Zugeführte Leistung P<sub>zu</sub>
+        <span>· elektrisch, vom Netz</span></span>
+        <span class="vl" id="vP">4.000 W</span></div>
+      <input type="range" id="rP" min="20" max="6000" step="10" value="4000">
+    </div>
+    <div class="sl" id="s1">
+      <div class="top"><span class="nm">Stufe 1 · <span id="n1">Elektromotor</span></span>
+        <span class="vl" id="v1">91 %</span></div>
+      <input type="range" id="r1" min="10" max="100" step="1" value="91">
+    </div>
+    <div class="sl" id="s2">
+      <div class="top"><span class="nm">Stufe 2 · <span id="n2">Pumpe (hydraulisch)</span></span>
+        <span class="vl" id="v2">78 %</span></div>
+      <input type="range" id="r2" min="10" max="100" step="1" value="78">
+    </div>
+    <div class="sl off" id="s3">
+      <div class="top"><span class="nm">Stufe 3 · <span id="n3">Kupplung / Getriebe</span></span>
+        <span class="vl" id="v3">90 %</span></div>
+      <input type="range" id="r3" min="10" max="100" step="1" value="90" disabled>
+    </div>
+    <label class="chk"><input type="checkbox" id="use3">
+      Dritte Stufe mitrechnen</label>
+  </div>
+
+  <div class="canvas-box"><canvas id="flow"></canvas></div>
+
+  <div class="meters">
+    <div class="meter big">
+      <div class="lb">Gesamtwirkungsgrad</div>
+      <div class="vl" id="mEta">70,98 %</div>
+      <div class="su" id="mEtaSub">von 4.000 W kommen 2.839 W an</div>
+    </div>
+    <div class="meter">
+      <div class="lb">Abgegebene Leistung</div>
+      <div class="vl" id="mPab">2.839</div>
+      <div class="su">P_ab in W</div>
+    </div>
+    <div class="meter">
+      <div class="lb">Verlustleistung</div>
+      <div class="vl" id="mPv">1.161</div>
+      <div class="su">P_V in W, wird zu Wärme</div>
+    </div>
+  </div>
+
+  <div class="formula" id="fmlEta"></div>
+  <div class="formula" id="fmlP" style="margin-top:8px"></div>
+
+  <div class="note" id="ampel">
+    <span class="kz" id="ampelKz">Hinweis</span>
+    <span id="ampelTxt"></span>
+  </div>
+
+  <h3>Was die Anlage im Jahr verliert</h3>
+  <div class="card">
+    <div class="sl" style="margin-bottom:8px">
+      <div class="top"><span class="nm">Betriebsstunden im Jahr
+        <span>· Annahme, kein Herstellerwert</span></span>
+        <span class="vl" id="vH">4.000 h</span></div>
+      <input type="range" id="rH" min="200" max="8760" step="100" value="4000">
+    </div>
+    <div class="meters" style="margin-bottom:0">
+      <div class="meter">
+        <div class="lb">Verlustenergie</div>
+        <div class="vl" id="mWv">4.644</div>
+        <div class="su">kWh im Jahr</div>
+      </div>
+      <div class="meter">
+        <div class="lb">Nutzenergie</div>
+        <div class="vl" id="mWn">11.357</div>
+        <div class="su">kWh im Jahr</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Kai Ahnung rechnet mit</h3>
+  <div class="card">
+    <p style="margin:0 0 10px">Kai sagt: „Zwei Wirkungsgrade – da nehme ich
+    einfach den Mittelwert, das kommt ungefähr hin.“ Der Schalter zeigt, wie
+    weit er danebenliegt.</p>
+    <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="useKai">
+      Kais Rechenweg einblenden</label>
+    <div class="cmp" id="cmpBox" style="display:none">
+      <div class="row">
+        <div class="cap"><span class="who">Richtig · Produkt der Stufen</span>
+          <span class="num" id="cmpRightNum"></span></div>
+        <div class="track"><i class="right" id="cmpRightBar"></i></div>
+      </div>
+      <div class="row">
+        <div class="cap"><span class="who">Kai · Mittelwert der Stufen</span>
+          <span class="num" id="cmpWrongNum"></span></div>
+        <div class="track"><i class="wrong" id="cmpWrongBar"></i></div>
+      </div>
+      <div class="note warn" style="margin-top:12px">
+        <span class="kz">Achtung</span>
+        <span id="kaiTxt"></span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════ TRAINER ══════════════════ -->
+<section id="secTrain">
+
+  <h2>Rechentrainer</h2>
+  <p class="lead">Jede Runde ist neu erzeugt. Antwort mit Komma als
+  Dezimaltrennzeichen, die Einheit steht in der Aufgabe.</p>
+
+  <div class="levels">
+    <button id="lvA" class="on">Grundstufe</button>
+    <button id="lvB">Praxisstufe SHK</button>
+  </div>
+
+  <div class="card accent">
+    <div class="meta">
+      <span>Runde <b id="tRound">1</b> · richtig: <b id="tRight">0</b></span>
+      <span class="streak" id="tStreak"></span>
+    </div>
+    <div class="task" id="tTask"></div>
+    <div class="answer">
+      <input type="text" id="tIn" inputmode="decimal" placeholder="Ergebnis eingeben">
+      <button class="go" id="tGo">Prüfen</button>
+      <button class="go ghost" id="tNext">Nächste</button>
+    </div>
+    <div class="fb" id="tFb"></div>
+  </div>
+
+</section>
+
+</div>
+
+<footer>
+  <hr>
+  Heinrich-Meidinger-Schule Karlsruhe · Technische Physik, Handlungseinheit 3,
+  Kapitel 2 · Unterrichtsmaterial M. Montenegro, Stand 02.09.2026.<br>
+  Läuft ohne Internet. Kein Login, keine Anmeldung, es wird nichts gespeichert
+  und nichts übertragen.
+</footer>
+
+<script>
+/* ═══════════════ Zahlenformat deutsch ═══════════════ */
+function nf(x,d){
+  d = (d===undefined) ? 0 : d;
+  var s = Math.abs(x).toFixed(d);
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (x<0?'-':'') + p.join(',');
+}
+/* Wirkungsgrade werden mit genau so vielen Stellen gezeigt, wie das Produkt
+   tatsaechlich hat - sonst passt der angezeigte Rechenweg nicht zum Ergebnis. */
+function nfExakt(x, stufen){
+  var s = nf(x, 2*stufen);
+  if(s.indexOf(',')>=0) s = s.replace(/0+$/,'').replace(/,$/,'');
+  return s;
+}
+function parseDe(s){
+  if(typeof s !== 'string') return NaN;
+  s = s.trim().replace(/\s/g,'').replace(/\./g,'').replace(',', '.');
+  if(s === '') return NaN;
+  return Number(s);
+}
+
+/* ═══════════════ Navigation ═══════════════ */
+var navSim=document.getElementById('navSim'), navTrain=document.getElementById('navTrain');
+var secSim=document.getElementById('secSim'), secTrain=document.getElementById('secTrain');
+navSim.onclick=function(){navSim.classList.add('on');navTrain.classList.remove('on');
+  secSim.classList.add('on');secTrain.classList.remove('on');resize();};
+navTrain.onclick=function(){navTrain.classList.add('on');navSim.classList.remove('on');
+  secTrain.classList.add('on');secSim.classList.remove('on');};
+
+/* ═══════════════ Simulation ═══════════════ */
+var rP=document.getElementById('rP'), r1=document.getElementById('r1'),
+    r2=document.getElementById('r2'), r3=document.getElementById('r3'),
+    rH=document.getElementById('rH'), use3=document.getElementById('use3'),
+    useKai=document.getElementById('useKai');
+
+var SZENARIEN = {
+  sc1:{P:4000, e:[91,78], n:['Elektromotor','Pumpe (hydraulisch)'], drei:false,
+       txt:'Samir Renz, Aufgabe 3 aus dem Skript: Der Motor nimmt 4,0 kW auf '
+          +'(η₁ = 91 %), die nachgeschaltete Pumpe hat η₂ = 78 %. '
+          +'Die Werte stammen aus dem Skript und sind dort nachgerechnet.'},
+  sc2:{P:2400, e:[94,85,90], n:['Elektromotor','Kupplung','Pumpe'], drei:true,
+       txt:'Aufgabe 6 c aus dem Skript: dreistufige Kette mit η₁ = 94 %, '
+          +'η₂ = 85 %, η₃ = 90 % bei P_zu = 2,4 kW. Im Skript stehen nur die '
+          +'drei Wirkungsgrade; die Stufennamen sind hier zur Anschauung '
+          +'ergänzt.'},
+  sc3:{P:1500, e:[88,96,72], n:['Elektromotor','Riementrieb','Kreiselpumpe'], drei:true,
+       txt:'Amira Falk legt eine Druckerhöhungsanlage für die Trinkwasser'
+          +'installation aus. Frei gewählte Übungswerte, keine Herstellerangabe – '
+          +'die reale Anlage wird nach Datenblatt gerechnet.'},
+  sc4:{P:90, e:[55,40], n:['Nassläufermotor','Pumpenrad'], drei:false,
+       txt:'Frau Novak hat eine alte, ungeregelte Umwälzpumpe im Keller. '
+          +'Frei gewählte Übungswerte in der Größenordnung kleiner Nassläufer'
+          +'pumpen, keine Herstellerangabe.'}
+};
+var aktivesSzenario='sc1';
+
+function setSzenario(id){
+  var s=SZENARIEN[id];
+  aktivesSzenario=id;
+  rP.value=s.P; r1.value=s.e[0]; r2.value=s.e[1];
+  use3.checked=s.drei;
+  if(s.drei) r3.value=s.e[2];
+  document.getElementById('n1').textContent=s.n[0];
+  document.getElementById('n2').textContent=s.n[1];
+  document.getElementById('n3').textContent=s.drei?s.n[2]:'Kupplung / Getriebe';
+  document.getElementById('scenNote').textContent=s.txt;
+  ['sc1','sc2','sc3','sc4'].forEach(function(k){
+    document.getElementById(k).classList.toggle('on', k===id);
+  });
+  update();
+}
+['sc1','sc2','sc3','sc4'].forEach(function(k){
+  document.getElementById(k).onclick=function(){setSzenario(k);};
+});
+
+/* Rechenkern – eine einzige Stelle, die rechnet */
+function berechne(Pzu, etas){
+  var P=[Pzu], verluste=[], prod=1;
+  for(var i=0;i<etas.length;i++){
+    prod *= etas[i];
+    var vor=P[P.length-1];
+    var nach=vor*etas[i];
+    verluste.push(vor-nach);
+    P.push(nach);
+  }
+  return {P:P, verluste:verluste, etaGes:prod, Pab:P[P.length-1],
+          Pv:Pzu-P[P.length-1]};
+}
+
+function aktuelleEtas(){
+  var e=[Number(r1.value)/100, Number(r2.value)/100];
+  if(use3.checked) e.push(Number(r3.value)/100);
+  return e;
+}
+function aktuelleNamen(){
+  var n=[document.getElementById('n1').textContent,
+         document.getElementById('n2').textContent];
+  if(use3.checked) n.push(document.getElementById('n3').textContent);
+  return n;
+}
+
+function update(){
+  r3.disabled = !use3.checked;
+  document.getElementById('s3').classList.toggle('off', !use3.checked);
+
+  var Pzu=Number(rP.value), etas=aktuelleEtas(), namen=aktuelleNamen();
+  var res=berechne(Pzu, etas);
+
+  document.getElementById('vP').textContent = nf(Pzu)+' W';
+  document.getElementById('v1').textContent = r1.value+' %';
+  document.getElementById('v2').textContent = r2.value+' %';
+  document.getElementById('v3').textContent = r3.value+' %';
+  document.getElementById('vH').textContent = nf(Number(rH.value))+' h';
+
+  document.getElementById('mEta').textContent = nf(res.etaGes*100,2)+' %';
+  document.getElementById('mEtaSub').textContent =
+    'von '+nf(Pzu)+' W kommen '+nf(res.Pab)+' W an';
+  document.getElementById('mPab').textContent = nf(res.Pab);
+  document.getElementById('mPv').textContent  = nf(res.Pv);
+
+  var h=Number(rH.value);
+  document.getElementById('mWv').textContent = nf(res.Pv*h/1000);
+  document.getElementById('mWn').textContent = nf(res.Pab*h/1000);
+
+  /* Rechenweg mit eingesetzten Werten */
+  var t1='η_ges = ';
+  for(var i=0;i<etas.length;i++){
+    t1 += nf(etas[i],2) + (i<etas.length-1 ? ' · ' : '');
+  }
+  t1 += '  =  '+nfExakt(res.etaGes,etas.length)+'  =  '+nf(res.etaGes*100,2)+' %';
+  document.getElementById('fmlEta').innerHTML = '<div><b>'+t1+'</b></div>';
+  document.getElementById('fmlP').innerHTML =
+    '<div>P_ab = P_zu · η_ges = '+nf(Pzu)+' W · '+nfExakt(res.etaGes,etas.length)+
+    ' = <b>'+nf(res.Pab,1)+' W</b></div>'+
+    '<div>P_V&nbsp; = P_zu − P_ab&nbsp; = '+nf(Pzu)+' W − '+nf(res.Pab,1)+
+    ' W = <b>'+nf(res.Pv,1)+' W</b></div>';
+
+  /* Ampel – nur physikalische Aussagen, kein Normwert */
+  var a=document.getElementById('ampel'), kz=document.getElementById('ampelKz'),
+      tx=document.getElementById('ampelTxt');
+  var anteil=res.Pv/Pzu*100;
+  if(res.etaGes < 0.5){
+    a.className='note warn'; kz.textContent='Achtung';
+    tx.textContent='Mehr als die Hälfte der zugeführten Leistung wird zu '
+      +'Verlustwärme: '+nf(res.Pv)+' W von '+nf(Pzu)+' W ('+nf(anteil,1)+' %). '
+      +'Die Nutzleistung ist kleiner als der Verlust.';
+  } else {
+    a.className='note'; kz.textContent='Ablesen';
+    tx.textContent='Von '+nf(Pzu)+' W zugeführter Leistung werden '
+      +nf(res.Pv)+' W ('+nf(anteil,1)+' %) zu Verlustwärme. '
+      +'η_ges ist nie größer als der kleinste Einzelwirkungsgrad ('
+      +nf(Math.min.apply(null,etas)*100,0)+' %).';
+  }
+
+  /* Kai-Vergleich */
+  document.getElementById('cmpBox').style.display = useKai.checked?'block':'none';
+  if(useKai.checked){
+    var mittel=0;
+    for(var j=0;j<etas.length;j++) mittel+=etas[j];
+    mittel/=etas.length;
+    var PabKai=Pzu*mittel, diff=PabKai-res.Pab;
+    document.getElementById('cmpRightNum').textContent =
+      nf(res.etaGes*100,2)+' %  →  '+nf(res.Pab)+' W';
+    document.getElementById('cmpWrongNum').textContent =
+      nf(mittel*100,2)+' %  →  '+nf(PabKai)+' W';
+    document.getElementById('cmpRightBar').style.width=(res.etaGes*100)+'%';
+    document.getElementById('cmpWrongBar').style.width=(mittel*100)+'%';
+    document.getElementById('kaiTxt').textContent =
+      'Kai rechnet die Anlage um '+nf(diff)+' W zu gut. Der Mittelwert liegt '
+      +'immer über dem Produkt, denn jede weitere Stufe multipliziert mit einer '
+      +'Zahl kleiner als 1 – sie kann das Ergebnis nur verkleinern. Deshalb ist '
+      +'η_ges auch nie größer als der schlechteste Einzelwirkungsgrad.';
+  }
+
+  zeichne(Pzu, res, namen);
+}
+
+/* ═══════════════ Energieflussbild ═══════════════ */
+var cv=document.getElementById('flow'), cx=cv.getContext('2d');
+function resize(){
+  var r=cv.getBoundingClientRect();
+  var dpr=window.devicePixelRatio||1;
+  cv.width=Math.max(300,Math.round(r.width*dpr));
+  cv.height=Math.round(262*dpr);
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  update();
+}
+window.addEventListener('resize',resize);
+
+function zeichne(Pzu,res,namen){
+  var W=cv.width/(window.devicePixelRatio||1);
+  var H=262;
+  cx.clearRect(0,0,W,H);
+  cx.font='13px Calibri, Carlito, Segoe UI, sans-serif';
+  cx.textBaseline='alphabetic';
+
+  var schmal = W<520;
+  var padL=8, yTop=44, hMax=120;
+  var xL=padL;
+  var labelBreite = schmal ? 74 : 96;
+  var xEnd=W-padL-labelBreite;
+  var n=res.verluste.length;
+  var stufenBreite=Math.min(150,(xEnd-xL-34)/n);
+  var xs=[xL+34];
+  for(var i=0;i<n;i++) xs.push(xs[0]+stufenBreite*(i+1));
+
+  var h=[];
+  for(i=0;i<res.P.length;i++) h.push(hMax*res.P[i]/Pzu);
+
+  /* Verlustkeile, gestapelt. Abwechselnde Fuellung, damit zwei benachbarte
+     Stufen nicht als ein Block gelesen werden. */
+  var lossFills=['#FAEEDA','#EFD6AE'], lossLine='#B06A17';
+  for(i=0;i<n;i++){
+    cx.beginPath();
+    cx.moveTo(xs[i], yTop+h[i]);
+    cx.lineTo(xs[i+1], yTop+h[i+1]);
+    cx.lineTo(xEnd, yTop+h[i+1]);
+    cx.lineTo(xEnd, yTop+h[i]);
+    cx.closePath();
+    cx.fillStyle=lossFills[i%2]; cx.fill();
+    cx.strokeStyle=lossLine; cx.lineWidth=1; cx.stroke();
+  }
+
+  /* Hauptband */
+  cx.beginPath();
+  cx.moveTo(xL, yTop);
+  cx.lineTo(xEnd, yTop);
+  cx.lineTo(xEnd, yTop+h[n]);
+  for(i=n;i>=1;i--){ cx.lineTo(xs[i], yTop+h[i]); cx.lineTo(xs[i-1], yTop+h[i-1]); }
+  cx.lineTo(xL, yTop+h[0]);
+  cx.closePath();
+  cx.fillStyle='#2E6FA8'; cx.fill();
+  cx.strokeStyle='#0D2B4E'; cx.lineWidth=1.5; cx.stroke();
+
+  /* Stufen-Trennstriche und Beschriftung */
+  cx.textAlign='center';
+  for(i=0;i<n;i++){
+    var xm=(xs[i]+xs[i+1])/2;
+    cx.save();
+    cx.strokeStyle='#0D2B4E'; cx.setLineDash([3,3]); cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(xs[i],yTop-24); cx.lineTo(xs[i],yTop+hMax+6); cx.stroke();
+    cx.beginPath(); cx.moveTo(xs[i+1],yTop-24); cx.lineTo(xs[i+1],yTop+hMax+6); cx.stroke();
+    cx.restore();
+    cx.fillStyle='#0D2B4E'; cx.font='bold 13px Calibri, Carlito, sans-serif';
+    var nm=namen[i];
+    if(cx.measureText(nm).width > stufenBreite-6) nm='Stufe '+(i+1);
+    cx.fillText(nm, xm, yTop-26);
+    cx.font='13px Calibri, Carlito, sans-serif'; cx.fillStyle='#5F5E5A';
+    cx.fillText('η'+(i+1)+' = '+nf(res.P[i+1]/res.P[i]*100,0)+' %', xm, yTop-11);
+  }
+
+  /* Eingang */
+  cx.textAlign='left'; cx.fillStyle='#0D2B4E';
+  cx.font='bold 13px Calibri, Carlito, sans-serif';
+  cx.fillText('P_zu', xL, yTop-11);
+  cx.font='13px Calibri, Carlito, sans-serif';
+  cx.fillText(nf(Pzu)+' W', xL, yTop+hMax+22);
+
+  /* Rechte Beschriftung: P_ab und jeder Stufenverlust einzeln.
+     Zielhoehen werden auseinandergeschoben, damit duenne Baender lesbar
+     bleiben; eine Anschlusslinie zeigt, wohin die Beschriftung gehoert. */
+  var marken=[{y:yTop+h[n]/2, txt:'P_ab '+nf(res.Pab)+' W', farbe:'#0D2B4E', fett:true}];
+  for(i=n-1;i>=0;i--){
+    marken.push({y:yTop+(h[i]+h[i+1])/2,
+                 txt:'V'+(i+1)+'  '+nf(res.verluste[i])+' W',
+                 farbe:'#8A5312', fett:false});
+  }
+  var minAbstand=16;
+  for(i=1;i<marken.length;i++){
+    if(marken[i].y < marken[i-1].y+minAbstand) marken[i].y = marken[i-1].y+minAbstand;
+  }
+  var ueberstand = marken[marken.length-1].y - (yTop+hMax+4);
+  if(ueberstand>0) for(i=0;i<marken.length;i++) marken[i].y -= ueberstand;
+
+  cx.textAlign='left';
+  for(i=0;i<marken.length;i++){
+    var m=marken[i];
+    var zielY = (i===0) ? yTop+h[n]/2 : yTop+(h[n-i]+h[n-i+1])/2;
+    cx.strokeStyle='#B4B2A9'; cx.lineWidth=1; cx.setLineDash([]);
+    cx.beginPath(); cx.moveTo(xEnd, zielY); cx.lineTo(xEnd+5, m.y-4); cx.stroke();
+    cx.fillStyle=m.farbe;
+    cx.font=(m.fett?'bold ':'')+'13px Calibri, Carlito, sans-serif';
+    cx.fillText(m.txt, xEnd+7, m.y);
+  }
+
+  /* Legende unten */
+  var yL=yTop+hMax+46;
+  cx.fillStyle='#2E6FA8'; cx.fillRect(xL,yL-10,16,11);
+  cx.strokeStyle='#0D2B4E'; cx.lineWidth=1; cx.strokeRect(xL,yL-10,16,11);
+  cx.fillStyle='#1b1b1b'; cx.textAlign='left';
+  cx.fillText('weitergegebene Leistung', xL+22, yL);
+  var x2=xL+ (schmal ? 0 : 200);
+  var y2=schmal ? yL+20 : yL;
+  cx.fillStyle=lossFills[0]; cx.fillRect(x2,y2-10,16,11);
+  cx.strokeStyle=lossLine; cx.strokeRect(x2,y2-10,16,11);
+  cx.fillStyle=lossFills[1]; cx.fillRect(x2+17,y2-10,16,11);
+  cx.strokeStyle=lossLine; cx.strokeRect(x2+17,y2-10,16,11);
+  cx.fillStyle='#1b1b1b';
+  cx.fillText('V1, V2 … Verlust je Stufe, wird zu Wärme', x2+39, y2);
+}
+
+[rP,r1,r2,r3,rH].forEach(function(el){ el.addEventListener('input',update); });
+use3.addEventListener('change',update);
+useKai.addEventListener('change',update);
+
+/* ═══════════════ Rechentrainer ═══════════════ */
+var lvl='A', runde=0, richtig=0, serie=0, aufgabe=null;
+document.getElementById('lvA').onclick=function(){setLvl('A');};
+document.getElementById('lvB').onclick=function(){setLvl('B');};
+function setLvl(l){
+  lvl=l;
+  document.getElementById('lvA').classList.toggle('on',l==='A');
+  document.getElementById('lvB').classList.toggle('on',l==='B');
+  runde=0; richtig=0; serie=0; neueAufgabe();
+}
+function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function neueAufgabe(){
+  runde++;
+  document.getElementById('tRound').textContent=runde;
+  document.getElementById('tRight').textContent=richtig;
+  document.getElementById('tStreak').textContent = serie>=3 ? ('Serie: '+serie) : '';
+  document.getElementById('tFb').className='fb';
+  document.getElementById('tIn').value='';
+  aufgabe = (lvl==='A') ? aufgabeA() : aufgabeB();
+  document.getElementById('tTask').innerHTML=aufgabe.text;
+  document.getElementById('tIn').focus();
+}
+
+function aufgabeA(){
+  var typ=ri(1,3);
+  var e1=ri(78,97), e2=ri(60,92);
+  var Pzu=ri(4,60)*100;
+  var eta=e1/100*e2/100;
+  if(typ===1){
+    return {
+      text:'Ein Elektromotor mit η₁ = <b>'+e1+' %</b> treibt eine Pumpe mit '
+        +'η₂ = <b>'+e2+' %</b> an.'
+        +'<span class="q">Berechnen Sie den Gesamtwirkungsgrad η_ges in %.</span>',
+      soll:eta*100, tol:0.15, einheit:'%',
+      weg:'η_ges = η₁ · η₂ = '+nf(e1/100,2)+' · '+nf(e2/100,2)+' = '
+        +nfExakt(eta,2)+' = '+nf(eta*100,2)+' %',
+      why:'Wirkungsgrade einer Kette werden multipliziert, nicht addiert oder '
+        +'gemittelt.',
+      ref:'Skript Kapitel 2, Abschnitt „Wirkungsgradkette“, Aufgabe 3.'};
+  }
+  if(typ===2){
+    return {
+      text:'Eine Anlage nimmt P_zu = <b>'+nf(Pzu)+' W</b> auf. Der Motor hat '
+        +'η₁ = <b>'+e1+' %</b>, die Pumpe η₂ = <b>'+e2+' %</b>.'
+        +'<span class="q">Berechnen Sie die abgegebene Leistung P_ab in W.</span>',
+      soll:Pzu*eta, tol:Math.max(1,Pzu*eta*0.005), einheit:'W',
+      weg:'P_ab = P_zu · η₁ · η₂ = '+nf(Pzu)+' W · '+nf(e1/100,2)+' · '
+        +nf(e2/100,2)+' = '+nf(Pzu*eta,1)+' W',
+      why:'Erst die Kette zu η_ges zusammenfassen, dann mit P_zu multiplizieren.',
+      ref:'Skript Kapitel 2, Merksatz η = P_ab / P_zu.'};
+  }
+  var Pab=ri(3,45)*100, eGes=ri(45,88);
+  return {
+    text:'Eine Pumpe soll P_ab = <b>'+nf(Pab)+' W</b> abgeben. Der '
+      +'Gesamtwirkungsgrad der Anlage beträgt η_ges = <b>'+eGes+' %</b>.'
+      +'<span class="q">Berechnen Sie die nötige Aufnahmeleistung P_zu in W.</span>',
+    soll:Pab/(eGes/100), tol:Math.max(1,Pab/(eGes/100)*0.005), einheit:'W',
+    weg:'P_zu = P_ab / η_ges = '+nf(Pab)+' W / '+nf(eGes/100,2)+' = '
+      +nf(Pab/(eGes/100),1)+' W',
+    why:'Umstellen von η = P_ab / P_zu. P_zu ist immer größer als P_ab – wäre '
+      +'es umgekehrt, läge η über 100 %.',
+    ref:'Skript Kapitel 2, Aufgabe 5 (hydraulische Pumpenleistung).'};
+}
+
+function aufgabeB(){
+  var typ=ri(1,3);
+  if(typ===1){
+    var e1=ri(85,96), e2=ri(88,98), e3=ri(55,85);
+    var eta=e1/100*e2/100*e3/100;
+    var Pzu=ri(8,50)*100;
+    return {
+      text:'Amira Falk prüft eine Druckerhöhungsanlage: Motor η₁ = <b>'+e1
+        +' %</b>, Kupplung η₂ = <b>'+e2+' %</b>, Kreiselpumpe η₃ = <b>'+e3
+        +' %</b>, Aufnahmeleistung P_zu = <b>'+nf(Pzu)+' W</b>.'
+        +'<span class="q">Berechnen Sie P_ab in W.</span>',
+      soll:Pzu*eta, tol:Math.max(1,Pzu*eta*0.005), einheit:'W',
+      weg:'η_ges = '+nf(e1/100,2)+' · '+nf(e2/100,2)+' · '+nf(e3/100,2)+' = '
+        +nfExakt(eta,3)+'\nP_ab = '+nf(Pzu)+' W · '+nfExakt(eta,3)+' = '
+        +nf(Pzu*eta,1)+' W',
+      why:'Auch bei drei Stufen gilt das Produkt. Jede zusätzliche Stufe senkt '
+        +'η_ges, selbst wenn ihr Einzelwirkungsgrad hoch ist.',
+      ref:'Skript Kapitel 2, Aufgabe 6 c.'};
+  }
+  if(typ===2){
+    var V=ri(4,20), Hh=ri(3,25), eG=ri(55,80);
+    var Pab=1000*9.81*(V/1000)*Hh;
+    return {
+      text:'Samir Renz legt eine Pumpe aus: Volumenstrom V̇ = <b>'+nf(V)
+        +' l/s</b>, Förderhöhe H = <b>'+nf(Hh)+' m</b>, Gesamtwirkungsgrad '
+        +'η = <b>'+eG+' %</b>. Rechnen Sie mit ρ = 1.000 kg/m³ und '
+        +'g = 9,81 m/s².'
+        +'<span class="q">Berechnen Sie die Aufnahmeleistung P_zu in W.</span>',
+      soll:Pab/(eG/100), tol:Math.max(1,Pab/(eG/100)*0.005), einheit:'W',
+      weg:'P_ab = ρ · g · V̇ · H = 1.000 · 9,81 · '+nf(V/1000,3)+' · '+nf(Hh)
+        +' = '+nf(Pab,2)+' W\nP_zu = P_ab / η = '+nf(Pab,2)+' W / '
+        +nf(eG/100,2)+' = '+nf(Pab/(eG/100),2)+' W',
+      why:'Erst die hydraulische Nutzleistung, dann durch den Wirkungsgrad '
+        +'teilen. V̇ muss dafür in m³/s stehen.',
+      ref:'Skript Kapitel 2, Aufgabe 5 und Aufgabe 6 d.'};
+  }
+  var f1=ri(80,95), f2=ri(60,88);
+  var etaR=f1/100*f2/100, mittel=(f1/100+f2/100)/2;
+  var P0=ri(5,40)*100;
+  return {
+    text:'Kai Ahnung rechnet eine Kette aus η₁ = <b>'+f1+' %</b> und '
+      +'η₂ = <b>'+f2+' %</b> mit dem Mittelwert und kommt auf '
+      +nf(mittel*100,1)+' %. Die Anlage nimmt P_zu = <b>'+nf(P0)+' W</b> auf.'
+      +'<span class="q">Um wie viele Watt rechnet Kai die abgegebene Leistung '
+      +'zu hoch? Antwort in W.</span>',
+    soll:P0*(mittel-etaR), tol:Math.max(1,P0*(mittel-etaR)*0.01), einheit:'W',
+    weg:'richtig: η_ges = '+nf(f1/100,2)+' · '+nf(f2/100,2)+' = '+nfExakt(etaR,2)
+      +' → P_ab = '+nf(P0*etaR,1)+' W\n'
+      +'Kai:      η = ('+nf(f1/100,2)+' + '+nf(f2/100,2)+') / 2 = '+nfExakt(mittel,2)
+      +' → P_ab = '+nf(P0*mittel,1)+' W\n'
+      +'Differenz = '+nf(P0*(mittel-etaR),1)+' W',
+    why:'Der Mittelwert liegt immer über dem Produkt, weil jede Stufe mit einer '
+      +'Zahl kleiner als 1 multipliziert. Kai rechnet die Anlage systematisch '
+      +'zu gut.',
+    ref:'Skript Kapitel 2, Abschnitt „Wirkungsgradkette“.'};
+}
+
+function pruefe(){
+  if(!aufgabe) return;
+  var v=parseDe(document.getElementById('tIn').value);
+  var fb=document.getElementById('tFb');
+  if(isNaN(v)){
+    fb.className='fb no';
+    fb.innerHTML='<span class="hd">Keine Zahl erkannt</span>'
+      +'<span class="why">Bitte nur den Zahlenwert eingeben, Komma als '
+      +'Dezimaltrennzeichen – zum Beispiel 70,98.</span>';
+    return;
+  }
+  var ok = Math.abs(v-aufgabe.soll) <= aufgabe.tol;
+  if(ok){ richtig++; serie++; } else { serie=0; }
+  document.getElementById('tRight').textContent=richtig;
+  document.getElementById('tStreak').textContent = serie>=3 ? ('Serie: '+serie) : '';
+  var dez = aufgabe.einheit==='%' ? 2 : 1;
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML =
+    '<span class="hd">'+(ok?'Richtig.':'Noch nicht.')+' Lösung: '
+      +nf(aufgabe.soll,dez)+' '+aufgabe.einheit+'</span>'
+    +'<span class="weg">'+aufgabe.weg.replace(/\n/g,'<br>')+'</span>'
+    +'<span class="why">'+aufgabe.why+'</span>'
+    +'<span class="ref">Nachlesen: '+aufgabe.ref+'</span>';
+}
+document.getElementById('tGo').onclick=pruefe;
+document.getElementById('tNext').onclick=neueAufgabe;
+document.getElementById('tIn').addEventListener('keydown',function(e){
+  if(e.key==='Enter') pruefe();
+});
+
+/* ═══════════════ Start ═══════════════ */
+setSzenario('sc1');
+neueAufgabe();
+setTimeout(resize,30);
+</script>
+</body>
+</html>

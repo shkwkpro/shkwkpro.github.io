@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kräfte zerlegen – Trainer · Technische Physik · HMS Karlsruhe</title>
+<style>
+/* Farben nach hms-corporate-design: Navy, Linkblau, Grau, Linie, Fuellung.
+   Kein Rot, kein Gruen: richtig/falsch tragen Text und Rahmenstaerke. */
+:root{--navy:#0D2B4E;--blau:#1A5FA8;--grau:#5F5E5A;--linie:#B4B2A9;
+      --fuell:#E2E1DB;--hell:#F3F2EE;}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;font-size:17px;line-height:1.45;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 16px 18px}
+header .in{max-width:780px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:5px 0 3px;font-size:26px}
+header p{margin:0;font-size:15px;opacity:.85}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{font-size:21px;color:var(--navy);margin:0 0 6px}
+.lead{color:var(--grau);margin:0 0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{flex:1 1 160px;text-align:left;background:#fff;border:1.5px solid var(--linie);
+  border-radius:9px;padding:9px 12px;font:inherit;font-size:14.5px;color:var(--grau);cursor:pointer}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--blau);margin-bottom:2px}
+nav button.on{border:2.5px solid var(--navy);color:var(--navy);background:var(--hell)}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lvl button{background:#fff;border:1.5px solid var(--linie);border-radius:20px;
+  padding:6px 15px;font:inherit;font-size:15px;color:var(--grau);cursor:pointer}
+.lvl button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.card{border:1.5px solid var(--linie);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.bar{display:flex;justify-content:space-between;font-size:14px;color:var(--grau);
+  margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.fall{font-size:17.5px;color:var(--navy);margin:0 0 8px}
+.gegeben{font-size:15px;color:var(--grau);margin:0 0 6px}
+svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--fuell);
+  border-radius:8px;margin-bottom:10px}
+.schritt{border-top:1px solid var(--fuell);padding:10px 0 4px}
+.schritt.zu{opacity:.45;pointer-events:none}
+.frage{font-size:16.5px;margin-bottom:6px}
+.frage .nr{display:inline-block;min-width:22px;font-weight:700;color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 150px;font:inherit;font-size:18px;padding:8px 10px;
+  border:1.5px solid var(--linie);border-radius:8px;min-width:0}
+.row select{font:inherit;font-size:17px;padding:8px 8px;border:1.5px solid var(--linie);
+  border-radius:8px;background:#fff}
+.row input:focus,.row select:focus{outline:none;border-color:var(--blau)}
+button.go{background:var(--navy);color:#fff;border:none;border-radius:8px;
+  padding:9px 18px;font:inherit;font-size:16.5px;cursor:pointer}
+button.go.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.go:disabled{opacity:.4;cursor:default}
+.fb{margin-top:8px;border-radius:8px;padding:10px 12px;font-size:15.5px;display:none;
+  background:var(--hell)}
+.fb.on{display:block}
+.fb.ok{border-left:6px solid var(--navy)}
+.fb.no{border-left:6px dashed var(--grau)}
+.fb .kopf{font-weight:700;color:var(--navy)}
+.fb .weg{display:block;margin-top:4px;color:var(--blau)}
+.fb .ref{display:block;margin-top:5px;font-size:14px;color:var(--grau)}
+.weiter{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.hinweis{background:var(--hell);border-radius:9px;padding:12px 14px;font-size:14.5px;
+  color:var(--grau);margin-top:16px}
+.karte{border:2.5px solid var(--navy);border-radius:10px;padding:16px;margin-top:10px}
+.karte h3{margin:0 0 6px;color:var(--navy)}
+.karte table{width:100%;border-collapse:collapse;font-size:14.5px}
+.karte td{border-top:1px solid var(--linie);padding:4px 4px;vertical-align:top}
+.punkte{font-size:30px;font-weight:700;color:var(--navy)}
+footer{max-width:780px;margin:0 auto;padding:14px 16px 40px;font-size:13px;
+  color:var(--grau);border-top:1.5px solid var(--linie)}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="eyebrow">Heinrich-Meidinger-Schule Karlsruhe · Handlungseinheit 3</div>
+  <h1>Kräfte zerlegen – Trainer</h1>
+  <p>Technische Physik · Fachschule für Technik · Skript 03, Kapitel 3</p>
+</div></header>
+
+<div class="wrap">
+<nav id="nav">
+  <button data-t="rampe" class="on"><b>Teil 1 · Skript 3.3</b>Rampe: F_H und F_N</button>
+  <button data-t="res"><b>Teil 2 · Skript 3.4</b>Resultierende</button>
+  <button data-t="strang"><b>Teil 3 · Skript 3.5</b>Zwei Stränge</button>
+  <button data-t="nachweis"><b>Nachweis</b>5 Aufgaben mit Ergebniskarte</button>
+</nav>
+
+<h2 id="titel"></h2>
+<p class="lead" id="lead"></p>
+<div class="lvl">
+  <button data-l="1" class="on">Grundstufe ●●○</button>
+  <button data-l="2">Praxisstufe SHK ●●●</button>
+</div>
+
+<div class="card" id="karte">
+  <div class="bar"><span id="stand"></span><span id="serie"></span></div>
+  <p class="fall" id="fall"></p>
+  <div id="bild"></div>
+  <p class="gegeben" id="gegeben"></p>
+  <div id="schritte"></div>
+  <div class="weiter"><button class="go ghost" id="neu">Neue Aufgabe</button></div>
+</div>
+<div id="ergebnis"></div>
+
+<div class="hinweis">
+  <b>So arbeiten Sie:</b> Rechnen Sie auf Papier oder im Skript mit. Tragen Sie
+  Zahl <b>und</b> Einheit ein – die Einheit gehört zur Aufgabe. Komma als
+  Dezimalzeichen. Runden Sie Kräfte auf eine, Winkel auf eine oder zwei
+  Nachkommastellen. Taschenrechner auf <b>DEG</b>.
+  Gezählt wird, was im ersten Versuch stimmt. Nichts wird gespeichert oder
+  übertragen.
+</div>
+</div>
+<footer>Heinrich-Meidinger-Schule Karlsruhe · Unterrichtsmaterial M. Montenegro ·
+g = 9,81 m/s² · Skizzen ohne Maßstab</footer>
+
+<script id="gen">
+/* ===== Generator und Pruefung - rein, ohne DOM (Node-Test: pruefung.js) ===== */
+var G = 9.81;
+var RAD = Math.PI / 180;
+function sinD(w){ return Math.sin(w * RAD); }
+function cosD(w){ return Math.cos(w * RAD); }
+function tanD(w){ return Math.tan(w * RAD); }
+function zuf(a, b, s){ s = s || 1; var n = Math.round((b - a) / s);
+  return +(a + s * Math.floor(Math.random() * (n + 1))).toFixed(6); }
+function wahl(l){ return l[Math.floor(Math.random() * l.length)]; }
+function z(v, st){            /* deutsche Schreibweise, Tausenderpunkt ab 10 000 */
+  if (st === undefined) st = 1;
+  var s = Math.abs(v) >= 10000 ? v.toLocaleString("de-DE",{minimumFractionDigits:st,maximumFractionDigits:st})
+                                : v.toFixed(st).replace(".", ",");
+  return s;
+}
+/* Einheiten: Faktor auf die Basiseinheit der Groesse */
+var EINH = {kraft:{N:1, kN:1000, kg:null}, winkel:{"°":1, rad:null},
+            laenge:{m:1, cm:0.01}};
+function zahlLesen(t){
+  t = String(t).trim().replace(/\s/g, "");
+  if (!t) return NaN;
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "");
+  t = t.replace(",", ".");
+  if (!/^-?\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+/* Ein Schritt: {nr, frage, groesse, soll, st, weg, ref, fallen:[{wert,text}]}
+   Abgleich: Kraefte 1 % (min. 0,6 N), Winkel 0,3 Grad. */
+function pruefe(schritt, wertText, einheit){
+  var v = zahlLesen(wertText);
+  if (schritt.groesse === "ja/nein")
+    return {ok: wertText === schritt.soll, art: "wahl"};
+  if (isNaN(v)) return {ok:false, art:"leer"};
+  if (!einheit) return {ok:false, art:"keineEinheit"};
+  var tab = EINH[schritt.groesse];
+  if (tab[einheit] === null) return {ok:false, art:"falscheEinheit", einheit:einheit, v:v};
+  var basis = v * tab[einheit];
+  var tol = schritt.groesse === "winkel" ? 0.3 : Math.max(0.01 * Math.abs(schritt.soll), 0.6);
+  if (Math.abs(basis - schritt.soll) <= tol) return {ok:true, art:"ok"};
+  /* typische Fehler erkennen */
+  for (var i = 0; i < (schritt.fallen || []).length; i++){
+    var f = schritt.fallen[i];
+    var tf = schritt.groesse === "winkel" ? 0.3 : Math.max(0.01 * Math.abs(f.wert), 0.6);
+    if (Math.abs(basis - f.wert) <= tf) return {ok:false, art:"falle", text:f.text};
+  }
+  if (schritt.groesse === "kraft" && Math.abs(basis * 1000 - schritt.soll) <= Math.max(0.01*schritt.soll,0.6))
+    return {ok:false, art:"falle", text:"Der Zahlenwert passt zu kN, nicht zu N. Prüfen Sie die Einheit."};
+  if (schritt.groesse === "kraft" && Math.abs(basis / 1000 - schritt.soll) <= Math.max(0.01*schritt.soll,0.6))
+    return {ok:false, art:"falle", text:"Der Zahlenwert passt zu N, nicht zu kN. Prüfen Sie die Einheit."};
+  return {ok:false, art:"falsch"};
+}
+
+/* ---------- Teil 1: Rampe ---------- */
+var LASTEN_RAMPE = [
+  ["Speicher", 150, 250, 10, "kg"], ["Badewanne", 90, 140, 2, "kg"],
+  ["Kiste mit Pressfittings", 30, 80, 1, "kg"], ["Gasbrennwertgerät", 35, 60, 1, "kg"],
+  ["Pufferspeicher", 0.12, 0.30, 0.01, "t"]];
+function genRampe(stufe){
+  var l = wahl(stufe === 1 ? LASTEN_RAMPE.slice(0, 4) : LASTEN_RAMPE);
+  var m = zuf(l[1], l[2], l[3]);
+  var mkg = l[4] === "t" ? Math.round(m * 1000) : m;
+  var FG = mkg * G, a, sinA, lcm = null, hcm = null, schritte = [], nr = 1;
+  if (stufe === 1){
+    a = zuf(10, 35, 1); sinA = sinD(a);
+  } else {
+    lcm = zuf(300, 800, 50);
+    var ziel = zuf(0.15, 0.5, 0.01);
+    hcm = Math.round(lcm * ziel / 5) * 5;
+    sinA = hcm / lcm; a = Math.asin(sinA) / RAD;
+    schritte.push({nr:nr++, frage:"Ermitteln Sie den Neigungswinkel α der Rampe.",
+      groesse:"winkel", soll:a, st:2,
+      weg:"sin α = h / l = " + z(hcm/100,2) + " m / " + z(lcm/100,2) + " m = " + z(sinA,4) +
+          "  →  α = " + z(a,2) + "°",
+      ref:"Skript 3.2, Aufgabe 4", fallen:[
+        {wert:Math.atan(hcm/lcm)/RAD, text:"Sie haben tan gerechnet. Die Rampenlänge auf der Schräge ist die Hypotenuse – also sin."},
+        {wert:Math.acos(sinA)/RAD, text:"Das ist der Winkel zwischen Rampe und Senkrechter. Gesucht ist der Winkel zur Waagerechten."},
+        {wert:Math.asin(sinA), text:"Das Ergebnis ist im Bogenmaß. Stellen Sie den Taschenrechner auf DEG."}]});
+  }
+  var FH = FG * sinA, FN = FG * Math.sqrt(1 - sinA * sinA);
+  var mText = l[4] === "t" ? z(m, 2) + " t" : z(m, 0) + " kg";
+  schritte.push({nr:nr++, frage:"Berechnen Sie die Gewichtskraft F_G.", groesse:"kraft",
+    soll:FG, st:1, weg:"F_G = m · g = " + z(mkg,0) + " kg · 9,81 m/s² = " + z(FG,1) + " N",
+    ref:"Skript 02, Kapitel 1.1", fallen:[
+      {wert:mkg, text:"Sie haben die Masse eingetragen. Die Gewichtskraft ist m · g."},
+      {wert:m * G, text:"Die Masse ist in t angegeben. Erst in kg umrechnen."}]});
+  var aText = z(a, stufe === 1 ? 0 : 2) + "°";
+  schritte.push({nr:nr++, frage:"Berechnen Sie die Hangabtriebskraft F_H.", groesse:"kraft",
+    soll:FH, st:1, weg:"F_H = F_G · sin α = " + z(FG,1) + " N · sin " + aText + " = " + z(FH,1) + " N",
+    ref:"Skript 3.3, Merksatz", fallen:[
+      {wert:FN, text:"Das ist F_N. F_H liegt im Krafteck gegenüber von α – also sin."},
+      {wert:FG * Math.sin(a), text:"Der Taschenrechner steht auf RAD. Stellen Sie auf DEG."},
+      {wert:FG / 2, text:"Die Hälfte von F_G ist hier kein Gesetz. An der Rampe entscheidet der Winkel."}]});
+  if (stufe === 1){
+    schritte.push({nr:nr++, frage:"Berechnen Sie die Normalkraft F_N.", groesse:"kraft",
+      soll:FN, st:1, weg:"F_N = F_G · cos α = " + z(FG,1) + " N · cos " + aText + " = " + z(FN,1) + " N",
+      ref:"Skript 3.3, Merksatz", fallen:[
+        {wert:FH, text:"Das ist F_H. F_N liegt im Krafteck am Winkel α an – also cos."},
+        {wert:FG - FH, text:"Teilkräfte werden nicht abgezogen. Rechnen Sie F_G · cos α."}]});
+  } else {
+    schritte.push({nr:nr++, frage:"Zwei Personen ziehen. Berechnen Sie die Zugkraft je Person (ohne Reibung).",
+      groesse:"kraft", soll:FH/2, st:1, weg:"F je Person = F_H / 2 = " + z(FH,1) + " N / 2 = " + z(FH/2,1) + " N",
+      ref:"Skript 3.3, Musterbeispiel", fallen:[
+        {wert:FG/2, text:"Das wäre Tragen. Auf der Rampe ziehen beide zusammen nur F_H."},
+        {wert:FH, text:"Das ist die ganze Hangabtriebskraft. Sie verteilt sich auf zwei Personen."}]});
+  }
+  return {typ:"rampe", stufe:stufe,
+    fall: l[0] + " auf einer Rampe. " + (stufe === 1 ? "Der Neigungswinkel ist bekannt." :
+          "Gemessen sind die Länge auf der Schräge und die Höhe."),
+    gegeben: "Gegeben: m = " + mText + (stufe === 1 ? ";  α = " + aText :
+             ";  l = " + z(lcm,0) + " cm (Schräge);  h = " + (hcm % 100 === 0 ? z(hcm/100,1) + " m" : z(hcm,0) + " cm")),
+    bild:{art:"rampe", a:a, stufe:stufe}, schritte:schritte,
+    werte:{m:mkg, a:a, FG:FG, FH:FH, FN:FN, lcm:lcm, hcm:hcm}};
+}
+
+/* ---------- Teil 2: Resultierende ---------- */
+function genRes(stufe){
+  var schritte = [], nr = 1, F1, F2, fall, gegeben, phi, Fres, art;
+  if (stufe === 1){
+    F1 = zuf(100, 900, 10); F2 = zuf(100, 900, 10);
+    Fres = Math.sqrt(F1*F1 + F2*F2); phi = Math.atan(F2/F1) / RAD;
+    fall = "Zwei Kräfte greifen am selben Punkt an. F_1 wirkt waagerecht, F_2 senkrecht.";
+    gegeben = "Gegeben: F_1 = " + z(F1,0) + " N;  F_2 = " + z(F2,0) + " N";
+    art = {art:"res", F1:F1, F2:F2, aussen:false};
+    schritte.push({nr:nr++, frage:"Berechnen Sie die Resultierende F_res.", groesse:"kraft", soll:Fres, st:1,
+      weg:"F_res = √(F_1² + F_2²) = √((" + z(F1,0) + " N)² + (" + z(F2,0) + " N)²) = " + z(Fres,1) + " N",
+      ref:"Skript 3.4, Merksatz", fallen:[
+        {wert:F1+F2, text:"Sie haben die Beträge addiert. Das gilt nur für Kräfte in gleicher Richtung."},
+        {wert:F1*F1+F2*F2, text:"Die Wurzel fehlt."}]});
+    schritte.push({nr:nr++, frage:"Berechnen Sie den Winkel φ zwischen F_res und F_1.", groesse:"winkel", soll:phi, st:1,
+      weg:"tan φ = F_2 / F_1 = " + z(F2/F1,4) + "  →  φ = " + z(phi,1) + "°",
+      ref:"Skript 3.4, Merksatz", fallen:[
+        {wert:90-phi, text:"Das ist der Winkel zu F_2. Gesucht ist der Winkel zu F_1."},
+        {wert:Math.atan(F2/F1), text:"Das Ergebnis ist im Bogenmaß. Taschenrechner auf DEG."}]});
+  } else {
+    var m = zuf(40, 95, 1), FW = zuf(0.15, 0.60, 0.01);
+    F1 = m * G; F2 = FW * 1000; Fres = Math.sqrt(F1*F1 + F2*F2); phi = Math.atan(F2/F1) / RAD;
+    fall = "Ein Klima-Außengerät steht auf einer Wandkonsole. Bei Sturm drückt der Wind waagerecht.";
+    gegeben = "Gegeben: m = " + z(m,0) + " kg;  Windkraft F_W = " + z(FW,2) + " kN";
+    art = {art:"res", F1:F2, F2:F1, aussen:true};
+    schritte.push({nr:nr++, frage:"Berechnen Sie die Gewichtskraft F_G.", groesse:"kraft", soll:F1, st:1,
+      weg:"F_G = " + z(m,0) + " kg · 9,81 m/s² = " + z(F1,1) + " N", ref:"Skript 02, Kapitel 1.1",
+      fallen:[{wert:m, text:"Das ist die Masse. Gewichtskraft = m · g."}]});
+    schritte.push({nr:nr++, frage:"Berechnen Sie die Kraft F_res, die auf die Konsole wirkt.", groesse:"kraft", soll:Fres, st:1,
+      weg:"F_res = √(F_G² + F_W²) = √((" + z(F1,1) + " N)² + (" + z(F2,0) + " N)²) = " + z(Fres,1) + " N",
+      ref:"Skript 3.4, Aufgabe 7", fallen:[
+        {wert:F1+F2, text:"Sie haben die Beträge addiert – das ist Kais Fehler aus Aufgabe 7."},
+        {wert:Math.sqrt(m*m + F2*F2), text:"Sie haben die Masse statt F_G eingesetzt."},
+        {wert:Math.sqrt(F1*F1 + FW*FW), text:"F_W ist in kN gegeben. Erst in N umrechnen."}]});
+    schritte.push({nr:nr++, frage:"Berechnen Sie den Winkel φ zwischen F_res und der Senkrechten.", groesse:"winkel", soll:phi, st:1,
+      weg:"tan φ = F_W / F_G = " + z(F2,0) + " N / " + z(F1,1) + " N = " + z(F2/F1,4) + "  →  φ = " + z(phi,1) + "°",
+      ref:"Skript 3.4, Aufgabe 7", fallen:[
+        {wert:90-phi, text:"Das ist der Winkel zur Waagerechten. Gesucht ist der Winkel zur Senkrechten."},
+        {wert:Math.atan(F2/F1), text:"Das Ergebnis ist im Bogenmaß. Taschenrechner auf DEG."}]});
+  }
+  return {typ:"res", stufe:stufe, fall:fall, gegeben:gegeben, bild:art, schritte:schritte,
+    werte:{F1:F1, F2:F2, Fres:Fres, phi:phi}};
+}
+
+/* ---------- Teil 3: Zwei Straenge ---------- */
+var LASTEN_STRANG = ["Gusskessel-Gliederpaket", "Pufferspeicher", "Wärmepumpe",
+  "Lüftungsgerät", "Rohrbündel", "Kältemaschine"];
+function genStrang(stufe){
+  var name = wahl(LASTEN_STRANG), schritte = [], nr = 1, mkg, mText, beta, abst = null, hoehe = null;
+  if (stufe === 1){
+    mkg = zuf(100, 900, 10); mText = z(mkg,0) + " kg";
+    beta = wahl([15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+  } else {
+    var mt = zuf(0.2, 1.8, 0.05); mkg = mt * 1000; mText = z(mt, 2) + " t";
+    hoehe = zuf(40, 160, 10);
+    var zielB = Math.random() < 0.25 ? zuf(62, 72, 1) : zuf(15, 58, 1);
+    abst = Math.round(2 * hoehe * tanD(zielB) / 10) * 10;
+    if (abst < 30) abst = 30;
+    beta = Math.atan((abst/2) / hoehe) / RAD;
+    schritte.push({nr:nr++, frage:"Ermitteln Sie den Neigungswinkel β aus der Skizze.", groesse:"winkel", soll:beta, st:1,
+      weg:"tan β = (Abstand / 2) / Höhe = " + z(abst/2,0) + " cm / " + z(hoehe,0) + " cm = " + z(abst/2/hoehe,4) + "  →  β = " + z(beta,1) + "°",
+      ref:"Skript 3.5, Abb. Gehänge", fallen:[
+        {wert:90-beta, text:"Das ist der Winkel gegen die Waagerechte. β wird gegen die Lotrechte gemessen."},
+        {wert:Math.atan(abst/hoehe)/RAD, text:"Nehmen Sie den halben Abstand: Jeder Strang reicht nur bis zur Mitte."},
+        {wert:Math.atan((abst/2)/hoehe), text:"Das Ergebnis ist im Bogenmaß. Taschenrechner auf DEG."}]});
+  }
+  var FG = mkg * G, F1 = FG / (2 * cosD(beta));
+  schritte.push({nr:nr++, frage:"Berechnen Sie die Gewichtskraft F_G.", groesse:"kraft", soll:FG, st:1,
+    weg:"F_G = " + z(mkg,0) + " kg · 9,81 m/s² = " + z(FG,1) + " N", ref:"Skript 02, Kapitel 1.1",
+    fallen:[{wert:mkg, text:"Das ist die Masse. Gewichtskraft = m · g."},
+            {wert:mkg/1000*G, text:"Die Masse ist in t angegeben. Erst in kg umrechnen."}]});
+  var bText = z(beta, stufe === 1 ? 0 : 1) + "°";
+  schritte.push({nr:nr++, frage:"Berechnen Sie die Strangkraft F_1.", groesse:"kraft", soll:F1, st:1,
+    weg:"F_1 = F_G / (2 · cos β) = " + z(FG,1) + " N / (2 · cos " + bText + ") = " + z(F1,1) + " N",
+    ref:"Skript 3.5, Merksatz", fallen:[
+      {wert:FG/2, text:"Das ist Kais Fehler: Jeder Strang trägt nur senkrecht die Hälfte. Schräg zieht er stärker."},
+      {wert:FG/(2*cosD(90-beta)), text:"Sie haben den Winkel gegen die Waagerechte genommen. β zählt gegen die Lotrechte."},
+      {wert:FG*cosD(beta)/2, text:"Sie haben mit cos β multipliziert statt geteilt. Die Strangkraft ist größer als F_G/2."},
+      {wert:FG/(2*Math.cos(beta)), text:"Der Taschenrechner steht auf RAD. Stellen Sie auf DEG."}]});
+  if (stufe === 2){
+    schritte.push({nr:nr++, frage:"Darf so angeschlagen werden?", groesse:"ja/nein",
+      soll: beta <= 60 ? "zulässig" : "nicht zulässig",
+      weg: "β = " + bText + (beta <= 60 ? " ≤ 60° – zulässig." : " > 60° – nicht zulässig. Ein Strang trägt hier mehr als die ganze Last."),
+      ref:"Skript 3.5, Achtung-Kasten"});
+  }
+  return {typ:"strang", stufe:stufe, fall: name + " am Zweistranggehänge" + (stufe === 1 ? "." : ". Gemessen sind Abstand der Anschlagpunkte und Höhe des Hakens."),
+    gegeben:"Gegeben: m = " + mText + (stufe === 1 ? ";  β = " + bText : ";  Abstand der Anschlagpunkte " + z(abst,0) + " cm;  Haken " + z(hoehe,0) + " cm über den Anschlagpunkten"),
+    bild:{art:"strang", beta:beta, stufe:stufe, abst:abst, hoehe:hoehe}, schritte:schritte,
+    werte:{m:mkg, beta:beta, FG:FG, F1:F1, abst:abst, hoehe:hoehe}};
+}
+var GEN = {rampe:genRampe, res:genRes, strang:genStrang};
+</script>
+
+<script>
+/* ======================= Oberflaeche ======================= */
+var TEXTE = {
+  rampe:["Rampe: Hangabtriebskraft und Normalkraft",
+         "Grundstufe: Winkel gegeben. Praxisstufe: den Winkel erst aus Länge und Höhe ermitteln, dann die Zugkraft je Person."],
+  res:["Resultierende zweier rechtwinkliger Kräfte",
+       "Grundstufe: zwei Kräfte in N. Praxisstufe: Außengerät im Sturm – Masse und Windkraft in kN."],
+  strang:["Zwei Stränge: die Strangkraft",
+          "Grundstufe: Masse und β gegeben. Praxisstufe: β aus der Skizze ermitteln, Masse in t, dann entscheiden: zulässig oder nicht?"],
+  nachweis:["Nachweis: 5 Aufgaben",
+            "Gemischt aus allen drei Teilen, auf der gewählten Stufe. Am Ende steht eine Ergebniskarte. Machen Sie davon ein Bildschirmfoto und legen Sie es in GoodNotes ab."]};
+var teil = "rampe", stufe = 1, auf = null, punkte = 0, schrGesamt = 0, serie = 0;
+var nach = null;   /* Nachweis-Zustand */
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function idx(s){ return esc(s).replace(/_([A-Za-z0-9]+)/g, "<sub>$1</sub>"); }
+
+/* ---------- Skizzen (SVG, ohne Massstab) ---------- */
+function pfeil(x1,y1,x2,y2,farbe,breite){
+  var dx=x2-x1, dy=y2-y1, l=Math.hypot(dx,dy), ux=dx/l, uy=dy/l, s=9;
+  var bx=x2-ux*s, by=y2-uy*s, nx=-uy*s*0.45, ny=ux*s*0.45;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+farbe+'" stroke-width="'+(breite||2.5)+'"/>'+
+    '<polygon points="'+x2+','+y2+' '+(bx+nx)+','+(by+ny)+' '+(bx-nx)+','+(by-ny)+'" fill="'+farbe+'"/>';
+}
+function txt(x,y,t,opt){ opt=opt||{};
+  return '<text x="'+x+'" y="'+y+'" font-size="'+(opt.g||19)+'" fill="'+(opt.f||"#0D2B4E")+'" text-anchor="'+(opt.a||"start")+'"'+
+    (opt.b?' font-weight="700"':'')+' font-family="Calibri,Carlito,sans-serif">'+t+'</text>'; }
+function bogen(cx,cy,r,w1,w2){ var p1=[cx+r*Math.cos(w1*RAD), cy-r*Math.sin(w1*RAD)],
+  p2=[cx+r*Math.cos(w2*RAD), cy-r*Math.sin(w2*RAD)];
+  return '<path d="M'+p1[0]+' '+p1[1]+' A'+r+' '+r+' 0 0 '+(w2>w1?0:1)+' '+p2[0]+' '+p2[1]+'" fill="none" stroke="#5F5E5A" stroke-width="1.3"/>'; }
+function skizze(b, w){
+  var s = '<svg viewBox="0 0 520 245" role="img" aria-label="Skizze">';
+  var N="#0D2B4E", Gr="#5F5E5A", L="#B4B2A9";
+  if (b.art === "rampe"){
+    var a = b.a, fx=60, fy=180, lw=330, top=[fx+lw, fy-lw*Math.tan(a*RAD)];
+    if (top[1] < 30){ lw = (fy-30)/Math.tan(a*RAD); top=[fx+lw, 30]; }
+    s += '<line x1="15" y1="'+fy+'" x2="'+fx+'" y2="'+fy+'" stroke="'+N+'" stroke-width="3"/>';
+    s += '<line x1="'+fx+'" y1="'+fy+'" x2="'+top[0]+'" y2="'+top[1]+'" stroke="'+N+'" stroke-width="3"/>';
+    s += '<line x1="'+top[0]+'" y1="'+top[1]+'" x2="505" y2="'+top[1]+'" stroke="'+N+'" stroke-width="3"/>';
+    s += '<line x1="'+fx+'" y1="'+fy+'" x2="'+(top[0]+20)+'" y2="'+fy+'" stroke="'+L+'" stroke-width="1.3" stroke-dasharray="6 5"/>';
+    s += bogen(fx,fy,45,0,a) + txt(fx+50, fy-6, b.stufe===1 ? "α" : "α = ?", {f:Gr});
+    var ux=Math.cos(a*RAD), uy=-Math.sin(a*RAD), nx=-Math.sin(a*RAD), ny=-Math.cos(a*RAD), sp=lw*0.45;
+    var P=function(p,q){return (fx+ux*p+nx*q)+','+(fy+uy*p+ny*q);};
+    s += '<polygon points="'+P(sp-22,0)+' '+P(sp+22,0)+' '+P(sp+22,58)+' '+P(sp-22,58)+'" fill="#E2E1DB" stroke="'+N+'" stroke-width="2"/>';
+    var cx=fx+ux*sp+nx*29, cy=fy+uy*sp+ny*29;
+    s += pfeil(cx,cy,cx,cy+70,N,2.5) + txt(cx+6,cy+66,"F<tspan font-size='13' dy='3'>G</tspan>",{b:true});
+    if (b.stufe===2){
+      s += '<line x1="'+(top[0]+30)+'" y1="'+top[1]+'" x2="'+(top[0]+30)+'" y2="'+fy+'" stroke="'+Gr+'" stroke-width="1.2"/>';
+      s += txt(top[0]+36,(top[1]+fy)/2,"h",{f:Gr}) + txt((fx+top[0])/2+Math.sin(a*RAD)*22,(fy+top[1])/2+Math.cos(a*RAD)*22+6,"l (Schräge)",{f:Gr});
+    }
+  } else if (b.art === "res"){
+    var c=[150,60], k=110/Math.max(b.F1,b.F2);
+    if (b.aussen){
+      s += '<line x1="40" y1="10" x2="40" y2="200" stroke="'+N+'" stroke-width="3"/>';
+      s += '<rect x="48" y="25" width="70" height="48" rx="4" fill="#E2E1DB" stroke="'+N+'" stroke-width="2"/>';
+      s += '<line x1="40" y1="73" x2="125" y2="73" stroke="'+N+'" stroke-width="3"/><line x1="40" y1="110" x2="105" y2="73" stroke="'+N+'" stroke-width="2"/>';
+      c=[220,50];
+      s += pfeil(c[0],c[1],c[0],c[1]+b.F2*k,N) + txt(c[0]-8,c[1]+b.F2*k-4,"F<tspan font-size='13' dy='3'>G</tspan>",{b:true,a:"end"});
+      s += pfeil(c[0],c[1],c[0]+b.F1*k,c[1],N) + txt(c[0]+b.F1*k+8,c[1]+5,"F<tspan font-size='13' dy='3'>W</tspan> (Wind)",{b:true});
+      s += txt(c[0]+16,c[1]+40,"φ ?",{f:Gr}) + txt(330,190,"φ: Winkel zwischen F<tspan font-size='13' dy='3'>res</tspan><tspan dy='-3'> und der Senkrechten</tspan>",{f:Gr,g:16,a:"middle"});
+    } else {
+      c=[120,190]; k=Math.min(330/b.F1, 150/b.F2);
+      s += pfeil(c[0],c[1],c[0]+b.F1*k,c[1],N) + txt(c[0]+b.F1*k+8,c[1]+5,"F<tspan font-size='13' dy='3'>1</tspan>",{b:true});
+      s += pfeil(c[0],c[1],c[0],c[1]-b.F2*k,N) + txt(c[0]-8,c[1]-b.F2*k+10,"F<tspan font-size='13' dy='3'>2</tspan>",{b:true,a:"end"});
+      s += txt(c[0]+26,c[1]-8,"φ ?",{f:Gr}) + txt(400,30,"φ: Winkel zwischen F<tspan font-size='13' dy='3'>res</tspan><tspan dy='-3'> und F</tspan><tspan font-size='13' dy='3'>1</tspan>",{f:Gr,g:16,a:"middle"});
+    }
+    s += '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="4" fill="'+N+'"/>';
+  } else if (b.art === "strang"){
+    var H=[260,30], hp = 115, beta=b.beta, halb = hp*Math.tan(beta*RAD);
+    if (halb > 220){ halb = 220; hp = halb/Math.tan(beta*RAD); }
+    var y=H[1]+hp;
+    s += '<line x1="'+H[0]+'" y1="5" x2="'+H[0]+'" y2="'+(H[1]-8)+'" stroke="'+N+'" stroke-width="3"/>';
+    s += '<path d="M'+H[0]+' '+(H[1]-8)+' a6 6 0 1 0 -6 6" fill="none" stroke="'+N+'" stroke-width="3"/>';
+    s += '<line x1="'+H[0]+'" y1="'+H[1]+'" x2="'+(H[0]-halb)+'" y2="'+y+'" stroke="'+Gr+'" stroke-width="2.5"/>';
+    s += '<line x1="'+H[0]+'" y1="'+H[1]+'" x2="'+(H[0]+halb)+'" y2="'+y+'" stroke="'+Gr+'" stroke-width="2.5"/>';
+    s += '<rect x="'+(H[0]-halb-20)+'" y="'+(y+3)+'" width="'+(2*halb+40)+'" height="34" rx="4" fill="#E2E1DB" stroke="'+N+'" stroke-width="2"/>';
+    s += '<line x1="'+H[0]+'" y1="'+H[1]+'" x2="'+H[0]+'" y2="'+y+'" stroke="'+L+'" stroke-width="1.3" stroke-dasharray="6 5"/>';
+    s += bogen(H[0],H[1],40,-90,-90+beta) + txt(H[0]+44*Math.tan(beta*RAD)+10, H[1]+44, b.stufe===1 ? "β" : "β = ?", {f:Gr});
+    if (b.stufe===2){
+      s += '<line x1="'+(H[0]-halb)+'" y1="'+(y+48)+'" x2="'+(H[0]+halb)+'" y2="'+(y+48)+'" stroke="'+Gr+'" stroke-width="1.2"/>';
+      s += txt(H[0], y+68, "Abstand", {f:Gr, a:"middle", g:16});
+      s += '<line x1="'+(H[0]-halb-34)+'" y1="'+H[1]+'" x2="'+(H[0]-halb-34)+'" y2="'+y+'" stroke="'+Gr+'" stroke-width="1.2"/>';
+      s += txt(H[0]-halb-40, (H[1]+y)/2, "Höhe", {f:Gr, a:"end", g:16});
+    }
+  }
+  return s + '</svg>';
+}
+
+/* ---------- Aufgabe anzeigen ---------- */
+function neueAufgabe(){
+  var t = teil === "nachweis" ? nach.typen[nach.i] : teil;
+  auf = GEN[t](stufe);
+  auf.versuche = auf.schritte.map(function(){ return 0; });
+  auf.erledigt = auf.schritte.map(function(){ return false; });
+  zeichne();
+}
+function zeichne(){
+  $("fall").innerHTML = idx(auf.fall);
+  $("bild").innerHTML = skizze(auf.bild);
+  $("gegeben").innerHTML = idx(auf.gegeben);
+  var h = "";
+  auf.schritte.forEach(function(s, i){
+    h += '<div class="schritt' + (i > 0 ? ' zu' : '') + '" id="s' + i + '">' +
+      '<div class="frage"><span class="nr">' + s.nr + '.</span> ' + idx(s.frage) + '</div><div class="row">';
+    if (s.groesse === "ja/nein"){
+      h += '<button class="go ghost" data-w="zulässig">zulässig</button>' +
+           '<button class="go ghost" data-w="nicht zulässig">nicht zulässig</button>';
+    } else {
+      var opt = s.groesse === "winkel" ? ["°","rad"] : ["N","kN","kg"];
+      h += '<input id="w' + i + '" inputmode="decimal" placeholder="Zahlenwert" autocomplete="off">' +
+           '<select id="e' + i + '"><option value="">Einheit</option>' +
+           opt.map(function(o){ return '<option>' + o + '</option>'; }).join("") + '</select>' +
+           '<button class="go" data-p="' + i + '">Prüfen</button>';
+    }
+    h += '</div><div class="fb" id="f' + i + '"></div></div>';
+  });
+  $("schritte").innerHTML = h;
+  $("schritte").querySelectorAll("button[data-p]").forEach(function(b){
+    b.onclick = function(){ pruefSchritt(+b.dataset.p); };
+  });
+  $("schritte").querySelectorAll("button[data-w]").forEach(function(b){
+    b.onclick = function(){ pruefSchritt(auf.schritte.length - 1, b.dataset.w); };
+  });
+  $("schritte").querySelectorAll("input").forEach(function(inp){
+    inp.onkeydown = function(e){ if (e.key === "Enter") pruefSchritt(+inp.id.slice(1)); };
+  });
+  stand();
+}
+function pruefSchritt(i, wahlWert){
+  var s = auf.schritte[i];
+  if (auf.erledigt[i]) return;
+  var r = s.groesse === "ja/nein" ? pruefe(s, wahlWert) :
+          pruefe(s, $("w" + i).value, $("e" + i).value);
+  if (r.art === "leer"){ meldung(i, false, "Bitte einen Zahlenwert eintragen.", null); return; }
+  if (r.art === "keineEinheit"){ meldung(i, false, "Wählen Sie die Einheit. Sie gehört zum Ergebnis.", null); return; }
+  auf.versuche[i]++;
+  if (r.ok){
+    if (auf.versuche[i] === 1){ punkte++; serie++; } else serie = 0;
+    schrGesamt++;
+    meldung(i, true, auf.versuche[i] === 1 ? "Richtig." : "Jetzt richtig.", s);
+    fertig(i, true);
+    return;
+  }
+  serie = 0;
+  var text = r.art === "falle" ? r.text :
+    r.art === "falscheEinheit" ? (r.einheit === "kg" ? "kg ist die Einheit der Masse. Gesucht ist eine Kraft." :
+                                  "Winkel geben Sie in Grad an. Taschenrechner auf DEG.") :
+    r.art === "wahl" ? "Prüfen Sie β gegen die Grenze von 60°." :
+    "Das stimmt noch nicht. Prüfen Sie Ansatz, Einheit und Rundung.";
+  if (auf.versuche[i] >= 2){
+    schrGesamt++;
+    meldung(i, false, text, s, true);
+    fertig(i, false);
+  } else meldung(i, false, text + " Sie haben noch einen Versuch.", null);
+}
+function meldung(i, ok, text, s, zeigeLoesung){
+  var f = $("f" + i);
+  f.className = "fb on " + (ok ? "ok" : "no");
+  f.innerHTML = '<span class="kopf">' + (ok ? "✓ " : "✗ ") + idx(text) + '</span>' +
+    (s && (ok || zeigeLoesung) ? '<span class="weg">' + idx(s.weg) + '</span><span class="ref">Nachlesen: ' + esc(s.ref) + '</span>' : "");
+}
+function fertig(i, ok){
+  auf.erledigt[i] = true;
+  auf.schritte[i].richtig = ok && auf.versuche[i] === 1;
+  var el = $("s" + i);
+  el.querySelectorAll("input,select,button").forEach(function(x){ x.disabled = true; });
+  var nxt = $("s" + (i + 1));
+  if (nxt){ nxt.classList.remove("zu"); var inp = nxt.querySelector("input"); if (inp) inp.focus(); }
+  else if (teil === "nachweis") nachweisWeiter();
+  stand();
+}
+function stand(){
+  if (teil === "nachweis" && nach){
+    $("stand").innerHTML = "Aufgabe <b>" + Math.min(nach.i + 1, 5) + "</b> von 5 · im ersten Versuch richtig: <b>" + nach.p() + "</b>";
+    $("serie").textContent = "";
+  } else {
+    $("stand").innerHTML = "Im ersten Versuch richtig: <b>" + punkte + "</b> von <b>" + schrGesamt + "</b> Schritten";
+    $("serie").textContent = serie >= 3 ? serie + " in Folge richtig" : "";
+  }
+}
+
+/* ---------- Nachweis ---------- */
+function nachweisStart(){
+  var typen = ["rampe","res","strang"]; var l = typen.slice();
+  while (l.length < 5) l.push(wahl(typen));
+  l.sort(function(){ return Math.random() - 0.5; });
+  nach = {typen:l, i:0, liste:[], start:new Date(),
+          p:function(){ var n=0; this.liste.forEach(function(a){ a.schritte.forEach(function(s){ if (s.richtig) n++; }); });
+                        if (auf && this.liste.indexOf(auf) < 0) auf.schritte.forEach(function(s){ if (s.richtig) n++; }); return n; }};
+  $("ergebnis").innerHTML = "";
+  $("neu").style.display = "none";
+  neueAufgabe();
+}
+function nachweisWeiter(){
+  nach.liste.push(auf);
+  nach.i++;
+  if (nach.i < 5){
+    var b = document.createElement("button");
+    b.className = "go"; b.textContent = "Nächste Aufgabe";
+    b.onclick = function(){ neueAufgabe(); window.scrollTo(0, 0); };
+    $("schritte").appendChild(b);
+  } else ergebniskarte();
+}
+function ergebniskarte(){
+  var n = 0, ges = 0, zeilen = "";
+  nach.liste.forEach(function(a, k){
+    var r = a.schritte.filter(function(s){ return s.richtig; }).length;
+    n += r; ges += a.schritte.length;
+    zeilen += "<tr><td>" + (k + 1) + "</td><td>" + idx(a.fall) + "<br><small>" + idx(a.gegeben) + "</small></td><td>" + r + " / " + a.schritte.length + "</td></tr>";
+  });
+  var d = nach.start, dauer = Math.round((new Date() - d) / 60000);
+  $("ergebnis").innerHTML = '<div class="karte"><h3>Ergebniskarte · Kräfte zerlegen</h3>' +
+    '<p>' + d.toLocaleDateString("de-DE") + ', ' + d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) +
+    ' · ' + (stufe === 1 ? "Grundstufe" : "Praxisstufe SHK") + ' · Dauer ca. ' + dauer + ' min</p>' +
+    '<p class="punkte">' + n + ' von ' + ges + ' Schritten im ersten Versuch richtig</p>' +
+    '<table><tr><td><b>Nr.</b></td><td><b>Aufgabe</b></td><td><b>richtig</b></td></tr>' + zeilen + '</table>' +
+    '<p style="font-size:14px;color:#5F5E5A">Name: ______________________ · Bildschirmfoto in GoodNotes ablegen.</p>' +
+    '<button class="go" onclick="nachweisStart()">Neuer Nachweis</button></div>';
+  $("ergebnis").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- Bedienung ---------- */
+function setzeTeil(t){
+  teil = t;
+  document.querySelectorAll("#nav button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === t); });
+  $("titel").textContent = TEXTE[t][0]; $("lead").textContent = TEXTE[t][1];
+  $("ergebnis").innerHTML = "";
+  if (t === "nachweis") nachweisStart();
+  else { nach = null; $("neu").style.display = ""; neueAufgabe(); }
+}
+document.querySelectorAll("#nav button").forEach(function(b){ b.onclick = function(){ setzeTeil(b.dataset.t); }; });
+document.querySelectorAll(".lvl button").forEach(function(b){
+  b.onclick = function(){
+    stufe = +b.dataset.l;
+    document.querySelectorAll(".lvl button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    setzeTeil(teil);
+  };
+});
+$("neu").onclick = neueAufgabe;
+setzeTeil("rampe");
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luft aufbereiten · HE 2 · Technische Physik</title>
+<!-- HMS Technische Physik, HE 2 Kapitel 7 (Skript 07), Simulation "Luft aufbereiten".
+     Gebaut 21.10.2026. Eigenständig: kein Internet, keine Bibliothek, keine
+     Speicherung. Modell wie Skript 07 (he2_07_abbildungen.py): p = 1013,25 hPa,
+     p_s nach Magnus (über Wasser), x = 622 · φ·p_s/(p − φ·p_s) g/kg,
+     h = 1,006·ϑ + x/1000·(2501 + 1,86·ϑ) kJ/kg; ρ = 1,2 kg/m³;
+     Dampfbefeuchtung als isotherm vereinfacht (Wollscheid/Kaup, Umwelt-Campus
+     Birkenfeld 2020). Prüfung: pruefung_he2k7.js. -->
+<style>
+:root{--navy:#0D2B4E;--blau:#1A5FA8;--hblau:#E8F0F9;--petrol:#0B7375;
+  --hpetrol:#E3F4F4;--amber:#F2A541;--hamber:#FFF4E0;--koralle:#C4401C;
+  --hkoralle:#FDE9E4;--violett:#6C4AB6;--grau:#5F5E5A;--hgrau:#F1EFE8;
+  --linie:#B4B2A9}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;font-size:17px;line-height:1.45;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}
+header .in{max-width:880px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px}
+header p{margin:0;font-size:15px;opacity:.85}
+header a{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 60px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+nav button{flex:1 1 220px;padding:11px 14px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grau)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.75)}
+section{display:none}section.on{display:block}
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+.lead{color:var(--grau);margin:0 0 16px;font-size:15.5px}
+.card{border:1.5px solid var(--linie);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.schritt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grau);font-weight:700;margin:4px 0 6px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.scen button{flex:1 1 190px;padding:9px 12px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:14.5px;
+  color:var(--navy);text-align:left;line-height:1.3}
+.scen button b{display:block;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grau);margin-bottom:2px}
+.scen button.on{background:var(--hblau);border-color:var(--blau)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+.chips button{padding:7px 13px;border:1.5px solid var(--linie);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--grau)}
+.chips button.on{background:var(--hblau);border-color:var(--blau);color:var(--blau);font-weight:700}
+.sl{margin-bottom:12px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:2px}
+.sl .nm{font-weight:700;color:var(--navy)}
+.sl .nm span{font-weight:400;color:var(--grau);font-size:13.5px}
+.sl .vl{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blau);cursor:pointer;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.canvas-box{overflow-x:auto;border:1.5px solid var(--linie);border-radius:10px;padding:6px;margin-bottom:12px}
+canvas{display:block;width:100%;min-width:620px;height:auto;touch-action:manipulation}
+#c1{cursor:crosshair}
+.formula{background:var(--hgrau);border-radius:8px;padding:10px 13px;
+  font-family:Consolas,"Courier New",monospace;font-size:14.5px;line-height:1.75;overflow-x:auto}
+.formula b{color:var(--navy)}
+.meters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.meter{flex:1 1 150px;border:1.5px solid var(--linie);border-radius:8px;padding:8px 11px}
+.meter .k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--grau);font-weight:700}
+.meter .v{font-size:21px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.meter .s{font-size:13px;color:var(--grau)}
+.note{border-left:5px solid var(--linie);background:var(--hgrau);
+  border-radius:0 8px 8px 0;padding:10px 14px;font-size:15px;margin:12px 0 0}
+.note.a{border-left-color:var(--amber);background:var(--hamber)}
+.note.k{border-left-color:var(--koralle);background:var(--hkoralle)}
+.note.p{border-left-color:var(--petrol);background:var(--hpetrol)}
+.note .kz{font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase;
+  font-size:12px;display:block;margin-bottom:2px}
+.feld{display:grid;grid-template-columns:1fr 120px 120px;gap:8px;align-items:center;
+  padding:8px 0;border-top:1px solid var(--hgrau)}
+.feld label{font-size:15.5px}
+.feld label b{color:var(--navy)}
+.feld input{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--linie);
+  border-radius:6px;width:100%}
+.feld input:focus{outline:none;border-color:var(--blau)}
+@media(max-width:600px){.feld{grid-template-columns:1fr 1fr}.feld label{grid-column:1 / span 2}}
+.rm{grid-column:1 / -1;font-size:14.5px;border-radius:6px;padding:7px 10px;display:none}
+.rm.ok{display:block;background:var(--hpetrol);border-left:4px solid var(--petrol)}
+.rm.no{display:block;background:var(--hkoralle);border-left:4px solid var(--koralle)}
+.knopf{font:inherit;font-size:16px;padding:10px 18px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--navy);background:var(--navy);color:#fff;margin:6px 8px 0 0}
+.knopf.zwei{background:#fff;color:var(--navy)}
+.karte{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.karte .pk{font-size:26px;font-weight:700;color:var(--navy)}
+#tipphin{font-size:14.5px;color:var(--grau);margin:0 0 6px}
+#aus1{display:none}
+ol.auf li{margin-bottom:9px}
+.quelle{font-size:13px;color:var(--grau);margin-top:26px;border-top:1.5px solid var(--linie);padding-top:10px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="eyebrow">Technische Physik · HE 2 Wärmetechnik · Kapitel 7</div>
+  <h1>Luft aufbereiten</h1>
+  <p>Planen und Simulation zu Skript 07 · <a href="../">alle Übungen</a></p>
+</div></header>
+<div class="wrap">
+<nav>
+  <button class="on" data-t="t1"><b>Teil 1</b>Zuluft planen – Sie lesen ab und rechnen</button>
+  <button data-t="t2"><b>Teil 2</b>Frei erkunden</button>
+  <button data-t="t3"><b>Aufträge</b>Was Sie herausfinden sollen</button>
+</nav>
+
+<!-- ============================== TEIL 1 -->
+<section id="t1" class="on">
+  <h2>Ein Auftrag für Samir Renz</h2>
+  <p class="lead">Arbeiten Sie die Schritte der Reihe nach ab. Erst nach
+  „Prüfen“ zeigt die Simulation den richtigen Weg. Ein Zahlenwert ohne
+  Einheit gilt als nicht gelöst.</p>
+  <div class="card" id="fallText"></div>
+  <div class="card">
+    <div class="schritt">Schritt 1 · Zustände eintragen</div>
+    <div class="chips" id="modus">
+      <button data-p="1" class="on">Punkt 1 setzen (Außenluft)</button>
+      <button data-p="3">Punkt 3 setzen (Zuluft)</button>
+    </div>
+    <p id="tipphin">Tippen Sie den Zustand ins Diagramm. Sie können ihn beliebig oft neu setzen.</p>
+    <div class="canvas-box"><canvas id="c1" width="900" height="680"></canvas></div>
+    <div class="schritt">Schritt 2 · Reihenfolge der Bauteile</div>
+    <div class="chips" id="reihe">
+      <button data-r="EB">erst erwärmen, dann befeuchten</button>
+      <button data-r="BE">erst befeuchten, dann erwärmen</button>
+    </div>
+    <div class="schritt">Schritt 3 · Ablesen</div>
+    <div class="feld"><label><b>h₁</b> Außenluft</label><input id="h1z" inputmode="decimal" placeholder="Zahl"><input id="h1e" placeholder="Einheit"><div class="rm" id="rh1"></div></div>
+    <div class="feld"><label><b>h₂</b> nach dem ersten Bauteil</label><input id="h2z" inputmode="decimal" placeholder="Zahl"><input id="h2e" placeholder="Einheit"><div class="rm" id="rh2"></div></div>
+    <div class="feld"><label><b>h₃</b> Zuluft</label><input id="h3z" inputmode="decimal" placeholder="Zahl"><input id="h3e" placeholder="Einheit"><div class="rm" id="rh3"></div></div>
+    <div class="schritt">Schritt 4 · Leistungen</div>
+    <div class="feld"><label><b>Φ</b> Erwärmen</label><input id="p1z" inputmode="decimal" placeholder="Zahl"><input id="p1e" placeholder="Einheit"><div class="rm" id="rp1"></div></div>
+    <div class="feld"><label><b>Φ</b> Befeuchten</label><input id="p2z" inputmode="decimal" placeholder="Zahl"><input id="p2e" placeholder="Einheit"><div class="rm" id="rp2"></div></div>
+    <div class="rm" id="rpkt"></div>
+    <div class="rm" id="rreihe"></div>
+    <button class="knopf" id="pruefen">Prüfen</button>
+    <button class="knopf zwei" id="neu">Neuer Fall</button>
+    <button class="knopf zwei" id="novak">Fall Frau Novak (Skript 07)</button>
+  </div>
+  <div id="aus1">
+    <div class="karte"><span class="pk" id="punkte"></span><span id="punkteTxt"></span></div>
+    <div class="formula" id="f1"></div>
+  </div>
+</section>
+
+<!-- ============================== TEIL 2 -->
+<section id="t2">
+  <h2>Erwärmen und befeuchten</h2>
+  <p class="lead">Erst erwärmt ein Heizregister die Außenluft (x bleibt gleich),
+  dann bringt ein Dampfbefeuchter den Wassergehalt auf den Zielwert (ϑ bleibt
+  fast gleich). ρ = 1,2 kg/m³.</p>
+  <div class="scen" id="sc2"></div>
+  <div class="card"><div class="grid">
+    <div class="sl"><div class="top"><span class="nm">Außenluft ϑ₁ <span>in °C</span></span><span class="vl" id="vT1"></span></div><input type="range" id="T1" min="-10" max="15" step="1"></div>
+    <div class="sl"><div class="top"><span class="nm">Außenluft φ₁ <span>in %</span></span><span class="vl" id="vF1"></span></div><input type="range" id="F1" min="30" max="100" step="5"></div>
+    <div class="sl"><div class="top"><span class="nm">Zuluft ϑ₃ <span>in °C</span></span><span class="vl" id="vT3"></span></div><input type="range" id="T3" min="16" max="26" step="1"></div>
+    <div class="sl"><div class="top"><span class="nm">Zuluft φ₃ <span>in %</span></span><span class="vl" id="vF3"></span></div><input type="range" id="F3" min="20" max="60" step="5"></div>
+    <div class="sl"><div class="top"><span class="nm">Volumenstrom V̇ <span>in m³/h</span></span><span class="vl" id="vV"></span></div><input type="range" id="V" min="100" max="1000" step="50"></div>
+  </div></div>
+  <div class="canvas-box"><canvas id="c2" width="900" height="680"></canvas></div>
+  <div class="formula" id="f2"></div>
+  <div class="meters" id="m2"></div>
+  <div class="note" id="n2"></div>
+</section>
+
+<!-- ============================== AUFTRÄGE -->
+<section id="t3">
+  <h2>Beobachtungsaufträge</h2>
+  <p class="lead">Notieren Sie Ihre Antworten im Skript (Kapitel 7,
+  Zusatzaufgabe „Simulation“).</p>
+  <div class="card"><ol class="auf">
+    <li><b>Teil 2, Szenario „Frau Novak“.</b> Lesen Sie φ nach dem Erwärmen ab.
+      Stellen Sie dann die Außenluft auf 100 %. Wie feucht ist die Luft nach dem
+      Erwärmen jetzt? Was folgt für Kais Satz „Draußen hat die Luft 80 % Feuchte“?</li>
+    <li><b>Teil 2, Szenario „Frau Novak“.</b> Senken Sie die Außentemperatur auf
+      −5 °C. Um wie viel kW wachsen die Leistung zum Erwärmen und die zum Befeuchten?
+      Warum muss auch mehr befeuchtet werden?</li>
+    <li><b>Teil 2.</b> Zustand 2 und Zustand 3 haben dieselbe Temperatur. Wie groß
+      ist der Unterschied der Enthalpie? Woher kommt die Energie?</li>
+    <li><b>Teil 1.</b> Wählen Sie bei einem Fall bewusst „erst befeuchten, dann
+      erwärmen“. Was zeigt die Simulation – und warum geht das nicht?</li>
+  </ol></div>
+  <div class="quelle">Modell für p = 1013 hPa: Sättigungsdampfdruck nach Magnus
+  (über Wasser), x = 622 · φ · p_s / (p − φ · p_s) in g/kg, h = 1,006 · ϑ +
+  x · (2501 + 1,86 · ϑ) in kJ/kg (x in kg/kg). Dampfbefeuchtung als isotherm
+  vereinfacht. Wie Skript 07; Formel nach Wollscheid/Kaup, Raumlufttechnik
+  h,x-Diagramm, Umwelt-Campus Birkenfeld (2020).</div>
+</section>
+</div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------ Modell
+const P = 1013.25, RHO = 1.2;
+function ps(t){ return 6.112*Math.exp(17.62*t/(243.12+t)); }               // hPa
+function xv(t,phi){ const pd=phi*ps(t); return 622*pd/(P-pd); }              // g/kg
+function phiv(t,x){ return x*P/(622+x)/ps(t); }
+function hv(t,x){ return 1.006*t + x/1000*(2501+1.86*t); }                    // kJ/kg
+function th(h,x){ return (h-2.501*x)/(1.006+0.00186*x); }
+function mLuft(V){ return V*RHO/3600; }                                       // kg/s
+function aufbereiten(t1,f1,t3,f3,V){
+  const x1=xv(t1,f1), x3=xv(t3,f3), h1=hv(t1,x1), h2=hv(t3,x1), h3=hv(t3,x3), m=mLuft(V);
+  return {x1,x3,h1,h2,h3,m, phi2:phiv(t3,x1), pE:m*(h2-h1), pB:m*(h3-h2),
+          dampf:m*3600*(x3-x1)/1000, entfeuchten:x3<x1-1e-9};
+}
+// falsche Reihenfolge: isotherm befeuchten bei t1 bis zur Sättigung
+function falsch(t1,f1,t3,f3){
+  const x1=xv(t1,f1), x3=xv(t3,f3), xs=xv(t1,1);
+  return {x1,x3,xs,nebel:x3>xs, wasser:Math.max(0,x3-xs)};
+}
+const NOVAK = {t1:2, f1:0.8, t3:20, f3:0.4, V:300};
+
+// ------------------------------------------------------------ Format
+function z(v,n){ const s=(Math.round(v*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+  return s.replace("-","−").replace(".",","); }
+function zahl(s){ s=String(s).trim().replace(/\s/g,"").replace(",","."); return s===""?NaN:Number(s); }
+function einheit(s){ return String(s).toLowerCase().replace(/[\s·⋅*.()]/g,""); }
+const $ = id=>document.getElementById(id);
+
+// ------------------------------------------------------------ Diagramm
+const D = {x0:70, x1:860, y0:620, y1:40, xmax:12, ymin:-10, ymax:35};
+function DX(x){ return D.x0 + (D.x1-D.x0)*x/D.xmax; }
+function DY(t,x){ const Y=t+0.00185*t*x; return D.y0 - (D.y0-D.y1)*(Y-D.ymin)/(D.ymax-D.ymin); }
+function umkehr(px,py){                                    // Pixel -> (x, ϑ)
+  const x=(px-D.x0)/(D.x1-D.x0)*D.xmax;
+  const Y=D.ymin + (D.y0-py)/(D.y0-D.y1)*(D.ymax-D.ymin);
+  return {x, t:Y/(1+0.00185*x)};
+}
+function inDiagramm(x,t){ return x>=0 && x<=D.xmax && t>=D.ymin && t<=D.ymax; }
+
+function grund(g){
+  const W=g.canvas.width, H=g.canvas.height;
+  g.clearRect(0,0,W,H); g.lineCap="round";
+  g.font="15px Calibri, Carlito, sans-serif";
+  // Nebelgebiet grau hinterlegen
+  g.fillStyle="#F1EFE8"; g.beginPath(); g.moveTo(DX(D.xmax), DY(D.ymin, D.xmax));
+  for (let t=D.ymin; t<=D.ymax; t+=0.5){ const x=xv(t,1); if (x<=D.xmax) g.lineTo(DX(x),DY(t,x)); }
+  g.lineTo(DX(D.xmax), DY(th_sat_x(D.xmax),D.xmax)); g.closePath(); g.fill();
+  g.fillStyle="#5F5E5A"; g.textAlign="center"; g.fillText("Nebelgebiet", DX(10.3), DY(-2,10.3));
+  // x-Linien
+  for (let x=0; x<=D.xmax+1e-9; x+=0.5){
+    g.strokeStyle = x%1===0 ? "#B4B2A9" : "#DDDBD3"; g.lineWidth=1;
+    g.beginPath(); g.moveTo(DX(x), D.y0); g.lineTo(DX(x), DY(Math.min(D.ymax, 99), x)); g.stroke();
+    if (x%1===0){ g.fillStyle="#5F5E5A"; g.textAlign="center"; g.fillText(String(x), DX(x), D.y0+20); }
+  }
+  // Isothermen
+  for (let t=D.ymin; t<=D.ymax; t++){
+    const xe=Math.min(D.xmax, xv(t,1));
+    g.strokeStyle = t%5===0 ? "#8F8D86" : "#DDDBD3"; g.lineWidth = t%5===0 ? 1.4 : 1;
+    g.beginPath(); g.moveTo(DX(0),DY(t,0)); g.lineTo(DX(xe),DY(t,xe)); g.stroke();
+    if (t%5===0){ g.fillStyle="#C4401C"; g.textAlign="right"; g.fillText(z(t,0), DX(0)-7, DY(t,0)+5); }
+  }
+  // h-Linien
+  for (let h=-10; h<=90; h+=2){
+    const pts=[];
+    for (let i=0;i<=240;i++){ const x=i/20, t=th(h,x);
+      if (t>=D.ymin && t<=D.ymax && x<=xv(t,1)+1e-9) pts.push([DX(x),DY(t,x)]); }
+    if (pts.length<2) continue;
+    g.strokeStyle = h%10===0 ? "#6C4AB6" : "#D9D0EE"; g.lineWidth = h%10===0 ? 1.3 : 1;
+    g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)); g.stroke();
+    if (h%10===0){ const p=pts[pts.length-1]; g.fillStyle="#6C4AB6"; g.textAlign="left";
+      if (p[0] < D.x1-30 && p[1] < D.y0-8) g.fillText(z(h,0), p[0]+5, p[1]+16); }
+  }
+  // φ-Linien
+  for (let f=10; f<=100; f+=10){
+    const pts=[];
+    for (let t=D.ymin; t<=D.ymax+1e-9; t+=0.25){ const x=xv(t,f/100); if (x<=D.xmax) pts.push([DX(x),DY(t,x),t,x]); }
+    g.strokeStyle = f===100 ? "#0D2B4E" : "#0B7375"; g.lineWidth = f===100 ? 2.8 : (f%20===0?1.6:1);
+    g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+    const e=pts[pts.length-1]; g.fillStyle = f===100 ? "#0D2B4E" : "#0B7375";
+    g.textAlign = e[0] > D.x1-5 ? "left" : "center";
+    g.fillText(f+" %", e[0] > D.x1-5 ? e[0]+4 : e[0], e[0] > D.x1-5 ? e[1]+5 : e[1]-6);
+  }
+  // Rahmen, Achsentitel
+  g.strokeStyle="#0D2B4E"; g.lineWidth=2; g.beginPath(); g.moveTo(D.x0,D.y1-10); g.lineTo(D.x0,D.y0); g.lineTo(D.x1,D.y0); g.stroke();
+  g.fillStyle="#5F5E5A"; g.textAlign="right"; g.fillText("Wassergehalt x in g/kg", D.x1, D.y0+42);
+  g.textAlign="left"; g.fillStyle="#C4401C"; g.fillText("ϑ in °C (rot)", 6, 22);
+  g.fillStyle="#6C4AB6"; g.fillText("h in kJ/kg (violett)", D.x0, D.y0+42);
+  g.fillStyle="#0B7375"; g.fillText("φ in % (grün)", D.x0+170, D.y0+42);
+}
+function th_sat_x(x){ let lo=-30, hi=60; for(let i=0;i<50;i++){ const m=(lo+hi)/2; if (xv(m,1)>x) hi=m; else lo=m; } return (lo+hi)/2; }
+function punkt(g,x,t,farbe,txt,r){ g.fillStyle=farbe; g.beginPath(); g.arc(DX(x),DY(t,x),r||7,0,7); g.fill();
+  if (txt){ g.font="bold 17px Calibri, Carlito, sans-serif"; g.textAlign="left"; g.fillText(txt, DX(x)+10, DY(t,x)-9); g.font="15px Calibri, Carlito, sans-serif"; } }
+function pfeil(g, a, b, farbe, strich){
+  const [ax,ay]=a, [bx,by]=b, l=Math.hypot(bx-ax,by-ay); if (l<2) return;
+  const ux=(bx-ax)/l, uy=(by-ay)/l;
+  g.strokeStyle=farbe; g.lineWidth=4; if (strich) g.setLineDash(strich);
+  g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx-ux*12,by-uy*12); g.stroke(); g.setLineDash([]);
+  g.fillStyle=farbe; g.beginPath(); g.moveTo(bx,by); g.lineTo(bx-ux*14-uy*6,by-uy*14+ux*6); g.lineTo(bx-ux*14+uy*6,by-uy*14-ux*6); g.fill();
+}
+const P_ = (x,t)=>[DX(x),DY(t,x)];
+
+// ------------------------------------------------------------ Tabs
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.t).classList.add("on"); zeichne1(); zeichne2();
+});
+
+// ------------------------------------------------------------ Teil 1: Fall
+function zuf(a){ return a[Math.floor(Math.random()*a.length)]; }
+function neuerFall(){
+  for (let k=0;k<500;k++){
+    const f={t1:zuf([-5,-4,-3,-2,-1,0,1,2,3,4,5]), f1:zuf([0.7,0.75,0.8,0.85,0.9,0.95]),
+             t3:zuf([20,21,22]), f3:zuf([0.35,0.4,0.45,0.5]), V:zuf([200,250,300,400,500,600,800])};
+    const a=aufbereiten(f.t1,f.f1,f.t3,f.f3,f.V), w=falsch(f.t1,f.f1,f.t3,f.f3);
+    if (a.x3-a.x1 >= 1.0 && w.nebel && a.h2-a.h1 >= 8) return f;
+  }
+}
+let fall, s1={p1:null,p3:null,modus:1,reihe:null,geprueft:false};
+function zeigeFall(f){
+  fall=f; Object.assign(s1,{p1:null,p3:null,modus:1,reihe:null,geprueft:false});
+  $("fallText").innerHTML=`<b>Samir Renz:</b> „Draußen messen wir ${z(f.t1,0)} °C und
+    ${z(f.f1*100,0)} % relative Feuchte. Die Zuluft soll ${f.t3} °C und ${z(f.f3*100,0)} % haben.
+    Das Gerät fördert ${f.V} m³/h (ρ = 1,2 kg/m³). Es hat ein Heizregister und einen
+    Dampfbefeuchter. Welche Leistung brauchen die beiden?“`;
+  ["h1z","h1e","h2z","h2e","h3z","h3e","p1z","p1e","p2z","p2e"].forEach(i=>$(i).value="");
+  ["rh1","rh2","rh3","rp1","rp2","rpkt","rreihe"].forEach(i=>{ $(i).className="rm"; $(i).innerHTML=""; });
+  $("aus1").style.display="none"; markiere(); zeichne1();
+}
+function markiere(){
+  [...$("modus").children].forEach(b=>b.classList.toggle("on", +b.dataset.p===s1.modus));
+  [...$("reihe").children].forEach(b=>b.classList.toggle("on", b.dataset.r===s1.reihe));
+}
+[...$("modus").children].forEach(b=>b.onclick=()=>{ s1.modus=+b.dataset.p; markiere(); });
+[...$("reihe").children].forEach(b=>b.onclick=()=>{ s1.reihe=b.dataset.r; markiere(); });
+$("c1").addEventListener("click", e=>{
+  const c=$("c1"), r=c.getBoundingClientRect();
+  const px=(e.clientX-r.left)*c.width/r.width, py=(e.clientY-r.top)*c.height/r.height;
+  const p=umkehr(px,py); if (!inDiagramm(p.x,p.t)) return;
+  s1["p"+s1.modus]=p;
+  $("tipphin").textContent = `Punkt ${s1.modus} gesetzt bei ϑ ≈ ${z(p.t,1)} °C, x ≈ ${z(p.x,1)} g/kg` +
+    (p.x > xv(p.t,1) ? " – Achtung: im Nebelgebiet." : ".");
+  if (s1.modus===1){ s1.modus=3; markiere(); }
+  zeichne1();
+});
+
+// ------------------------------------------------------------ Teil 1: Prüfen
+function pruefePunkt(p, t, phi){
+  if (!p) return {ok:false, t:"nicht gesetzt"};
+  const x=xv(t,phi);
+  return {ok: Math.abs(p.t-t)<=1.0 && Math.abs(p.x-x)<=0.4,
+          t:`soll ϑ = ${z(t,0)} °C, x = ${z(x,1)} g/kg; gesetzt ϑ ≈ ${z(p.t,1)} °C, x ≈ ${z(p.x,1)} g/kg`};
+}
+function pruefeH(wert, einh, soll, name){
+  if (isNaN(wert)) return {ok:false, t:"Bitte eine Zahl eintragen."};
+  if (einheit(einh) !== "kj/kg")
+    return {ok:false, t:"Die Einheit fehlt oder stimmt nicht. Die spezifische Enthalpie hat die Einheit kJ/kg."};
+  if (Math.abs(wert-soll)<=1.5) return {ok:true, t:`Richtig: ${name} ≈ ${z(soll,1)} kJ/kg.`};
+  return {ok:false, t:`Noch nicht: ${name} ≈ ${z(soll,1)} kJ/kg. Folgen Sie der violetten h-Linie durch den Punkt bis zur Beschriftung und zählen Sie die 2-kJ/kg-Schritte.`};
+}
+function pruefePhi(wert, einh, m, dh, name){
+  if (isNaN(wert)) return {ok:false, t:"Bitte eine Zahl eintragen."};
+  const e=einheit(einh), f = e==="kw" ? 1 : (e==="w" ? 1/1000 : NaN);
+  if (isNaN(f)) return {ok:false, t:"Die Einheit fehlt oder stimmt nicht (W oder kW)."};
+  const kw=wert*f, soll=m*dh, tol=m*2.0+0.02;
+  if (Math.abs(kw-soll)<=tol) return {ok:true, t:`Richtig: Φ ${name} = ${z(m,3)} kg/s · ${z(dh,1)} kJ/kg ≈ ${z(soll,2)} kW.`};
+  const V=m*3600/RHO;
+  if (Math.abs(kw-V*dh)<=V*2 || Math.abs(kw-V*dh/1000)<=V*0.002) return {ok:false, t:"Noch nicht: m³/h ist kein Massenstrom. ṁ = V̇ · ρ, und von h in s umrechnen."};
+  return {ok:false, t:`Noch nicht: Φ = ṁ · Δh mit ṁ = V̇ · ρ / 3600 = ${z(m,3)} kg/s.`};
+}
+function meld(id,r){ $(id).className="rm "+(r.ok?"ok":"no"); $(id).innerHTML=r.t; }
+$("pruefen").onclick=()=>{
+  const f=fall, a=aufbereiten(f.t1,f.f1,f.t3,f.f3,f.V), w=falsch(f.t1,f.f1,f.t3,f.f3);
+  const r1=pruefePunkt(s1.p1,f.t1,f.f1), r3=pruefePunkt(s1.p3,f.t3,f.f3);
+  $("rpkt").className="rm "+(r1.ok&&r3.ok?"ok":"no");
+  $("rpkt").innerHTML=`<b>Punkt 1:</b> ${r1.ok?"richtig":"noch nicht"} (${r1.t}).<br><b>Punkt 3:</b> ${r3.ok?"richtig":"noch nicht"} (${r3.t}).`;
+  const rr = s1.reihe==="EB" ? {ok:true, t:"Richtig: Erst erwärmen. Warme Luft kann den Dampf aufnehmen."}
+    : s1.reihe==="BE" ? {ok:false, t:`So geht es nicht: Bei ${z(f.t1,0)} °C trägt die Luft höchstens ${z(w.xs,1)} g/kg. Gefordert sind ${z(w.x3,1)} g/kg – der Rest (${z(w.wasser,1)} g/kg) fällt als Nebel und Wasser im Kanal aus. Siehe rote Linie.`}
+    : {ok:false, t:"Bitte eine Reihenfolge wählen."};
+  meld("rreihe", rr);
+  const rh=[pruefeH(zahl($("h1z").value),$("h1e").value,a.h1,"h₁"),
+            pruefeH(zahl($("h2z").value),$("h2e").value,a.h2,"h₂ (nach dem Erwärmen)"),
+            pruefeH(zahl($("h3z").value),$("h3e").value,a.h3,"h₃")];
+  rh.forEach((x,i)=>meld("rh"+(i+1),x));
+  const rp=[pruefePhi(zahl($("p1z").value),$("p1e").value,a.m,a.h2-a.h1,"Erwärmen"),
+            pruefePhi(zahl($("p2z").value),$("p2e").value,a.m,a.h3-a.h2,"Befeuchten")];
+  rp.forEach((x,i)=>meld("rp"+(i+1),x));
+  const alle=[r1,r3,rr,...rh,...rp], p=alle.filter(x=>x.ok).length;
+  s1.geprueft=true; $("aus1").style.display="block";
+  $("punkte").textContent=p+" von "+alle.length;
+  $("punkteTxt").textContent = p===alle.length ? "Fall gelöst." : "Korrigieren Sie und prüfen Sie erneut – oder holen Sie einen neuen Fall.";
+  $("f1").innerHTML=
+    `<div><b>ṁ</b> = V̇ · ρ = ${f.V} m³/h · 1,2 kg/m³ = ${z(f.V*RHO,0)} kg/h = ${z(a.m,3)} kg/s</div>`+
+    `<div><b>Erwärmen</b> (x = ${z(a.x1,1)} g/kg bleibt): φ fällt auf ${z(a.phi2*100,0)} %; Δh = ${z(a.h2,1)} − ${z(a.h1,1)} = ${z(a.h2-a.h1,1)} kJ/kg → <b>Φ = ${z(a.pE,2)} kW</b></div>`+
+    `<div><b>Befeuchten</b> (ϑ = ${f.t3} °C bleibt): Δh = ${z(a.h3,1)} − ${z(a.h2,1)} = ${z(a.h3-a.h2,1)} kJ/kg → <b>Φ = ${z(a.pB,2)} kW</b></div>`+
+    `<div><b>Dampf</b> = ṁ · Δx = ${z(f.V*RHO,0)} kg/h · ${z((a.x3-a.x1)/1000,4)} = ${z(a.dampf,2)} kg/h</div>`;
+  zeichne1();
+};
+$("neu").onclick=()=>zeigeFall(neuerFall());
+$("novak").onclick=()=>zeigeFall({...NOVAK});
+
+function zeichne1(){
+  const g=$("c1").getContext("2d"); grund(g);
+  const f=fall;
+  if (s1.geprueft){
+    const a=aufbereiten(f.t1,f.f1,f.t3,f.f3,f.V);
+    if (s1.reihe==="BE"){
+      const w=falsch(f.t1,f.f1,f.t3,f.f3);
+      pfeil(g, P_(a.x1,f.t1), P_(w.xs,f.t1), "#C4401C");
+      pfeil(g, P_(w.xs,f.t1), P_(a.x3,f.t1), "#C4401C", [6,6]);
+      g.fillStyle="#C4401C"; g.font="bold 16px Calibri, Carlito, sans-serif"; g.textAlign="left";
+      g.fillText("Nebel!", DX(a.x3)+8, DY(f.t1,a.x3)+20); g.font="15px Calibri, Carlito, sans-serif";
+    }
+    pfeil(g, P_(a.x1,f.t1), P_(a.x1,f.t3), "#1A5FA8");
+    pfeil(g, P_(a.x1,f.t3), P_(a.x3,f.t3), "#1A5FA8");
+    punkt(g,a.x1,f.t1,"#1A5FA8","1"); punkt(g,a.x1,f.t3,"#1A5FA8","2"); punkt(g,a.x3,f.t3,"#1A5FA8","3");
+  }
+  if (s1.p1) punkt(g,s1.p1.x,s1.p1.t,"#F2A541",s1.geprueft?"":"1",6);
+  if (s1.p3) punkt(g,s1.p3.x,s1.p3.t,"#F2A541",s1.geprueft?"":"3",6);
+}
+
+// ------------------------------------------------------------ Teil 2
+const S2=[
+  {k:"Skript 07 · Aufgabe 2–4", t:"Frau Novak", t1:2, f1:0.8, t3:20, f3:0.4, V:300},
+  {k:"Januar", t:"Nebeltag 0 °C, 100 %", t1:0, f1:1.0, t3:20, f3:0.4, V:300},
+  {k:"Januar", t:"Frost −5 °C, 80 %", t1:-5, f1:0.8, t3:20, f3:0.4, V:300},
+  {k:"Grenzfall", t:"Föhn: 15 °C, 90 %", t1:15, f1:0.9, t3:20, f3:0.4, V:300}];
+const st2={...NOVAK};
+S2.forEach((s,i)=>{ const b=document.createElement("button"); b.innerHTML=`<b>${s.k}</b>${s.t}`;
+  b.onclick=()=>{ Object.assign(st2,s); setz2(); mark(i); }; $("sc2").appendChild(b); });
+function mark(i){ [...$("sc2").children].forEach((b,j)=>b.classList.toggle("on",j===i)); }
+["T1","F1","T3","F3","V"].forEach(id=>$(id).oninput=()=>{
+  st2.t1=+$("T1").value; st2.f1=$("F1").value/100; st2.t3=+$("T3").value; st2.f3=$("F3").value/100; st2.V=+$("V").value;
+  mark(-1); rechne2(); });
+function setz2(){ $("T1").value=st2.t1; $("F1").value=Math.round(st2.f1*100); $("T3").value=st2.t3;
+  $("F3").value=Math.round(st2.f3*100); $("V").value=st2.V; rechne2(); }
+function rechne2(){
+  const s=st2, a=aufbereiten(s.t1,s.f1,s.t3,s.f3,s.V);
+  $("vT1").textContent=z(s.t1,0)+" °C"; $("vF1").textContent=z(s.f1*100,0)+" %";
+  $("vT3").textContent=z(s.t3,0)+" °C"; $("vF3").textContent=z(s.f3*100,0)+" %"; $("vV").textContent=s.V+" m³/h";
+  $("f2").innerHTML=
+    `<div><b>ṁ</b> = ${s.V} m³/h · 1,2 kg/m³ / 3600 = ${z(a.m,3)} kg/s</div>`+
+    `<div><b>1</b> x = ${z(a.x1,2)} g/kg, h = ${z(a.h1,1)} kJ/kg  ·  <b>2</b> φ = ${z(a.phi2*100,0)} %, h = ${z(a.h2,1)} kJ/kg  ·  <b>3</b> x = ${z(a.x3,2)} g/kg, h = ${z(a.h3,1)} kJ/kg</div>`+
+    (a.entfeuchten ? `<div><b>Zuluft trockener als Außenluft</b> – hier müsste entfeuchtet werden.</div>` :
+    `<div><b>Φ_E</b> = ${z(a.m,3)} · ${z(a.h2-a.h1,1)} = <b>${z(a.pE,2)} kW</b>  ·  <b>Φ_B</b> = ${z(a.m,3)} · ${z(a.h3-a.h2,1)} = <b>${z(a.pB,2)} kW</b></div>`);
+  $("m2").innerHTML=
+    `<div class="meter"><div class="k">φ nach dem Erwärmen</div><div class="v">${z(a.phi2*100,0)} %</div><div class="s">bei ${s.t3} °C, ohne Befeuchtung</div></div>`+
+    `<div class="meter"><div class="k">Erwärmen</div><div class="v">${z(a.pE,2)} kW</div><div class="s">Δh = ${z(a.h2-a.h1,1)} kJ/kg</div></div>`+
+    `<div class="meter"><div class="k">Befeuchten</div><div class="v">${a.entfeuchten?"–":z(a.pB,2)+" kW"}</div><div class="s">${a.entfeuchten?"Entfeuchten nötig":"Δh = "+z(a.h3-a.h2,1)+" kJ/kg"}</div></div>`+
+    `<div class="meter"><div class="k">Dampfmenge</div><div class="v">${a.entfeuchten?"–":z(a.dampf,2)+" kg/h"}</div><div class="s">${a.entfeuchten?"":"≈ "+z(a.dampf*24,0)+" kg am Tag"}</div></div>`;
+  let n, cls="note";
+  if (a.entfeuchten){ n=`<span class="kz">Grenzfall: Entfeuchten</span>Die Außenluft enthält schon mehr Wasser (${z(a.x1,1)} g/kg) als die Zuluft haben soll (${z(a.x3,1)} g/kg). Dann wird gekühlt und entfeuchtet – das gehört nicht zu diesem Kapitel. Der Befeuchter bleibt aus.`; cls+=" a"; }
+  else if (a.phi2 < 0.3){ n=`<span class="kz">Darum ist die Luft so trocken</span>Draußen ${z(s.f1*100,0)} %, aber nur ${z(a.x1,1)} g/kg. Erwärmt auf ${s.t3} °C bleibt x gleich – φ fällt auf ${z(a.phi2*100,0)} %. Warme Luft könnte viel mehr Dampf tragen.`; cls+=" k"; }
+  else { n=`<span class="kz">Gleiche Temperatur, andere Enthalpie</span>Zustand 2 und 3 haben beide ${s.t3} °C. Trotzdem ist h₃ um ${z(a.h3-a.h2,1)} kJ/kg größer: Die Energie steckt im Dampf, den der Befeuchter zugibt.`; cls+=" p"; }
+  $("n2").className=cls; $("n2").innerHTML=n;
+  zeichne2();
+}
+function zeichne2(){
+  const g=$("c2").getContext("2d"); grund(g);
+  const s=st2, a=aufbereiten(s.t1,s.f1,s.t3,s.f3,s.V);
+  pfeil(g, P_(a.x1,s.t1), P_(a.x1,s.t3), "#C4401C");
+  if (!a.entfeuchten) pfeil(g, P_(a.x1,s.t3), P_(a.x3,s.t3), "#1A5FA8");
+  punkt(g,a.x1,s.t1,"#0D2B4E","1"); punkt(g,a.x1,s.t3,"#0D2B4E","2"); punkt(g,a.x3,s.t3,"#0D2B4E","3");
+}
+
+zeigeFall({...NOVAK}); setz2(); mark(0);
+if (typeof module!=="undefined") module.exports={};
+</script>
+</body>
+</html>

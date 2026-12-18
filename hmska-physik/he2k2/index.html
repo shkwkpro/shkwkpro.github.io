@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausdehnung · HE 2 · Technische Physik</title>
+<!-- HMS Technische Physik, HE 2 Kapitel 2 (Skript 04), Simulation "Ausdehnung".
+     Gebaut 16.10.2026. Eigenständig: kein Internet, keine Bibliothek, keine
+     Speicherung. Stoffwerte wie Skript 04 (he2_04_abbildungen.py):
+     alpha in mm/(m·K) nach Nussbaum 299.1.083 V3 (2024), Kupfer 16,5e-6 1/K
+     (Zeitler/Simon, Physik für Techniker, 7. Aufl., Tab. 7.1);
+     Dichte Wasser: 0–9 °C Wikipedia "Dichteanomalie" (8/9 °C Tanaka 2001),
+     10–90 °C Engineering ToolBox; gamma 20 °C 0,21e-3 1/K (Lehrbuch Tab. 7.2).
+     Prüfung: pruefung_he2k2.js (Presets gegen Zahlenmodell). -->
+<style>
+:root{--navy:#0D2B4E;--blau:#1A5FA8;--hblau:#E8F0F9;--petrol:#0B7375;
+  --hpetrol:#E3F4F4;--amber:#F2A541;--hamber:#FFF4E0;--koralle:#C4401C;
+  --hkoralle:#FDE9E4;--violett:#6C4AB6;--grau:#5F5E5A;--hgrau:#F1EFE8;
+  --linie:#B4B2A9}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;font-size:17px;line-height:1.45;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}
+header .in{max-width:880px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:27px}
+header p{margin:0;font-size:15px;opacity:.85}
+header a{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 60px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+nav button{flex:1 1 220px;padding:11px 14px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;
+  color:var(--navy);text-align:left}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--grau)}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+nav button.on b{color:rgba(255,255,255,.75)}
+section{display:none}section.on{display:block}
+h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+h3{font-size:16px;color:var(--navy);margin:18px 0 8px}
+.lead{color:var(--grau);margin:0 0 16px;font-size:15.5px}
+.card{border:1.5px solid var(--linie);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.scen button{flex:1 1 190px;padding:9px 12px;border:1.5px solid var(--linie);
+  background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:14.5px;
+  color:var(--navy);text-align:left;line-height:1.3}
+.scen button b{display:block;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grau);margin-bottom:2px}
+.scen button.on{background:var(--hblau);border-color:var(--blau)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.chips button{padding:7px 13px;border:1.5px solid var(--linie);background:#fff;
+  border-radius:20px;cursor:pointer;font:inherit;font-size:14px;color:var(--grau)}
+.chips button.on{background:var(--hblau);border-color:var(--blau);color:var(--blau);font-weight:700}
+.sl{margin-bottom:12px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:2px}
+.sl .nm{font-weight:700;color:var(--navy)}
+.sl .nm span{font-weight:400;color:var(--grau);font-size:13.5px}
+.sl .vl{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blau);cursor:pointer;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.canvas-box{border:1.5px solid var(--linie);border-radius:10px;padding:8px;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto}
+.formula{background:var(--hgrau);border-radius:8px;padding:10px 13px;
+  font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.75}
+.formula b{color:var(--navy)}
+.meters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.meter{flex:1 1 150px;border:1.5px solid var(--linie);border-radius:8px;padding:8px 11px}
+.meter .k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--grau);font-weight:700}
+.meter .v{font-size:21px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.meter .s{font-size:13px;color:var(--grau)}
+.meter.ref{border-style:dashed}
+.note{border-left:5px solid var(--linie);background:var(--hgrau);
+  border-radius:0 8px 8px 0;padding:10px 14px;font-size:15px;margin:12px 0 0}
+.note.a{border-left-color:var(--amber);background:var(--hamber)}
+.note.k{border-left-color:var(--koralle);background:var(--hkoralle)}
+.note .kz{font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase;
+  font-size:12px;display:block;margin-bottom:2px}
+ol.auf li{margin-bottom:8px}
+.nu{text-transform:none}
+.quelle{font-size:13px;color:var(--grau);margin-top:26px;border-top:1.5px solid var(--linie);padding-top:10px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="eyebrow">Technische Physik · HE 2 Wärmetechnik · Kapitel 2</div>
+  <h1>Alles dehnt sich aus</h1>
+  <p>Simulation zu Skript 04 · <a href="../">alle Übungen</a></p>
+</div></header>
+<div class="wrap">
+<nav>
+  <button class="on" data-t="t1"><b>Teil 1</b>Rohre werden länger</button>
+  <button data-t="t2"><b>Teil 2</b>Heizungswasser und MAG</button>
+  <button data-t="t3"><b>Aufträge</b>Was Sie hier herausfinden sollen</button>
+</nav>
+
+<!-- ============================== TEIL 1 -->
+<section id="t1" class="on">
+  <h2>Längenausdehnung einer Rohrleitung</h2>
+  <p class="lead">Wählen Sie Werkstoff, Länge und Temperaturen. Die
+  Temperaturänderung Δϑ ergibt sich daraus. Die Balken zeigen alle Werkstoffe
+  bei denselben Werten – Ihr Werkstoff ist hervorgehoben, Kupfer ist die Referenz.</p>
+  <div class="scen" id="sc1"></div>
+  <div class="card">
+    <div class="chips" id="werk"></div>
+    <div class="grid">
+      <div class="sl"><div class="top"><span class="nm">Ausgangslänge l₀ <span>in m</span></span><span class="vl" id="vL"></span></div>
+        <input type="range" id="L" min="0.5" max="30" step="0.5"></div>
+      <div class="sl"><div class="top"><span class="nm">Δϑ <span>(ergibt sich)</span></span><span class="vl" id="vDT"></span></div>
+        <div style="height:6px"></div></div>
+      <div class="sl"><div class="top"><span class="nm">Temperatur kalt ϑ₁ <span>in °C</span></span><span class="vl" id="vT1"></span></div>
+        <input type="range" id="T1" min="-20" max="40" step="1"></div>
+      <div class="sl"><div class="top"><span class="nm">Temperatur warm ϑ₂ <span>in °C</span></span><span class="vl" id="vT2"></span></div>
+        <input type="range" id="T2" min="-20" max="95" step="1"></div>
+    </div>
+  </div>
+  <div class="canvas-box"><canvas id="c1" width="840" height="330"></canvas></div>
+  <div class="formula" id="f1"></div>
+  <div class="meters" id="m1"></div>
+  <div class="note" id="n1"></div>
+</section>
+
+<!-- ============================== TEIL 2 -->
+<section id="t2">
+  <h2>Volumenzunahme von Heizungswasser</h2>
+  <p class="lead">Die Masse des Wassers bleibt gleich, die Dichte sinkt beim
+  Erwärmen. Darum wächst das Volumen. Gestrichelt umrandet: dieselbe Rechnung mit einem
+  festen γ = 0,21 · 10⁻³ 1/K (gilt nur bei 20 °C).</p>
+  <div class="scen" id="sc2"></div>
+  <div class="card">
+    <div class="sl"><div class="top"><span class="nm">Anlagenvolumen V₀ <span>in l</span></span><span class="vl" id="vV"></span></div>
+      <input type="range" id="V" min="20" max="1000" step="10"></div>
+    <div class="grid">
+      <div class="sl"><div class="top"><span class="nm">Fülltemperatur ϑ₁ <span>in °C</span></span><span class="vl" id="vW1"></span></div>
+        <input type="range" id="W1" min="0" max="90" step="1"></div>
+      <div class="sl"><div class="top"><span class="nm">Betriebstemperatur ϑ₂ <span>in °C</span></span><span class="vl" id="vW2"></span></div>
+        <input type="range" id="W2" min="0" max="90" step="1"></div>
+    </div>
+  </div>
+  <div class="canvas-box"><canvas id="c2" width="840" height="360"></canvas></div>
+  <div class="formula" id="f2"></div>
+  <div class="meters" id="m2"></div>
+  <div class="note" id="n2"></div>
+</section>
+
+<!-- ============================== AUFTRÄGE -->
+<section id="t3">
+  <h2>Beobachtungsaufträge</h2>
+  <p class="lead">Notieren Sie Ihre Antworten im Skript (Kapitel 2, Kapitelabschluss).</p>
+  <div class="card"><ol class="auf">
+    <li><b>Teil 1, Szenario „Steigleitung Frau Novak“.</b> Verdoppeln Sie die Länge.
+      Was passiert mit Δl? Verdoppeln Sie danach Δϑ. Welche Regel erkennen Sie?</li>
+    <li><b>Teil 1.</b> Stellen Sie ϑ₂ kleiner als ϑ₁ ein. Was zeigt die Anzeige,
+      und was bedeutet das für die Rohrleitung im Winter?</li>
+    <li><b>Teil 2, Szenario „Frau Novak“.</b> Vergleichen Sie ΔV mit Dichte und
+      ΔV mit festem γ. Bei welcher Betriebstemperatur liegen beide nah beieinander? Warum?</li>
+    <li><b>Teil 2, Szenario „Anomalie“.</b> Erwärmen Sie Wasser von 0 °C auf 4 °C.
+      Was passiert mit dem Volumen – und was danach bis 10 °C?</li>
+  </ol></div>
+  <div class="quelle">Stoffwerte: R. Nussbaum AG, Themenwelt Längenausdehnung,
+  Dok. 299.1.083 V3 (2024) · Kupfer: Zeitler/Simon, Physik für Techniker,
+  7. Aufl., Tab. 7.1 · Dichte Wasser: Wikipedia „Dichteanomalie“ (0–7 °C),
+  The Engineering ToolBox „Water – Density“ (10–90 °C), abgerufen 16.10.2026.
+  Werte für 20 bis 100 °C; unter 20 °C wird α als gleich angenommen.</div>
+</section>
+</div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------ Modell
+const WERK = [
+  {n:"Kupfer", a:0.0165, ref:true},
+  {n:"Edelstahl 1.4401", a:0.0165},
+  {n:"Stahlrohr verzinkt", a:0.012},
+  {n:"Verbundrohr PE-Xc/Al/PE-X", a:0.03},
+  {n:"PB", a:0.13},
+  {n:"PE-RT", a:0.15},
+  {n:"PE-Xc", a:0.21}];
+// Dichte in kg/m³ (Stützstellen; dazwischen linear)
+const RHO = {0:999.84,1:999.899,2:999.94,3:999.964,4:999.972,5:999.964,
+  6:999.94,7:999.901,8:999.85,9:999.78,10:999.70,20:998.21,30:995.65,
+  40:992.22,50:988.04,60:983.20,70:977.76,80:971.79,90:965.31};
+const RK = Object.keys(RHO).map(Number).sort((a,b)=>a-b);
+function rho(t){
+  if (t<=0) return RHO[0];
+  if (t>=90) return RHO[90];
+  if (RHO[t]!==undefined) return RHO[t];
+  let i=0; while(RK[i+1]<t) i++;
+  const a=RK[i], b=RK[i+1];
+  return RHO[a]+(RHO[b]-RHO[a])*(t-a)/(b-a);
+}
+const GAMMA20 = 0.21e-3;
+function dl(a,L,dT){ return a*L*dT; }                 // mm
+function dV(V,t1,t2){ return V*(rho(t1)/rho(t2)-1); } // l
+function dVg(V,t1,t2){ return V*GAMMA20*(t2-t1); }
+
+// ------------------------------------------------------------ Format
+function z(v,n){ const s=(Math.round(v*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+  return s.replace("-","−").replace(".",","); }
+function zf(v){ return z(v, Math.abs(v)<10?2:1); }
+
+// ------------------------------------------------------------ Tabs
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); document.getElementById(b.dataset.t).classList.add("on");
+  zeichne();
+});
+
+// ------------------------------------------------------------ Teil 1
+const S1 = [
+  {k:"Skript 04 · Musterbeispiel", t:"Steigleitung Frau Novak", w:0, L:9, t1:15, t2:60},
+  {k:"Skript 04 · Fehlersuchblatt", t:"Kältemittelleitung Winter/Sommer", w:0, L:6, t1:-10, t2:50},
+  {k:"Skript 04 · Zusatzaufgabe 3", t:"Heizungsleitung Stahl", w:2, L:24, t1:10, t2:79},
+  {k:"Vergleich", t:"Verbundrohr statt Kupfer", w:3, L:9, t1:15, t2:60}];
+const st1 = {w:0, L:9, t1:15, t2:60};
+const $ = id=>document.getElementById(id);
+S1.forEach((s,i)=>{ const b=document.createElement("button");
+  b.innerHTML=`<b>${s.k}</b>${s.t}`; b.onclick=()=>{Object.assign(st1,
+  {w:s.w,L:s.L,t1:s.t1,t2:s.t2}); setz1(); markScen("sc1",i);}; $("sc1").appendChild(b);});
+WERK.forEach((w,i)=>{ const b=document.createElement("button"); b.textContent=w.n;
+  b.onclick=()=>{st1.w=i; setz1(); markScen("sc1",-1);}; $("werk").appendChild(b);});
+function markScen(id,i){ [...$(id).children].forEach((b,j)=>b.classList.toggle("on",j===i)); }
+["L","T1","T2"].forEach(id=>$(id).oninput=()=>{ st1.L=+$("L").value; st1.t1=+$("T1").value;
+  st1.t2=+$("T2").value; markScen("sc1",-1); rechne1(); });
+function setz1(){ $("L").value=st1.L; $("T1").value=st1.t1; $("T2").value=st1.t2; rechne1(); }
+
+function rechne1(){
+  const w=WERK[st1.w], dT=st1.t2-st1.t1, d=dl(w.a,st1.L,dT), dcu=dl(0.0165,st1.L,dT);
+  [...$("werk").children].forEach((b,j)=>b.classList.toggle("on",j===st1.w));
+  $("vL").textContent=z(st1.L,1)+" m"; $("vT1").textContent=z(st1.t1,0)+" °C";
+  $("vT2").textContent=z(st1.t2,0)+" °C"; $("vDT").textContent=z(dT,0)+" K";
+  $("f1").innerHTML=`<div><b>Δϑ</b> = ϑ₂ − ϑ₁ = ${z(st1.t2,0)} °C − (${z(st1.t1,0)} °C) = ${z(dT,0)} K</div>`+
+    `<div><b>Δl</b> = α · l₀ · Δϑ = ${z(w.a,4)} mm/(m · K) · ${z(st1.L,1)} m · ${z(dT,0)} K = <b>${zf(d)} mm</b></div>`;
+  const f = Math.abs(dcu)>1e-9 ? d/dcu : NaN;
+  $("m1").innerHTML=`<div class="meter"><div class="k">Längenänderung</div><div class="v">${zf(d)} mm</div><div class="s">${w.n}</div></div>`+
+    `<div class="meter ref"><div class="k">Referenz Kupfer</div><div class="v">${zf(dcu)} mm</div><div class="s">gleiche Länge, gleiches Δϑ</div></div>`+
+    `<div class="meter"><div class="k">im Vergleich zu Kupfer</div><div class="v">${isNaN(f)?"–":z(f,1)+"-mal"}</div><div class="s">so stark</div></div>`;
+  let n;
+  if (dT===0) n=`<span class="kz">Keine Temperaturänderung</span>Δϑ = 0 K – das Rohr bleibt so lang, wie es ist.`;
+  else if (dT<0) n=`<span class="kz">Abkühlung</span>Δϑ ist negativ, also ist auch Δl negativ: Das Rohr wird <b>kürzer</b>. Wird eine Leitung im Sommer warm verlegt, zieht sie sich im Winter zusammen – auch das muss der Festpunkt aushalten.`;
+  else if (w.a>=0.1) n=`<span class="kz">Kunststoff</span>${w.n} wird ${z(f,1)}-mal so lang wie Kupfer. „Weich“ heißt nicht „dehnt sich weniger“: Ohne Festpunkte und Dehnraum biegt sich die Leitung zwischen den Schellen durch.`;
+  else n=`<span class="kz">Metall oder Verbund</span>Kleiner Koeffizient, kleine Längenänderung. Trotzdem: Auf 10 m und 50 K sind es bei Kupfer schon über 8 mm.`;
+  $("n1").className="note"+(dT<0?" a":(w.a>=0.1?" k":"")); $("n1").innerHTML=n;
+  zeichne1();
+}
+
+function zeichne1(){
+  const c=$("c1"), g=c.getContext("2d"), W=c.width, H=c.height;
+  g.clearRect(0,0,W,H);
+  const dT=st1.t2-st1.t1, werte=WERK.map(w=>dl(w.a,st1.L,dT));
+  const mx=Math.max(1,...werte.map(Math.abs));
+  // Skala: schöne Obergrenze
+  const st=[1,2,5,10,20,25,50,100,200,250,500,1000,2000];
+  let top=st.find(s=>s*5>=mx)*5||mx;
+  const x0=230, x1=W-70, y0=34, zh=38;
+  g.font="15px Calibri, Carlito, sans-serif"; g.fillStyle="#5F5E5A";
+  g.fillText("Längenänderung Δl in mm (gleiche Länge, gleiches Δϑ)", x0, 20);
+  const neg = dT<0, xa = neg ? x1 : x0;
+  for(let i=0;i<=5;i++){ const v=top*i/5, x= neg ? x1-(x1-x0)*i/5 : x0+(x1-x0)*i/5;
+    g.strokeStyle="#B4B2A9"; g.lineWidth=1; g.beginPath(); g.moveTo(x,y0); g.lineTo(x,y0+zh*WERK.length); g.stroke();
+    g.fillStyle="#5F5E5A"; g.textAlign="center"; g.fillText((neg&&v?"−":"")+z(v, top<10?1:0), x, y0+zh*WERK.length+18); }
+  WERK.forEach((w,i)=>{
+    const y=y0+i*zh+7, v=werte[i], bw=(x1-x0)*Math.abs(v)/top;
+    const sel=i===st1.w;
+    g.textAlign="right"; g.fillStyle=sel?"#0D2B4E":"#5F5E5A";
+    g.font=(sel?"bold ":"")+"15px Calibri, Carlito, sans-serif";
+    g.fillText(w.n, x0-10, y+17);
+    g.fillStyle = sel ? "#1A5FA8" : (w.ref ? "#E3F4F4" : "#E8F0F9");
+    g.strokeStyle = sel ? "#1A5FA8" : (w.ref ? "#0B7375" : "#B4B2A9");
+    g.lineWidth = w.ref ? 2 : 1; if (w.ref) g.setLineDash([6,3]);
+    const bx = neg ? x1-bw : x0;
+    g.fillRect(bx,y,bw,24); g.strokeRect(bx,y,bw,24); g.setLineDash([]);
+    g.textAlign = neg ? "right" : "left"; g.fillStyle="#0D2B4E";
+    g.font=(sel?"bold ":"")+"14px Calibri, Carlito, sans-serif";
+    const tx = neg ? bx-6 : bx+bw+6;
+    g.fillText(zf(v)+" mm", Math.max(70, Math.min(W-4, tx)), y+17);
+  });
+  g.textAlign="left";
+}
+
+// ------------------------------------------------------------ Teil 2
+const S2 = [
+  {k:"Skript 04 · Aufgabe 10", t:"Heizung Frau Novak", V:180, t1:10, t2:70},
+  {k:"Skript 04 · Rechentraining 2", t:"Anlage 250 l", V:250, t1:10, t2:80},
+  {k:"Skript 04 · Zusatzaufgabe 4", t:"Trinkwasser 300 l (nur Wasser)", V:300, t1:10, t2:60},
+  {k:"Anomalie", t:"Wasser von 0 °C auf 4 °C", V:1000, t1:0, t2:4}];
+const st2={V:180,t1:10,t2:70};
+S2.forEach((s,i)=>{ const b=document.createElement("button"); b.innerHTML=`<b>${s.k}</b>${s.t}`;
+  b.onclick=()=>{Object.assign(st2,{V:s.V,t1:s.t1,t2:s.t2}); setz2(); markScen("sc2",i);}; $("sc2").appendChild(b);});
+["V","W1","W2"].forEach(id=>$(id).oninput=()=>{ st2.V=+$("V").value; st2.t1=+$("W1").value;
+  st2.t2=+$("W2").value; markScen("sc2",-1); rechne2(); });
+function setz2(){ $("V").value=st2.V; $("W1").value=st2.t1; $("W2").value=st2.t2; rechne2(); }
+
+function rechne2(){
+  const {V,t1,t2}=st2, r1=rho(t1), r2=rho(t2), m=V/1000*r1, V2=m/r2*1000,
+        d=dV(V,t1,t2), dg=dVg(V,t1,t2);
+  $("vV").textContent=z(V,0)+" l"; $("vW1").textContent=z(t1,0)+" °C"; $("vW2").textContent=z(t2,0)+" °C";
+  const zw = (RHO[t1]===undefined||RHO[t2]===undefined) ? " (zwischen Tabellenwerten gemittelt)" : "";
+  $("f2").innerHTML=`<div><b>m</b> = V₀ · ρ₁ = ${z(V/1000,3)} m³ · ${z(r1,2)} kg/m³ = ${z(m,2)} kg</div>`+
+    `<div><b>V₂</b> = m / ρ₂ = ${z(m,2)} kg / ${z(r2,2)} kg/m³ = ${z(V2,2)} l</div>`+
+    `<div><b>ΔV</b> = V₂ − V₀ = <b>${z(d,2)} l</b> (${z(d/V*100,2)} %)${zw}</div>`;
+  $("m2").innerHTML=`<div class="meter"><div class="k">ΔV mit Dichte</div><div class="v">${z(d,2)} l</div><div class="s">${d>=0?"so viel muss ins MAG":"so viel gibt das MAG zurück"}</div></div>`+
+    `<div class="meter ref"><div class="k">ΔV mit festem <span class="nu">γ</span></div><div class="v">${z(dg,2)} l</div><div class="s">γ = 0,21 · 10⁻³ 1/K</div></div>`+
+    `<div class="meter"><div class="k">Abweichung</div><div class="v">${(Math.abs(d)>1e-6 && d*dg>0)?z((dg-d)/Math.abs(d)*100,0)+" %":"–"}</div><div class="s">${(d*dg>0||Math.abs(d)<1e-6)?"γ-Rechnung gegen Dichte":"γ-Rechnung gilt hier nicht"}</div></div>`;
+  let n, cls="note";
+  if (t1===t2) n=`<span class="kz">Keine Temperaturänderung</span>Das Volumen bleibt gleich.`;
+  else if (t2<t1 && t1<=4) {n=`<span class="kz">Unter 4 °C</span>Hier dehnt sich Wasser beim <b>Abkühlen</b> aus – die Anomalie.`; cls+=" a";}
+  else if (t2<t1) {n=`<span class="kz">Abkühlung</span>ΔV ist negativ: Das Wasser zieht sich zusammen. Das MAG gibt Wasser an die Anlage zurück, der Druck sinkt.`; cls+=" a";}
+  else if (t2<=4) {n=`<span class="kz">Anomalie</span>Zwischen 0 °C und 4 °C steigt die Dichte beim Erwärmen. Das Volumen wird <b>kleiner</b>, obwohl das Wasser wärmer wird.`; cls+=" a";}
+  else if (t2>40) {n=`<span class="kz">Warum nicht mit <span class="nu">γ</span>?</span>γ von Wasser wächst mit der Temperatur. Der feste Wert von 20 °C rechnet bei ${z(t2,0)} °C zu wenig – um ${z(Math.abs(dg-d),2)} l. Ein zu kleines MAG ist die Folge.`; cls+=" k";}
+  else n=`<span class="kz"><span class="nu">γ</span> ist nicht fest</span>Unter 20 °C ist γ von Wasser kleiner als 0,21 · 10⁻³ 1/K, darüber größer. Der feste Wert passt nur, wenn der Bereich ungefähr um 20 °C liegt – vergleichen Sie die Abweichung.`;
+  $("n2").className=cls; $("n2").innerHTML=n;
+  zeichne2();
+}
+
+function zeichne2(){
+  const c=$("c2"), g=c.getContext("2d"), W=c.width, H=c.height;
+  g.clearRect(0,0,W,H);
+  const zoom=Math.max(st2.t1,st2.t2)<=10;
+  const x0=90, x1=W-30, y0=H-50, y1=46, xe=zoom?10:90, ya=zoom?999.6:960, yb=1000,
+        dx=zoom?1:10, dy=zoom?0.1:10;
+  const X=t=>x0+(x1-x0)*t/xe, Y=r=>y0-(y0-y1)*(r-ya)/(yb-ya);
+  g.font="14px Calibri, Carlito, sans-serif";
+  for(let t=0;t<=xe+1e-9;t+=dx){ g.strokeStyle="#B4B2A9"; g.lineWidth=1; g.beginPath(); g.moveTo(X(t),y0); g.lineTo(X(t),y1); g.stroke();
+    g.fillStyle="#5F5E5A"; g.textAlign="center"; g.fillText(String(t), X(t), y0+18); }
+  for(let r=ya;r<=yb+1e-9;r+=dy){ g.beginPath(); g.moveTo(x0,Y(r)); g.lineTo(x1,Y(r)); g.stroke();
+    g.textAlign="right"; g.fillText(z(r,zoom?1:0), x0-8, Y(r)+5); }
+  g.strokeStyle="#0D2B4E"; g.lineWidth=2.5; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1+10,y0); g.moveTo(x0,y0); g.lineTo(x0,y1-10); g.stroke();
+  g.fillStyle="#5F5E5A"; g.textAlign="right"; g.fillText("Temperatur ϑ in °C", x1, y0+38);
+  g.textAlign="left"; g.fillText("Dichte ρ in kg/m³", 8, 18);
+  if (zoom){ g.fillStyle="#C4401C"; g.textAlign="right"; g.fillText("Ausschnitt 0 bis 10 °C", x1, 18); }
+  // Kurve
+  g.strokeStyle="#0B7375"; g.lineWidth=3; g.beginPath();
+  for(let t=0;t<=xe+1e-9;t+=xe/180){ const p=[X(t),Y(rho(t))]; t===0?g.moveTo(...p):g.lineTo(...p); } g.stroke();
+  // Punkte
+  [[st2.t1,"ϑ₁"],[st2.t2,"ϑ₂"]].forEach(([t,lb],i)=>{
+    const x=X(t), y=Y(rho(t));
+    g.setLineDash([4,3]); g.strokeStyle=i?"#C4401C":"#1A5FA8"; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(x,y0); g.lineTo(x,y); g.lineTo(x0,y); g.stroke(); g.setLineDash([]);
+    g.fillStyle=i?"#C4401C":"#1A5FA8"; g.beginPath(); g.arc(x,y,6,0,7); g.fill();
+    g.font="bold 15px Calibri, Carlito, sans-serif"; g.textAlign="left";
+    const unten = (i===1) || (y<y1+24);
+    g.fillText(`${lb}: ${z(rho(t),2)}`, Math.min(x+9, W-130), unten ? y+22 : y-10);
+    g.font="14px Calibri, Carlito, sans-serif";
+  });
+}
+
+setz1(); setz2();
+function zeichne(){ zeichne1(); zeichne2(); }
+// Export für die Prüfung (node)
+if (typeof module!=="undefined") module.exports={dl,dV,dVg,rho,S1,S2,WERK};
+</script>
+</body>
+</html>

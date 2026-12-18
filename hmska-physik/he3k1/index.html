@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeit und Energie – Trainer · Technische Physik · HMS Karlsruhe</title>
+<style>
+:root{--navy:#0D2B4E;--blue:#2E6FA8;--lblue:#E6F1FB;--grey:#5F5E5A;
+      --lgrey:#F1EFE8;--rule:#B4B2A9;--ok:#1E6B3A;--no:#8E2A2A;}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b1b;font-size:17px;line-height:1.45;
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:24px 16px 20px}
+header .inner{max-width:760px;margin:0 auto}
+header .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+header h1{margin:5px 0 3px;font-size:27px}
+header p{margin:0;font-size:15px;opacity:.85}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h2{font-size:21px;color:var(--navy);margin:0 0 6px}
+h3{font-size:17px;color:var(--navy);margin:22px 0 8px}
+.lead{color:var(--grey);margin:0 0 18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button{flex:1 1 190px;text-align:left;background:#fff;border:1.5px solid var(--rule);
+  border-radius:9px;padding:10px 13px;font:inherit;font-size:14.5px;color:var(--grey);cursor:pointer}
+nav button b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--blue);margin-bottom:2px}
+nav button.on{border-color:var(--navy);background:var(--lblue);color:var(--navy)}
+section{display:none}
+section.on{display:block}
+.card{border:1.5px solid var(--rule);border-radius:10px;padding:15px 17px;margin-bottom:14px}
+.card.accent{border-left:5px solid var(--blue);background:var(--lgrey)}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lvl button{background:#fff;border:1.5px solid var(--rule);border-radius:20px;
+  padding:6px 15px;font:inherit;font-size:15px;color:var(--grey);cursor:pointer}
+.lvl button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.bar{display:flex;justify-content:space-between;font-size:14px;color:var(--grey);
+  margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.streak{color:var(--blue);font-weight:700}
+.task{background:var(--lblue);border-radius:9px;padding:15px 16px;font-size:19px;
+  color:var(--navy);margin-bottom:12px;min-height:64px}
+.task .sub{display:block;font-size:14.5px;color:var(--grey);margin-top:7px;line-height:1.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input[type=text]{flex:1 1 200px;font:inherit;font-size:18px;padding:10px 12px;
+  border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.row input[type=text]:focus{outline:none;border-color:var(--blue)}
+button.go{background:var(--navy);color:#fff;border:none;border-radius:8px;
+  padding:10px 20px;font:inherit;font-size:17px;cursor:pointer}
+button.go.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.fb{margin-top:12px;border-radius:9px;padding:12px 14px;font-size:15.5px;display:none}
+.fb.on{display:block}
+.fb.ok{background:#EAF3EC;border-left:5px solid var(--ok)}
+.fb.no{background:#F6ECEC;border-left:5px solid var(--no)}
+.fb b{color:var(--navy)}
+.fb .ref{display:block;margin-top:7px;font-size:14px;color:var(--grey)}
+.choice{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.choice button{flex:1 1 130px;background:#fff;border:1.5px solid var(--rule);
+  border-radius:9px;padding:13px;font:inherit;font-size:19px;font-weight:700;
+  color:var(--navy);cursor:pointer}
+.choice button:hover{background:var(--lblue);border-color:var(--blue)}
+.hint{background:var(--lgrey);border-radius:9px;padding:13px 15px;font-size:14.5px;
+  color:var(--grey);margin-top:20px}
+table.ref{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+table.ref td{border-top:1px solid var(--rule);padding:5px 4px;vertical-align:top}
+table.ref td:first-child{white-space:nowrap;font-weight:700;color:var(--navy);width:42%}
+footer{max-width:760px;margin:0 auto;padding:0 16px 40px;font-size:13px;
+  color:var(--grey);border-top:1.5px solid var(--rule);padding-top:14px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<header><div class="inner">
+  <div class="eyebrow">Heinrich-Meidinger-Schule Karlsruhe · Handlungseinheit 3</div>
+  <h1>Arbeit und Energie – Trainer</h1>
+  <p>Technische Physik · Fachschule für Technik · Skript Kapitel 1 „Arbeit und Energie“</p>
+</div></header>
+
+<div class="wrap">
+
+<nav>
+  <button id="navU" class="on"><b>Teil 1</b>Einheiten umrechnen: J · kJ · Nm · Wh · kWh</button>
+  <button id="navR"><b>Teil 2</b>Arbeit berechnen – Wert <i>und</i> Einheit</button>
+  <button id="navK"><b>Teil 3</b>kW oder kWh? Leistung von Arbeit trennen</button>
+</nav>
+
+<!-- ════════════════ TEIL 1 ════════════════ -->
+<section id="secU" class="on">
+  <h2>Einheiten umrechnen</h2>
+  <p class="lead">Jede Runde ist neu erzeugt. Dezimaltrennzeichen ist das
+  <b>Komma</b>. Tausenderpunkte dürfen Sie weglassen.</p>
+
+  <div class="lvl">
+    <button id="uA" class="on">Grundstufe</button>
+    <button id="uB">Praxisstufe SHK</button>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <span>Runde <b id="uRound">1</b> · richtig: <b id="uRight">0</b> von <b id="uTotal">0</b></span>
+      <span class="streak" id="uStreak"></span>
+    </div>
+    <div class="task" id="uTask"></div>
+    <div class="row">
+      <input type="text" id="uIn" inputmode="decimal" placeholder="Zahlenwert eingeben" autocomplete="off">
+      <button class="go" id="uGo">Prüfen</button>
+      <button class="go ghost" id="uNext">Weiter</button>
+    </div>
+    <div class="fb" id="uFb"></div>
+  </div>
+
+  <div class="card accent">
+    <h3 style="margin-top:0">Was Sie dafür brauchen</h3>
+    <table class="ref">
+      <tr><td>1 Nm = 1 J = 1 Ws</td><td>Arbeit, Energie und Wärmemenge haben dieselbe Einheit.</td></tr>
+      <tr><td>1 kJ = 1 000 J</td><td>1 MJ = 1 000 kJ = 1 000 000 J</td></tr>
+      <tr><td>1 Wh = 3 600 J</td><td>weil 1 h = 3 600 s und 1 W = 1 J/s</td></tr>
+      <tr><td>1 kWh = 3 600 kJ = 3,6 MJ</td><td>1 kWh = 1 000 Wh</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════ TEIL 2 ════════════════ -->
+<section id="secR">
+  <h2>Arbeit berechnen – Wert <i>und</i> Einheit</h2>
+  <p class="lead">Die Einheit wird <b>nicht</b> vorgegeben. Schreiben Sie sie
+  selbst dazu, zum Beispiel <i>9,81 kJ</i> oder <i>9810 J</i> – beides wird
+  anerkannt, wenn es dasselbe bedeutet.</p>
+
+  <div class="lvl">
+    <button id="rA" class="on">Grundstufe</button>
+    <button id="rB">Praxisstufe SHK</button>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <span>Runde <b id="rRound">1</b> · richtig: <b id="rRight">0</b> von <b id="rTotal">0</b></span>
+      <span class="streak" id="rStreak"></span>
+    </div>
+    <div class="task" id="rTask"></div>
+    <div class="row">
+      <input type="text" id="rIn" inputmode="decimal" placeholder="z. B. 11,77 kJ" autocomplete="off">
+      <button class="go" id="rGo">Prüfen</button>
+      <button class="go ghost" id="rNext">Weiter</button>
+    </div>
+    <div class="fb" id="rFb"></div>
+  </div>
+
+  <div class="card accent">
+    <h3 style="margin-top:0">Formeln aus Kapitel 1</h3>
+    <table class="ref">
+      <tr><td>W = F · s</td><td>Arbeit allgemein: Kraft mal Weg <i>in Richtung der Kraft</i></td></tr>
+      <tr><td>F<sub>G</sub> = m · g</td><td>Gewichtskraft, g = 9,81 m/s²</td></tr>
+      <tr><td>W<sub>hub</sub> = m · g · h</td><td>Hubarbeit = Lageenergie, die das Bauteil danach hat</td></tr>
+      <tr><td>W = P · t</td><td>elektrische Arbeit; kW · h ergibt kWh</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════ TEIL 3 ════════════════ -->
+<section id="secK">
+  <h2>kW oder kWh?</h2>
+  <p class="lead">Kai Ahnung sagt: „Der Kessel hat 24 kWh.“ Das ist der
+  häufigste Fehler in diesem Kapitel. Entscheiden Sie, welche Einheit in den
+  Satz gehört.</p>
+
+  <div class="card">
+    <div class="bar">
+      <span>Runde <b id="kRound">1</b> · richtig: <b id="kRight">0</b> von <b id="kTotal">0</b></span>
+      <span class="streak" id="kStreak"></span>
+    </div>
+    <div class="task" id="kTask"></div>
+    <div class="choice">
+      <button id="kW">kW</button>
+      <button id="kWh">kWh</button>
+    </div>
+    <div class="fb" id="kFb"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="go ghost" id="kNext">Weiter</button>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3 style="margin-top:0">Die Trennlinie</h3>
+    <table class="ref">
+      <tr><td>kW – Leistung</td><td>Wie stark? Gilt in <i>diesem Augenblick</i>. Steht auf dem Typenschild.</td></tr>
+      <tr><td>kWh – Arbeit / Energie</td><td>Wie viel über eine <i>Zeitspanne</i>? Steht auf der Rechnung und am Zähler.</td></tr>
+      <tr><td>Probe</td><td>Passt „pro Jahr“, „im Monat“, „seit Januar“ dazu? Dann ist es kWh.</td></tr>
+    </table>
+  </div>
+
+  <div class="hint">
+    <b>Offline nutzbar:</b> Sie können diese Seite auf dem Handy speichern und
+    danach ohne Internet üben. Im Browser auf „Teilen“ bzw. das Menü tippen und
+    „Zum Startbildschirm hinzufügen“ wählen.
+  </div>
+</section>
+
+</div>
+
+<footer>Heinrich-Meidinger-Schule Karlsruhe · Technische Physik · Unterrichtsmaterial M. Montenegro ·
+Es werden keine Daten gespeichert oder übertragen.</footer>
+
+<script>
+/* ===== LOGIK-ANFANG (rein, ohne DOM – wird so auch getestet) ===== */
+var G = 9.81;
+
+function zufall(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function waehle(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* Zahl deutsch formatieren, hoechstens n Nachkommastellen, ohne Nullenschwanz */
+function fmt(x, n){
+  if (n === undefined) n = 2;
+  var s = x.toFixed(n);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  var t = s.split('.');
+  t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return t.join(',');
+}
+
+/* Umrechnungsfaktoren auf Joule */
+var EINHEIT = {
+  'j': 1, 'nm': 1, 'ws': 1,
+  'kj': 1e3, 'mj': 1e6,
+  'wh': 3600, 'kwh': 3.6e6, 'mwh': 3.6e9
+};
+var SCHREIBWEISE = {'j':'J','nm':'Nm','ws':'Ws','kj':'kJ','mj':'MJ',
+                    'wh':'Wh','kwh':'kWh','mwh':'MWh'};
+
+/* Eingabe "12,5 kJ" -> {zahl:12.5, einheit:'kj'}; Einheit darf fehlen */
+function lies(s){
+  if (typeof s !== 'string') return null;
+  s = s.trim().replace(/ | /g, ' ');
+  if (!s) return null;
+  s = s.replace(/\.(?=\d{3}(\D|$))/g, '');   // Tausenderpunkt
+  s = s.replace(/(\d)[\s\u00a0\u202f\u2009]+(?=\d)/g, '$1');   // Tausenderluecke
+  var m = s.match(/^([+-]?\d+(?:[.,]\d+)?)\s*([A-Za-zµ]*)$/);
+  if (!m) return null;
+  var zahl = parseFloat(m[1].replace(',', '.'));
+  if (!isFinite(zahl)) return null;
+  var e = m[2].toLowerCase();
+  return { zahl: zahl, einheit: e };
+}
+
+/* relative Toleranz: 1 %, mindestens aber die Rundung auf 3 gueltige Stellen */
+function passt(ist, soll){
+  if (soll === 0) return Math.abs(ist) < 1e-9;
+  return Math.abs(ist - soll) / Math.abs(soll) <= 0.012;
+}
+
+/* ---------- Teil 1: Einheiten umrechnen ---------- */
+var PAARE_A = [
+  ['kj','j'], ['j','kj'], ['mj','kj'], ['kj','mj'],
+  ['nm','j'], ['j','nm'], ['kwh','wh'], ['wh','kwh']
+];
+var PAARE_B = [
+  ['kwh','mj'], ['mj','kwh'], ['kwh','kj'], ['kj','kwh'],
+  ['wh','kj'], ['kj','wh'], ['mj','kwh'], ['kwh','kj']
+];
+var ANLASS = {
+  'kwh': ['Der Wärmemengenzähler der Wohnung zeigt', 'Die Jahresabrechnung nennt',
+          'Der Pufferspeicher gibt über den Tag'],
+  'mj':  ['Ein Datenblatt gibt den Energieinhalt mit', 'Die Wärmemenge beträgt'],
+  'kj':  ['Für die Erwärmung des Speichers sind', 'Die Hubarbeit beträgt'],
+  'j':   ['Die verrichtete Arbeit beträgt', 'Der Rechner zeigt'],
+  'nm':  ['Am Drehmomentschlüssel stehen', 'Die Arbeit beträgt'],
+  'wh':  ['Der Zähler zeigt', 'Die Batterie speichert']
+};
+
+function genUmrechnung(stufe){
+  var paar, von, nach, wert, i;
+  for (i = 0; i < 200; i++){
+    paar = waehle(stufe === 'B' ? PAARE_B : PAARE_A);
+    von = paar[0]; nach = paar[1];
+    wert = waehle([1.5, 2, 2.5, 3, 3.6, 4, 4.5, 5, 6, 7.2, 8, 9, 12, 15, 18,
+                   20, 24, 25, 30, 36, 45, 50, 60, 72, 80, 90, 100, 120, 150,
+                   180, 240, 250, 300, 360, 400, 500, 600, 750, 900]);
+    if (von === 'j' || von === 'nm' || von === 'ws') wert = wert * 1000;
+    if (von === 'wh' && nach === 'kwh') wert = wert * 10;
+    var soll = wert * EINHEIT[von] / EINHEIT[nach];
+    if (soll < 0.01 || soll > 5e6) continue;
+    // sauberes Ergebnis: hoechstens drei Nachkommastellen
+    if (Math.abs(soll * 1000 - Math.round(soll * 1000)) > 1e-6) continue;
+    return {
+      von: von, nach: nach, wert: wert, soll: soll,
+      frage: waehle(ANLASS[von]) + ' ' + fmt(wert, 3) + ' ' +
+             SCHREIBWEISE[von] + '. Wie viel ist das in ' +
+             SCHREIBWEISE[nach] + '?',
+      hilfe: hinweisUmrechnung(von, nach)
+    };
+  }
+  return null;
+}
+
+function hinweisUmrechnung(von, nach){
+  var f = EINHEIT[von] / EINHEIT[nach];
+  if (f >= 1) return '1 ' + SCHREIBWEISE[von] + ' = ' + fmt(f, 4) + ' ' +
+                     SCHREIBWEISE[nach] + ' – also mal ' + fmt(f, 4) + '.';
+  return '1 ' + SCHREIBWEISE[nach] + ' = ' + fmt(1 / f, 4) + ' ' +
+         SCHREIBWEISE[von] + ' – also geteilt durch ' + fmt(1 / f, 4) + '.';
+}
+
+/* ---------- Teil 2: Arbeit berechnen ---------- */
+var LASTEN_A = [
+  ['ein Warmwasserspeicher', 'Speicher'],
+  ['ein Gussheizkörper', 'Heizkörper'],
+  ['ein Kanister mit Heizungswasser', 'Kanister'],
+  ['eine Badewanne (leer)', 'Wanne']
+];
+var LASTEN_B = [
+  ['ein 300-Liter-Speicher, gefüllt', 'Speicher'],
+  ['ein Gussheizkessel', 'Kessel'],
+  ['eine Abwasserhebeanlage', 'Hebeanlage'],
+  ['ein Lüftungsgerät', 'Lüftungsgerät']
+];
+
+function genRechnen(stufe){
+  var art = stufe === 'B'
+    ? waehle(['hub', 'hub', 'kraft', 'elektrisch', 'wasser'])
+    : waehle(['hub', 'hub', 'kraft', 'elektrisch']);
+  var m, h, F, s, P, t, soll, frage, hilfe, formel;
+
+  if (art === 'hub'){
+    var last = waehle(stufe === 'B' ? LASTEN_B : LASTEN_A);
+    m = stufe === 'B' ? zufall(12, 60) * 10 : zufall(4, 30) * 5;
+    h = waehle([2, 2.5, 3, 3.5, 4, 5, 6, 7.5, 9, 12]);
+    soll = m * G * h;
+    frage = 'Auf der Baustelle wird ' + last[0] + ' mit ' + fmt(m, 0) +
+            ' kg um ' + fmt(h, 2) + ' m angehoben. Welche Hubarbeit ist nötig?';
+    formel = 'W = m · g · h = ' + fmt(m, 0) + ' kg · 9,81 m/s² · ' +
+             fmt(h, 2) + ' m';
+    hilfe = 'Erst die Gewichtskraft F_G = m · g bilden, dann mal die Höhe. ' +
+            'Masse in kg ist keine Kraft.';
+  } else if (art === 'wasser'){
+    var V = waehle([80, 100, 120, 150, 160, 200, 250, 300]);
+    h = waehle([3, 4, 5, 6, 7.5, 9, 12]);
+    m = V;                                   // 1 l Wasser = 1 kg
+    soll = m * G * h;
+    frage = 'Eine Druckerhöhungsanlage hebt ' + fmt(V, 0) +
+            ' Liter Trinkwasser um ' + fmt(h, 1) +
+            ' m. Welche Hubarbeit ist dafür nötig? (1 l Wasser = 1 kg)';
+    formel = 'W = m · g · h = ' + fmt(m, 0) + ' kg · 9,81 m/s² · ' +
+             fmt(h, 1) + ' m';
+    hilfe = 'Zuerst Liter in Kilogramm umdenken: 1 l Wasser wiegt 1 kg.';
+  } else if (art === 'kraft'){
+    F = stufe === 'B' ? zufall(15, 90) * 10 : zufall(5, 40) * 10;
+    s = waehle([1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12]);
+    soll = F * s;
+    frage = 'Ein Rohrbündel wird mit einer Zugkraft von ' + fmt(F, 0) +
+            ' N über ' + fmt(s, 1) + ' m gezogen. Welche Arbeit wird verrichtet?';
+    formel = 'W = F · s = ' + fmt(F, 0) + ' N · ' + fmt(s, 1) + ' m';
+    hilfe = 'Kraft und Weg zeigen hier in dieselbe Richtung – einfach ' +
+            'multiplizieren. 1 N · 1 m = 1 J.';
+  } else {
+    P = stufe === 'B' ? waehle([0.75, 1.1, 1.5, 2.1, 2.6, 4, 5.5, 7.5])
+                      : waehle([0.5, 1, 1.5, 2, 2.5, 3, 4, 5]);
+    t = waehle([0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12]);
+    soll = P * t * 3.6e6;
+    frage = 'Eine Umwälzpumpe nimmt ' + fmt(P, 2) + ' kW auf und läuft ' +
+            fmt(t, 1) + ' Stunden. Welche elektrische Arbeit hat sie ' +
+            'in dieser Zeit aufgenommen?';
+    formel = 'W = P · t = ' + fmt(P, 2) + ' kW · ' + fmt(t, 1) + ' h';
+    hilfe = 'kW mal h ergibt kWh. Leistung ist nicht Arbeit – erst die ' +
+            'Zeit macht daraus eine Energiemenge.';
+  }
+  return { soll: soll, frage: frage, formel: formel, hilfe: hilfe };
+}
+
+/* passende, gut lesbare Musterloesung zu einem Joule-Wert */
+function schoen(joule){
+  if (joule >= 3.6e6 * 0.2) return fmt(joule / 3.6e6, 3) + ' kWh';
+  if (joule >= 1e6) return fmt(joule / 1e6, 3) + ' MJ';
+  if (joule >= 1000) return fmt(joule / 1000, 2) + ' kJ';
+  return fmt(joule, 1) + ' J';
+}
+
+/* Antwort auf Teil 2 pruefen: Wert UND Einheit */
+function pruefeRechnen(eingabe, sollJoule){
+  var a = lies(eingabe);
+  if (!a) return { art: 'unlesbar' };
+  if (!a.einheit) return { art: 'ohne_einheit' };
+  var f = EINHEIT[a.einheit];
+  if (!f) return { art: 'falsche_einheit', roh: a.einheit };
+  var inJ = a.zahl * f;
+  if (passt(inJ, sollJoule)) return { art: 'richtig' };
+  // Zahl stimmt, Einheit nicht?
+  var k;
+  for (k in EINHEIT){
+    if (EINHEIT.hasOwnProperty(k) && passt(a.zahl * EINHEIT[k], sollJoule)){
+      return { art: 'einheit_falsch', gemeint: SCHREIBWEISE[k] };
+    }
+  }
+  // Gewichtskraft vergessen (Faktor g)?
+  if (passt(inJ * G, sollJoule)) return { art: 'g_vergessen' };
+  if (passt(inJ / G, sollJoule)) return { art: 'g_zuviel' };
+  return { art: 'falsch' };
+}
+
+/* ---------- Teil 3: kW oder kWh ---------- */
+var SAETZE = [
+  ['Das Typenschild der Umwälzpumpe nennt eine Nennleistung von 90 ___.', 'kW',
+   'Auf dem Typenschild steht immer eine Leistung – wie stark das Gerät im Betrieb ist.'],
+  ['Frau Novak hat im vergangenen Jahr 18 200 ___ Gas verbraucht.', 'kWh',
+   '„Im vergangenen Jahr“ ist eine Zeitspanne. Über eine Zeitspanne zählt man Energie.'],
+  ['Der Gas-Brennwertkessel im Keller hat 24 ___.', 'kW',
+   'Der Kessel hat eine Nennwärmeleistung. Wie viel er liefert, hängt von der Laufzeit ab.'],
+  ['Die Speicherladung heute Morgen hat 12 ___ gekostet.', 'kWh',
+   'Ein einzelner Ladevorgang ist eine Energiemenge, keine Leistung.'],
+  ['Der Elektroheizstab im Speicher ist mit 6 ___ angegeben.', 'kW',
+   'Ein Heizstab wird nach seiner Leistung ausgewählt.'],
+  ['Der Wärmemengenzähler im Heizungsverteiler steht auf 4 380 ___.', 'kWh',
+   'Ein Zähler zählt auf – er summiert Energie über die Zeit.'],
+  ['Samir Renz rechnet die Heizlast des Hauses mit 11,5 ___ aus.', 'kW',
+   'Die Heizlast ist die Leistung, die das Haus im Auslegungsfall braucht.'],
+  ['Die Wärmepumpe hat im Januar 940 ___ Strom aufgenommen.', 'kWh',
+   '„Im Januar“ – wieder eine Zeitspanne, also Energie.'],
+  ['Auf der Stromrechnung steht der Arbeitspreis in Cent je ___.', 'kWh',
+   'Bezahlt wird die gelieferte Energie, nicht die Leistung.'],
+  ['Der Lüftungsventilator ist mit 0,35 ___ angegeben.', 'kW',
+   'Geräteangabe ohne Zeitangabe – das ist eine Leistung.'],
+  ['Der Pufferspeicher gibt über die Nacht 9 ___ ab.', 'kWh',
+   '„Über die Nacht“ nennt die Zeitspanne. Also Energie.'],
+  ['Amira Falk legt eine Druckerhöhungsanlage mit 1,5 ___ Motorleistung aus.', 'kW',
+   'Das Wort „Leistung“ steht schon im Satz.']
+];
+
+function genKw(vorher){
+  var s;
+  for (var i = 0; i < 50; i++){
+    s = waehle(SAETZE);
+    if (s[0] !== vorher) break;
+  }
+  return { satz: s[0], richtig: s[1], warum: s[2] };
+}
+/* ===== LOGIK-ENDE ===== */
+
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = { genUmrechnung: genUmrechnung, genRechnen: genRechnen,
+                     genKw: genKw, lies: lies, pruefeRechnen: pruefeRechnen,
+                     schoen: schoen, fmt: fmt, EINHEIT: EINHEIT };
+}
+
+/* ===== OBERFLAECHE ===== */
+if (typeof document !== 'undefined'){
+(function(){
+  function id(x){ return document.getElementById(x); }
+
+  /* --- Navigation --- */
+  var tabs = [['navU','secU'], ['navR','secR'], ['navK','secK']];
+  tabs.forEach(function(t){
+    id(t[0]).onclick = function(){
+      tabs.forEach(function(u){
+        id(u[0]).classList.toggle('on', u[0] === t[0]);
+        id(u[1]).classList.toggle('on', u[1] === t[1]);
+      });
+    };
+  });
+
+  function fb(el, ok, html){
+    el.className = 'fb on ' + (ok ? 'ok' : 'no');
+    el.innerHTML = html;
+  }
+  function serie(n){ return n >= 3 ? n + ' richtig in Folge' : ''; }
+
+  /* ================= TEIL 1 ================= */
+  var uStufe = 'A', uA = null, uOffen = true;
+  var uZ = { runde: 0, richtig: 0, gesamt: 0, serie: 0 };
+
+  function uNeu(){
+    uA = genUmrechnung(uStufe);
+    uZ.runde++;
+    id('uRound').textContent = uZ.runde;
+    id('uTask').innerHTML = uA.frage +
+      '<span class="sub">Nur den Zahlenwert eintragen. Einheit ist vorgegeben: ' +
+      SCHREIBWEISE[uA.nach] + '</span>';
+    id('uIn').value = '';
+    id('uFb').className = 'fb';
+    uOffen = true;
+    id('uIn').focus();
+  }
+  function uPruef(){
+    if (!uOffen) { uNeu(); return; }
+    var a = lies(id('uIn').value);
+    if (!a){ fb(id('uFb'), false, 'Bitte einen Zahlenwert eingeben – ' +
+                'Komma als Dezimaltrennzeichen.'); return; }
+    uOffen = false; uZ.gesamt++;
+    if (passt(a.zahl, uA.soll)){
+      uZ.richtig++; uZ.serie++;
+      fb(id('uFb'), true, '<b>Richtig.</b> ' + fmt(uA.wert, 3) + ' ' +
+         SCHREIBWEISE[uA.von] + ' = ' + fmt(uA.soll, 3) + ' ' +
+         SCHREIBWEISE[uA.nach] + '.');
+    } else {
+      uZ.serie = 0;
+      fb(id('uFb'), false, '<b>Noch nicht.</b> Richtig sind ' +
+         fmt(uA.soll, 3) + ' ' + SCHREIBWEISE[uA.nach] + '.<br>' + uA.hilfe +
+         '<span class="ref">Skript Kapitel 1.2 „Arbeit, Energie und ihre ' +
+         'Einheiten“ – dort steht die Tabelle mit allen Faktoren.</span>');
+    }
+    id('uRight').textContent = uZ.richtig;
+    id('uTotal').textContent = uZ.gesamt;
+    id('uStreak').textContent = serie(uZ.serie);
+  }
+  id('uGo').onclick = uPruef;
+  id('uNext').onclick = uNeu;
+  id('uIn').onkeydown = function(e){ if (e.key === 'Enter') uPruef(); };
+  id('uA').onclick = function(){ uStufe = 'A'; id('uA').classList.add('on');
+                                 id('uB').classList.remove('on'); uNeu(); };
+  id('uB').onclick = function(){ uStufe = 'B'; id('uB').classList.add('on');
+                                 id('uA').classList.remove('on'); uNeu(); };
+
+  /* ================= TEIL 2 ================= */
+  var rStufe = 'A', rA = null, rOffen = true;
+  var rZ = { runde: 0, richtig: 0, gesamt: 0, serie: 0 };
+
+  function rNeu(){
+    rA = genRechnen(rStufe);
+    rZ.runde++;
+    id('rRound').textContent = rZ.runde;
+    id('rTask').innerHTML = rA.frage +
+      '<span class="sub">Zahlenwert <b>und</b> Einheit eingeben.</span>';
+    id('rIn').value = '';
+    id('rFb').className = 'fb';
+    rOffen = true;
+    id('rIn').focus();
+  }
+  function rPruef(){
+    if (!rOffen) { rNeu(); return; }
+    var e = pruefeRechnen(id('rIn').value, rA.soll);
+    if (e.art === 'unlesbar'){
+      fb(id('rFb'), false, 'Bitte Zahlenwert und Einheit eingeben, ' +
+         'zum Beispiel <i>11,77 kJ</i>.');
+      return;
+    }
+    if (e.art === 'ohne_einheit'){
+      fb(id('rFb'), false, '<b>Die Einheit fehlt.</b> Eine Zahl allein ist ' +
+         'kein physikalisches Ergebnis. Ergänzen Sie J, kJ, MJ, Nm, Wh oder kWh.');
+      return;
+    }
+    rOffen = false; rZ.gesamt++;
+    var loes = '<br>' + rA.formel + ' = <b>' + schoen(rA.soll) + '</b>';
+    var ref = '<span class="ref">Skript Kapitel 1 – Rechenweg mit Ansatz, ' +
+              'Einsetzen, Ergebnis mit Einheit.</span>';
+    if (e.art === 'richtig'){
+      rZ.richtig++; rZ.serie++;
+      fb(id('rFb'), true, '<b>Richtig.</b>' + loes);
+    } else if (e.art === 'einheit_falsch'){
+      rZ.serie = 0;
+      fb(id('rFb'), false, '<b>Der Zahlenwert stimmt, die Einheit nicht.</b> ' +
+         'Mit dieser Zahl gehört ' + e.gemeint + ' dazu.' + loes + ref);
+    } else if (e.art === 'g_vergessen'){
+      rZ.serie = 0;
+      fb(id('rFb'), false, '<b>Der Faktor g fehlt.</b> Sie haben mit der ' +
+         'Masse in kg gerechnet statt mit der Gewichtskraft F_G = m · g. ' +
+         'Kilogramm ist keine Kraft.' + loes + ref);
+    } else if (e.art === 'g_zuviel'){
+      rZ.serie = 0;
+      fb(id('rFb'), false, '<b>Hier gehört kein g hinein.</b> Die Kraft war ' +
+         'schon in Newton gegeben.' + loes + ref);
+    } else if (e.art === 'falsche_einheit'){
+      rZ.serie = 0;
+      fb(id('rFb'), false, '<b>„' + e.roh + '“ ist keine Einheit der Arbeit.</b> ' +
+         'Zulässig sind J, Nm, Ws, kJ, MJ, Wh, kWh.' + loes + ref);
+    } else {
+      rZ.serie = 0;
+      fb(id('rFb'), false, '<b>Noch nicht.</b> ' + rA.hilfe + loes + ref);
+    }
+    id('rRight').textContent = rZ.richtig;
+    id('rTotal').textContent = rZ.gesamt;
+    id('rStreak').textContent = serie(rZ.serie);
+  }
+  id('rGo').onclick = rPruef;
+  id('rNext').onclick = rNeu;
+  id('rIn').onkeydown = function(e){ if (e.key === 'Enter') rPruef(); };
+  id('rA').onclick = function(){ rStufe = 'A'; id('rA').classList.add('on');
+                                 id('rB').classList.remove('on'); rNeu(); };
+  id('rB').onclick = function(){ rStufe = 'B'; id('rB').classList.add('on');
+                                 id('rA').classList.remove('on'); rNeu(); };
+
+  /* ================= TEIL 3 ================= */
+  var kA = null, kOffen = true, kLetzt = '';
+  var kZ = { runde: 0, richtig: 0, gesamt: 0, serie: 0 };
+
+  function kNeu(){
+    kA = genKw(kLetzt);
+    kLetzt = kA.satz;
+    kZ.runde++;
+    id('kRound').textContent = kZ.runde;
+    id('kTask').innerHTML = kA.satz +
+      '<span class="sub">Welche Einheit gehört in die Lücke?</span>';
+    id('kFb').className = 'fb';
+    kOffen = true;
+  }
+  function kAntwort(wahl){
+    if (!kOffen) return;
+    kOffen = false; kZ.gesamt++;
+    var voll = kA.satz.replace('___', '<b>' + kA.richtig + '</b>');
+    if (wahl === kA.richtig){
+      kZ.richtig++; kZ.serie++;
+      fb(id('kFb'), true, '<b>Richtig.</b> ' + voll + '<br>' + kA.warum);
+    } else {
+      kZ.serie = 0;
+      fb(id('kFb'), false, '<b>Nicht ' + wahl + ', sondern ' + kA.richtig +
+         '.</b> ' + voll + '<br>' + kA.warum +
+         '<span class="ref">Skript Kapitel 2.1 – kW ist Leistung, kWh ist ' +
+         'Arbeit. Merksatz: die Leistung sagt <i>wie stark</i>, die Arbeit ' +
+         '<i>wie viel</i>.</span>');
+    }
+    id('kRight').textContent = kZ.richtig;
+    id('kTotal').textContent = kZ.gesamt;
+    id('kStreak').textContent = serie(kZ.serie);
+  }
+  id('kW').onclick = function(){ kAntwort('kW'); };
+  id('kWh').onclick = function(){ kAntwort('kWh'); };
+  id('kNext').onclick = kNeu;
+
+  uNeu(); rNeu(); kNeu();
+})();
+}
+</script>
+</body>
+</html>
