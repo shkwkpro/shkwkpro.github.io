@@ -211,7 +211,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 const S1 = [
   {k:"Skript 04 · Musterbeispiel", t:"Steigleitung Frau Novak", w:0, L:9, t1:15, t2:60},
   {k:"Skript 04 · Fehlersuchblatt", t:"Kältemittelleitung Winter/Sommer", w:0, L:6, t1:-10, t2:50},
-  {k:"Skript 04 · Zusatzaufgabe 3", t:"Heizungsleitung Stahl", w:2, L:24, t1:10, t2:79},
+  {k:"Skript 04 · Rechentraining 2", t:"Stahlleitung mit Ausgleicher", w:2, L:30, t1:8, t2:77},
   {k:"Vergleich", t:"Verbundrohr statt Kupfer", w:3, L:9, t1:15, t2:60}];
 const st1 = {w:0, L:9, t1:15, t2:60};
 const $ = id=>document.getElementById(id);
@@ -281,9 +281,9 @@ function zeichne1(){
 
 // ------------------------------------------------------------ Teil 2
 const S2 = [
-  {k:"Skript 04 · Aufgabe 10", t:"Heizung Frau Novak", V:180, t1:10, t2:70},
+  {k:"Skript 04 · Aufgabe 13", t:"Heizung Frau Novak", V:180, t1:10, t2:70},
   {k:"Skript 04 · Rechentraining 2", t:"Anlage 250 l", V:250, t1:10, t2:80},
-  {k:"Skript 04 · Zusatzaufgabe 4", t:"Trinkwasser 300 l (nur Wasser)", V:300, t1:10, t2:60},
+  {k:"Skript 04 · Zusatzaufgabe 5", t:"Trinkwasser 300 l (nur Wasser)", V:300, t1:10, t2:60},
   {k:"Anomalie", t:"Wasser von 0 °C auf 4 °C", V:1000, t1:0, t2:4}];
 const st2={V:180,t1:10,t2:70};
 S2.forEach((s,i)=>{ const b=document.createElement("button"); b.innerHTML=`<b>${s.k}</b>${s.t}`;
