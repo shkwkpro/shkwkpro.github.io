@@ -50,7 +50,7 @@
 <body>
 <header>
   <h1>Widerrufs- und AGB-Labor</h1>
-  <p>Thema 3 „Verbraucherbewusst handeln“ · Kapitel 4 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+  <p>Skript III.1 „Verbraucherbewusst handeln“ · Wirtschaftskompetenz, 2. Lehrjahr</p>
 </header>
 <main>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -68,8 +68,8 @@
 </main>
 <footer>
   Keine Anmeldung, keine Datenspeicherung – beim Neuladen startet alles neu.
-  Gesetzesstand BGB: zuletzt geändert durch Art. 6 G v. 23.7.2026 (abgerufen 02.10.2026).
-  PRÜFUNG = Format der Abschlussprüfung (S 2026, S 2023, W 2025/26). Testtabellen: Geräte und Werte erfunden.
+  Gesetzesstand BGB: geprüft 23.12.2026.
+  PRÜFUNG = Format der Abschlussprüfung (W 2026/27, S 2026, W 2025/26, S 2023). Testtabellen: Geräte und Werte erfunden.
   Fristen enden immer an einem Werktag (Mo–Fr, kein Feiertag in Baden-Württemberg).
   Heinrich-Meidinger-Schule Karlsruhe.
 </footer>
@@ -146,7 +146,7 @@ var GEN = (function () {
       if (teuer.urteil < best[0].urteil) erkl += " " + teuer.name + " ist zwar besser, aber zu teuer.";
       erkl += " In der Prüfung begründest du mit zwei Merkmalen aus der Tabelle, z. B. Qualitätsurteil und dem wichtigsten Prüfpunkt.";
       return { format: "test", text: text, gruppe: g, geraete: geraete, budget: budget, optionen: opts,
-               loesung: opts.indexOf(best[0].name), erkl: erkl, verweis: "4.1, Aufgabe 2 und Tabelle 1" };
+               loesung: opts.indexOf(best[0].name), erkl: erkl, verweis: "1, Aufgabe 2 und Tabelle 1" };
     }
   }
 
@@ -167,15 +167,16 @@ var GEN = (function () {
   ];
   function fern(stufe) {
     var p = w(PERS), t = aus(FERN, stufe);
-    return { format: "fern", text: t[2](p), optionen: FERN_OPT, loesung: t[1], erkl: t[3], verweis: "4.2, Aufgabe 4 und Abb. 3" };
+    return { format: "fern", text: t[2](p), optionen: FERN_OPT, loesung: t[1], erkl: t[3], verweis: "2, Aufgabe 4" };
   }
 
-  // ---------------------------------------------------------- Format "wr" (4.3, Pruefung S 2026 2.6, S 2023 2.4)
+  // ---------------------------------------------------------- Format "wr" (4.3, Pruefung W 2026/27 1.1, S 2026 2.6, S 2023 2.4)
   var WR_OPT = ["ja – Widerruf möglich", "nein – im Laden gekauft", "nein – Ausnahme im Gesetz", "nein – Frist abgelaufen"];
   var WR = [
     [1, 0, function (p) { return p + " bestellt online eine Jacke. Nach fünf Tagen gefällt sie nicht mehr."; }, "Fernabsatz, innerhalb von 14 Tagen nach Erhalt: Widerruf ohne Grund möglich."],
     [1, 1, function (p) { return p + " kauft im Laden eine Jeans. Zu Hause gefällt sie nicht mehr."; }, "Im Laden gibt es kein Widerrufsrecht. Umtausch nur, wenn der Laden es freiwillig erlaubt."],
     [1, 2, function (p) { return p + " bestellt online ein T-Shirt, auf das der eigene Name gedruckt wird."; }, "Nach persönlichen Wünschen angefertigt – Ausnahme vom Widerrufsrecht."],
+    [1, 2, function (p) { return p + " kauft im Internet ein Ticket für ein Festival im August. Dann bekommt " + p + " keinen Urlaub."; }, "Freizeitveranstaltung mit festem Termin – Ausnahme vom Widerrufsrecht. So kam es in der Abschlussprüfung Winter 2026/27."],
     [2, 2, function (p) { return p + " bestellt per App beim Lieferdienst eines Supermarkts Erdbeeren."; }, "Ware, die schnell verdirbt – Ausnahme vom Widerrufsrecht."],
     [2, 0, function (p) { return p + " bestellt online Schuhe und probiert sie zu Hause an. Sie drücken."; }, "Anprobieren ist Prüfen – das darf man. Widerruf möglich."],
     [2, 3, function (p) { return p + " hat Kopfhörer online bestellt. Sie kamen vor drei Wochen, mit korrekter Widerrufsbelehrung. Jetzt will " + p + " widerrufen."; }, "14 Tage ab Erhalt sind vorbei."],
@@ -188,7 +189,7 @@ var GEN = (function () {
   ];
   function wr(stufe) {
     var p = w(PERS), t = aus(WR, stufe);
-    return { format: "wr", text: t[2](p), optionen: WR_OPT, loesung: t[1], erkl: t[3], verweis: "4.3, Aufgabe 7 und Zusatz am Kapitelende" };
+    return { format: "wr", text: t[2](p), optionen: WR_OPT, loesung: t[1], erkl: t[3], verweis: "3, Aufgabe 7 und Zusatz 3" };
   }
 
   // ---------------------------------------------------------- Format "frist" (4.3)
@@ -208,21 +209,21 @@ var GEN = (function () {
       return { format: "frist", text: kopf + "\n" + datum(d) + ": Die Ware kommt an.\n\nAn welchem Tag endet die Widerrufsfrist?",
                optionen: opts, loesung: opts.indexOf(tag(ende)),
                erkl: "14 Tage ab dem Tag, an dem die Ware ankommt – nicht ab der Bestellung. Der Liefertag selbst zählt nicht mit: Ende am " + datum(ende) + ".",
-               verweis: "4.3, Aufgabe 6 und Abb. 4", ende: tag(ende) };
+               verweis: "3, Aufgabe 5 und Abb. 2", ende: tag(ende) };
     }
     if (art === 1) {
       var ab = plus(d, 3 + r(14)), ok = ab <= ende;
       return { format: "frist", text: kopf + "\n" + datum(d) + ": Die Ware kommt an.\n" + datum(ab) + ": " + p + " schickt den Widerruf ab.\n\nHat " + p + " rechtzeitig widerrufen?",
                optionen: ["ja – rechtzeitig", "nein – zu spät"], loesung: ok ? 0 : 1,
                erkl: "Die Frist endet am " + datum(ende) + " (14 Tage ab Erhalt). Es zählt das Absenden. " + (ok ? "Abgeschickt vorher – rechtzeitig." : "Abgeschickt danach – zu spät."),
-               verweis: "4.3, Aufgabe 6 und Abb. 4", ende: tag(ende) };
+               verweis: "3, Aufgabe 5 und Abb. 2", ende: tag(ende) };
     }
     var o2 = [tag(ende), tag(fristEnde(d)), tag(plus(best, 14)), tag(plus(d2, 13))];
     var opts2 = mische(o2);
     return { format: "frist", text: kopf + "Die Bestellung kommt in zwei Paketen.\n" + datum(d) + ": Paket 1 kommt an.\n" + datum(d2) + ": Paket 2 kommt an.\n\nAn welchem Tag endet die Widerrufsfrist?",
              optionen: opts2, loesung: opts2.indexOf(tag(ende)),
              erkl: "Bei mehreren Paketen zählt das letzte (so steht es auch in der Widerrufsbelehrung): 14 Tage ab " + datum(d2) + ", Ende am " + datum(ende) + ".",
-             verweis: "4.3, Aufgabe 5 und 6", ende: tag(ende) };
+             verweis: "3, Aufgabe 5 und Anlage 1", ende: tag(ende) };
   }
 
   // ---------------------------------------------------------- Format "klausel" (4.4, Pruefung S 2026 2.3/2.4, W 2025/26 1.2)
@@ -244,7 +245,7 @@ var GEN = (function () {
   ];
   function klausel(stufe) {
     var p = w(PERS), t = aus(KL, stufe), f = t[2](p);
-    return { format: "klausel", text: f[0], agb: f[1], optionen: KL_OPT, loesung: t[1], erkl: t[3], verweis: "4.4, Aufgabe 9 und 10, Abb. 6" };
+    return { format: "klausel", text: f[0], agb: f[1], optionen: KL_OPT, loesung: t[1], erkl: t[3], verweis: "4, Aufgabe 9 und 10, Abb. 3" };
   }
 
   function aufgabe(format, stufe) {

@@ -50,7 +50,7 @@
 <body>
 <header>
   <h1>Kreditlabor</h1>
-  <p>Thema 5 „Verantwortungsvoll handeln“ · Kapitel 6 · Wirtschaftskompetenz, 2. Lehrjahr</p>
+  <p>Skript V.1 „Verantwortungsvoll handeln“ · Wirtschaftskompetenz, 2. Lehrjahr</p>
 </header>
 <main>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -119,7 +119,7 @@ var GEN = (function () {
     var p = w(PERS), z = zweiAngebote(), A = z.A, B = z.B;
     var art = stufe === 1 ? r(2) : (stufe === 2 ? r(3) : 2 + r(2));
     var kopf = p + " braucht " + eur(z.k) + " für ein gebrauchtes Auto und hat zwei Angebote.";
-    var text, opts, l, erkl, verweis = "6.2, Aufgabe 3 und 4";
+    var text, opts, l, erkl, verweis = "2, Aufgabe 3 und 4";
     if (art === 0) {
       text = kopf + "\n\nMit welcher Angabe vergleichst du die Kosten der beiden Kredite am besten?";
       opts = mische(["effektiver Jahreszins", "Sollzins", "monatliche Rate", "Laufzeit"]);
@@ -204,9 +204,9 @@ var GEN = (function () {
         opts = mische([eur(o.zinsen), eur(o.gesamt), eur(rund(k * o.eff / 100)), eur(rund(o.rate * 12))]); l = opts.indexOf(eur(o.zinsen));
         erkl = "Zinsen = Gesamtbetrag − Nettodarlehensbetrag = " + eur(o.gesamt) + " − " + eur(k) + " = " + eur(o.zinsen) + ".";
       }
-      return { format: "vertrag", text: text, werbung: wb, optionen: opts, loesung: l, erkl: erkl, verweis: "6.3, Aufgabe 5 und Abb. 4" };
+      return { format: "vertrag", text: text, werbung: wb, optionen: opts, loesung: l, erkl: erkl, verweis: "3, Aufgabe 5 und Abb. 4" };
     }
-    return { format: "vertrag", text: text, optionen: opts, loesung: l, erkl: erkl, verweis: "6.3, Aufgabe 5 und 6" };
+    return { format: "vertrag", text: text, optionen: opts, loesung: l, erkl: erkl, verweis: "3, Aufgabe 5 und 6" };
   }
 
   // ---------------------------------------------------------- Format "sicher" (6.4, Pruefung S 2022 1.5, W 2024/25 2.5)
@@ -234,10 +234,10 @@ var GEN = (function () {
     var p = w(PERS);
     if (stufe >= 2 && r(2) === 0) {
       var f = aus(SFRAGE, stufe), o = mische(f[2]);
-      return { format: "sicher", text: f[1], optionen: o, loesung: o.indexOf(f[2][f[3]]), erkl: f[4], verweis: "6.4, Aufgabe 7 und 8" };
+      return { format: "sicher", text: f[1], optionen: o, loesung: o.indexOf(f[2][f[3]]), erkl: f[4], verweis: "4, Aufgabe 7 und 8" };
     }
     var t = aus(SICHER, stufe);
-    return { format: "sicher", text: t[1](p) + "\n\nWelche Kreditsicherheit ist das?", optionen: S_OPT, loesung: t[2], erkl: t[3], verweis: "6.4, Aufgabe 7 und 8" };
+    return { format: "sicher", text: t[1](p) + "\n\nWelche Kreditsicherheit ist das?", optionen: S_OPT, loesung: t[2], erkl: t[3], verweis: "4, Aufgabe 7 und 8" };
   }
 
   // ---------------------------------------------------------- Format "schutz" (6.5, Pruefung S 2022 1.6)
@@ -257,7 +257,7 @@ var GEN = (function () {
   ];
   function schutz(stufe) {
     var t = aus(SCHUTZ, stufe), p = w(PERS);
-    return { format: "schutz", text: p + " will " + t[1] + ".\n\nSchützt das vor Überschuldung?", optionen: SCH_OPT, loesung: t[2], erkl: t[3], verweis: "6.5, Aufgabe 10" };
+    return { format: "schutz", text: p + " will " + t[1] + ".\n\nSchützt das vor Überschuldung?", optionen: SCH_OPT, loesung: t[2], erkl: t[3], verweis: "5, Aufgabe 10" };
   }
 
   function aufgabe(format, stufe) {
